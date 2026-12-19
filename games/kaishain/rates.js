@@ -1,0 +1,47 @@
+/* tools/simulate.js が自動生成（5000回の自動プレイによる理論上の出現率・%）。手で編集しない。 */
+window.SCENARIO_RATES = {
+ "runs": 5000,
+ "titles": {
+  "teiji": 4.1,
+  "gypsy": 18,
+  "nomikai": 3,
+  "sidemain": 0.7,
+  "soitoge": 2.8,
+  "bosszenpai": 0.6,
+  "bossshin": 0.3,
+  "unonly": 0.8,
+  "hira1oku": 8,
+  "oshi": 7,
+  "tabibito": 3,
+  "hard": 4.6,
+  "okuribito": 22.7,
+  "zero": 8.2,
+  "kanri": 4.4,
+  "fire30": 0.4,
+  "comeback": 25.3,
+  "fuun": 6.3,
+  "family": 4.2,
+  "myhome": 27.9,
+  "katagaki": 1.3,
+  "gamblewin": 12.7,
+  "gamblelose": 20.4,
+  "sauna": 12.8,
+  "jinmyaku": 2.5,
+  "dainin": 2.7,
+  "satori": 9.2,
+  "tsumitate": 4.5,
+  "inaka": 14.2,
+  "futsuu": 6.9
+ },
+ "endings": {
+  "breakdown": 10.3,
+  "legend": 0.7,
+  "fireyoung": 3.1,
+  "firelate": 36.2,
+  "founder": 1.1,
+  "exec": 6,
+  "yatai": 10.7,
+  "madogiwa": 19.5,
+  "teinen": 12.5
+ }
+};
