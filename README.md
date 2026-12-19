@@ -34,3 +34,22 @@ GitHub Pages（Settings → Pages → Branch: main / root）。URLは `https://c
 ## 計測
 
 `engine/ui.js` の `track()` が、ページにアクセス解析（GA4 の gtag か GoatCounter）が入っていれば start / turn / reveal / fire / ending / share / download を送る。流入元は URL の `?ref=` で見分ける（X投稿ボタン経由は `?ref=x_share`）。
+
+---
+
+# アテラボ（当てる系の診断ゲーム）
+
+人生ガチャと同じサイトに同居する、質問への答えから「数字」を当てるゲーム。トップページ（`index.html`）が両シリーズのハブ。
+
+| パス | 中身 |
+| --- | --- |
+| `index.html` / `about.html` / `privacy.html` / `guidelines.html` | サイトのトップ・運営者情報・プライバシーポリシー・配信ガイドライン |
+| `catalog.js` | サイト内のゲーム一覧（新作はここに1行足す） |
+| `ateru/engine/estimator.js` | 推定エンジン（ベイズ更新＋情報量最大の質問選び。Nodeでも動く） |
+| `ateru/engine/ui.js` / `ateru.css` | 画面・結果画像・X投稿・フィードバック・計測フック |
+| `ateru/<ゲーム>/questions.js` | ゲームの中身（候補の区間・全国の分布・質問と選択肢ごとの平均と幅・出典） |
+| `tools/ateru-sim.js` | 自動プレイで当て精度と平均質問数を確認 |
+
+新しいゲームは `ateru/smartphone` をコピーして `questions.js` を書き換え、`node tools/ateru-sim.js ateru/<ゲーム> 3000` で精度を見てから `catalog.js` に追加する。
+
+広告枠は `.ad-slot`（スタート画面の下・結果画面）だけ。プレイ中の画面には置かない。アドセンス審査に通ったら中にタグを入れる。

@@ -1,0 +1,5 @@
+/* サイト内のゲーム一覧（トップページと各ゲームの「ほかのゲーム」で使う）。新作はここに1行足す */
+window.ATERU_OTHERS = [
+  { id: 'smartphone', path: 'ateru/smartphone/', emoji: '📱', title: 'スマホ使用時間当て', desc: '習慣の質問から、1日のスマホ時間を当てます', kind: '当てる' },
+  { id: 'kaishain', path: 'games/kaishain/', emoji: '💼', title: '会社員人生ガチャ', desc: '新卒からFIREまで、5分で会社員人生を生きる', kind: '人生ガチャ' },
+];

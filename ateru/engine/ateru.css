@@ -1,0 +1,93 @@
+/* アテラボ 共通スタイル（色はゲームごとに theme で上書き） */
+:root {
+  --accent: #3d7bff; --accent2: #ffcf3f; --bg: #f3f7ff; --ink: #14213d;
+  --card: #fff; --muted: #6b7690; --line: #dbe3f3; --good: #1f9d6b; --bad: #d64545;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+a { color: var(--accent); }
+.app { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; min-height: 100vh; }
+.site-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; }
+.site-head a { text-decoration: none; font-weight: 900; color: var(--ink); }
+.site-head .logo span { color: var(--accent); }
+
+.title-screen { text-align: center; padding-top: 20px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .15em; color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; padding: 2px 12px; }
+.title-screen h1 { font-size: 34px; line-height: 1.25; margin: 16px 0 8px; font-weight: 900; }
+.tagline { font-weight: 700; margin: 0 0 12px; }
+.desc { color: var(--muted); font-size: 14px; margin: 0 auto 24px; max-width: 360px; }
+.scope { font-size: 64px; display: inline-block; animation: sway 2.6s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: translateX(-6px) rotate(-8deg); } 50% { transform: translateX(6px) rotate(8deg); } }
+.btn { display: block; width: 100%; padding: 16px; border-radius: var(--radius); font-weight: 800; font-size: 17px; margin: 10px 0; transition: transform .08s; text-align: center; text-decoration: none; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.btn-sub { background: var(--card); border: 2px solid var(--line); color: var(--ink); }
+.btn-x { background: #000; color: #fff; }
+.note { font-size: 12px; color: var(--muted); }
+
+/* 広告枠（アドセンス審査後にタグを入れる）。ボタンやゲームから150px以上離す */
+.ad-slot { margin: 150px 0 24px; min-height: 0; }
+.ad-slot:empty { display: none; }
+.ad-gap { height: 150px; }
+
+/* プレイ */
+.meter { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--muted); margin: 8px 0 18px; }
+.meter .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.meter .bar > div { height: 100%; background: var(--accent); transition: width .4s; }
+.qno { font-weight: 900; color: var(--accent); font-size: 14px; }
+.qtext { font-size: 21px; font-weight: 900; margin: 4px 0 18px; line-height: 1.45; }
+.opt { display: block; width: 100%; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; font-weight: 700; font-size: 16px; box-shadow: 0 3px 0 var(--line); }
+.opt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); border-color: var(--accent); }
+.skip { display: block; margin: 14px auto 0; font-size: 13px; color: var(--muted); text-decoration: underline; }
+.thinking { text-align: center; padding-top: 30vh; font-weight: 800; }
+
+/* 結果 */
+.result { text-align: center; padding-top: 8px; }
+.result .pre { color: var(--muted); font-weight: 700; margin: 0; }
+.answer { font-size: 46px; font-weight: 900; color: var(--accent); margin: 2px 0 0; line-height: 1.2; }
+.range { font-weight: 800; margin: 0 0 4px; }
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; text-align: left; }
+.panel h3 { font-size: 14px; margin: 0 0 10px; }
+.dist { display: flex; align-items: flex-end; gap: 4px; height: 110px; }
+.dist div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.dist i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--line); }
+.dist .me i { background: var(--accent); }
+.dist .guess i { background: var(--accent2); }
+.dist span { font-size: 9px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.position { font-size: 18px; font-weight: 900; margin: 10px 0 0; text-align: center; }
+.keys { margin: 0; padding-left: 1.2em; font-size: 14px; }
+.keys li { margin-bottom: 6px; }
+.keys .shift { font-size: 12px; font-weight: 800; }
+.keys .up { color: var(--bad); } .keys .down { color: var(--good); }
+.fb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fb button { background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 4px; font-weight: 800; font-size: 14px; }
+.fb button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.fb-thanks { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.pr { border: 2px dashed var(--line); }
+.pr .pr-label { display: inline-block; font-size: 11px; font-weight: 800; background: var(--muted); color: #fff; border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+.card-preview { width: 100%; border-radius: 12px; border: 1px solid var(--line); margin: 6px 0 4px; }
+.source { font-size: 11px; color: var(--muted); text-align: left; }
+.others a { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 800; color: var(--ink); }
+.others a:last-child { border-bottom: 0; }
+.site-foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 32px; }
+.site-foot a { color: var(--muted); margin: 0 6px; }
+
+/* サイトのトップ・固定ページ */
+.hero { text-align: center; padding: 24px 0 8px; }
+.hero h1 { font-size: 40px; margin: 8px 0 4px; font-weight: 900; }
+.hero h1 span { color: var(--accent); }
+.hero p { color: var(--muted); font-size: 14px; margin: 0; }
+.game-list { display: grid; gap: 10px; margin: 20px 0; }
+.game-card { display: flex; gap: 12px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; text-decoration: none; color: var(--ink); }
+.game-card .em { font-size: 34px; }
+.game-card b { display: block; font-size: 16px; }
+.game-card small { color: var(--muted); }
+.game-card .kind { font-size: 10px; font-weight: 800; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 0 6px; margin-left: 4px; }
+.page h1 { font-size: 24px; margin: 16px 0; }
+.page h2 { font-size: 17px; margin: 24px 0 6px; }
+.page p, .page li { font-size: 14px; }
+.todo { background: #fff3c4; padding: 0 4px; border-radius: 4px; }
