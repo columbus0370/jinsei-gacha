@@ -16,7 +16,7 @@
 ## 新しい作品の作り方
 
 1. `games/kaishain` をフォルダごとコピーして名前を変える
-2. `scenario.js` の中身を書き換える（エンジンは触らない）
+2. `scenario.js` の中身を書き換える（エンジンは触らない）。エンディングに出す3つの数字は `summary`、引退ボタンの確認文は `fire.confirm` で変えられる（例：`games/isekai`）
 3. `node tools/simulate.js games/<作品> 5000` で偏りを確認し、`--write` で出現率を書き出す
 4. `index.html` のタイトル・説明・OGP画像のURLを書き換える
 

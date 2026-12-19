@@ -115,7 +115,7 @@
   }
 
   function onFire() {
-    if (!window.confirm('本当に会社を辞めてFIREしますか？ここで人生がゴールします。')) return;
+    if (!window.confirm(sc.fire.confirm || '本当に会社を辞めてFIREしますか？ここで人生がゴールします。')) return;
     eng.chooseFire(state);
     track('fire', { age: Math.floor(state.age) });
     finishAndShow();
@@ -165,18 +165,23 @@
     showEnding();
   }
 
+  // エンディングに出す3つの数字（作品ごとに scenario.js の summary で決める）
+  function summary(s, forCard) {
+    if (sc.summary) return sc.summary(s, forCard);
+    return [
+      ['生涯年収', sc.money(s.counters.lifetime || 0)],
+      s.flags.fired ? [forCard ? 'FIRE達成' : 'FIRE', s.flags.fireAge + '歳'] : ['最終資産', sc.money(s.stats.assets)],
+      ['転職', (s.counters.job || 0) + '回'],
+    ];
+  }
+
   // ---------- エンディング ----------
   function showEnding() {
     const s = state;
     const e = s.ending;
     const best = e.bestTitle ? sc.titles.find((t) => t.id === e.bestTitle) : null;
     const rate = best ? eng.titleRate(best.id) : null;
-    const lifetime = s.counters.lifetime || 0;
-    const nums = [
-      ['生涯年収', sc.money(lifetime)],
-      s.flags.fired ? ['FIRE', s.flags.fireAge + '歳'] : ['最終資産', sc.money(s.stats.assets)],
-      ['転職', (s.counters.job || 0) + '回'],
-    ];
+    const nums = summary(s);
     const others = e.titles.filter((t) => t !== e.bestTitle).map((id) => sc.titles.find((t) => t.id === id).name);
     app.innerHTML =
       '<div class="ending">' +
@@ -230,18 +235,14 @@
     // 左：エンディングとランク
     g.fillStyle = th.ink; g.font = font(700, 30); g.fillText(sc.title, 60, 80);
     g.fillStyle = '#8a7b6c'; g.font = font(700, 26); g.fillText('私の人生は…', 60, 150);
-    g.fillStyle = th.ink; g.font = font(900, 64);
     const e = s.ending;
+    g.fillStyle = th.ink; g.font = font(900, e.name.length > 8 ? Math.floor(520 / e.name.length) : 64);
     g.fillText(e.name, 60, 230);
     g.fillStyle = th.accent; g.font = font(900, 230); g.fillText(e.rank, 60, 480);
     g.fillStyle = th.ink; g.font = font(700, 26); wrap(g, e.rankComment, 60, 540, 520, 36);
     // 右：数字と称号
     const x = 640;
-    const rows = [
-      ['生涯年収', sc.money(s.counters.lifetime || 0)],
-      s.flags.fired ? ['FIRE達成', s.flags.fireAge + '歳'] : ['最終資産', sc.money(s.stats.assets)],
-      ['転職', (s.counters.job || 0) + '回'],
-    ];
+    const rows = summary(s, true);
     rows.forEach((r, i) => {
       const y = 130 + i * 92;
       g.fillStyle = '#fff'; roundRect(g, x, y - 52, 500, 76, 16); g.fill();
