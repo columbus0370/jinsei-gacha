@@ -3,5 +3,5 @@ window.ATERU_OTHERS = [
   { id: 'smartphone', path: 'ateru/smartphone/', emoji: '📱', title: 'スマホ使用時間当て', desc: '習慣の質問から、1日のスマホ時間を当てます', kind: '当てる' },
   { id: 'nenshu', path: 'ateru/nenshu/', emoji: '💴', title: '年収当て', desc: '金額は聞かずに、働き方の質問から年収を当てます', kind: '当てる' },
   { id: 'kaishain', path: 'games/kaishain/', emoji: '💼', title: '会社員人生ガチャ', desc: '新卒からFIREまで、5分で会社員人生を生きる', kind: '人生ガチャ' },
-  { id: 'isekai', path: 'games/isekai/', emoji: '🗡️', title: '異世界人生ガチャ', desc: 'トラックは来なかった。でも転生はした。5分で異世界人生', kind: '人生ガチャ' },
+  { id: 'isekai', path: 'games/isekai/', emoji: '🗡️', title: '異世界転生ガチャ', desc: 'トラックは来なかった。でも転生はした。5分で異世界人生', kind: '人生ガチャ' },
 ];

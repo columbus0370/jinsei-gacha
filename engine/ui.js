@@ -52,12 +52,13 @@
   function showTitle() {
     const saved = load(SAVE, null);
     const canContinue = saved && !saved.ended && saved.scenario === sc.id;
-    const parts = sc.title.split(sc.series);
+    // タイトルの2行目（色つき）。既定はシリーズ名（例：会社員／人生ガチャ）
+    const parts = sc.titleLines || [sc.title.split(sc.series)[0], sc.series];
     app.innerHTML =
       '<div class="title-screen">' +
       '<span class="series">' + esc(sc.series) + ' シリーズ</span>' +
       '<div class="capsule">💊</div>' +
-      '<h1>' + esc(parts[0]) + '<span class="gacha">' + esc(sc.series) + '</span></h1>' +
+      '<h1>' + esc(parts[0]) + '<span class="gacha">' + esc(parts[1]) + '</span></h1>' +
       '<p class="tagline">' + esc(sc.tagline) + '</p>' +
       '<p class="desc">' + esc(sc.description) + '</p>' +
       '<button class="btn btn-primary" id="start">新しい人生を始める</button>' +
@@ -185,7 +186,7 @@
     const others = e.titles.filter((t) => t !== e.bestTitle).map((id) => sc.titles.find((t) => t.id === id).name);
     app.innerHTML =
       '<div class="ending">' +
-      '<p class="pre">あなたの' + esc(sc.title.replace(sc.series, '')) + '人生は…</p>' +
+      '<p class="pre">あなたの' + esc(sc.lifeLabel || sc.title.replace(sc.series, '')) + '人生は…</p>' +
       '<h2>' + esc(e.name) + '</h2>' +
       '<div class="rank ' + e.rank + '">' + e.rank + '</div>' +
       '<p class="rank-comment">' + esc(e.rankComment) + '</p>' +
