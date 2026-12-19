@@ -33,7 +33,7 @@ for (let i = 0; i < N; i++) {
   if (s.counters.god) god++;
   if (s.counters.worst) worst++;
   if (s.flags.fired) fired++;
-  turns += s.turn; lifetime += s.counters.lifetime || 0; assets += s.stats.assets;
+  turns += s.turn; lifetime += s.counters.lifetime || 0; assets += s.stats.assets || 0;
 }
 
 const pct = (n) => Math.round((n / N) * 1000) / 10;
@@ -50,7 +50,7 @@ console.log('  神イベントに1回以上当たった ' + pct(god) + '%');
 console.log('  最悪イベントに1回以上当たった ' + pct(worst) + '%');
 console.log('  FIRE ' + pct(fired) + '%');
 console.log('  平均ターン数 ' + (turns / N).toFixed(1) + ' / ' + eng.totalTurns);
-console.log('  平均生涯年収 ' + Math.round(lifetime / N) + '万円 / 平均最終資産 ' + Math.round(assets / N) + '万円');
+if (lifetime) console.log('  平均生涯年収 ' + Math.round(lifetime / N) + '万円 / 平均最終資産 ' + Math.round(assets / N) + '万円');
 const never = sc.titles.filter((t) => !titles[t.id]).map((t) => t.id);
 if (never.length) console.log('  一度も出なかった称号: ' + never.join(', '));
 

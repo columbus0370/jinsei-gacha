@@ -3,20 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>人生ガチャ シリーズ</title>
-<meta name="description" content="5分で誰かの人生を生きるブラウザゲーム「人生ガチャ」シリーズ。">
-<link rel="stylesheet" href="engine/style.css">
+<title>アテラボ｜質問に答えるだけで当てる、無料の診断ゲーム</title>
+<meta name="description" content="スマホ使用時間や年収などを、質問への答えから推理して当てる無料ブラウザゲームと、5分で人生を生きる「人生ガチャ」シリーズ。登録不要。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="アテラボ">
+<meta property="og:title" content="アテラボ">
+<meta property="og:description" content="質問に答えるだけで当てる、無料の診断ゲーム。">
+<link rel="stylesheet" href="ateru/engine/ateru.css">
 </head>
 <body>
 <main class="app">
-  <div class="title-screen">
-    <span class="series">人生ガチャ シリーズ</span>
-    <div class="capsule">💊</div>
-    <h1>人生ガチャ</h1>
-    <p class="desc">素質も出来事もガチャ。毎年の3択で人生が決まる、5分で遊べるブラウザゲーム。</p>
-    <a class="btn btn-primary" href="games/kaishain/" style="text-decoration:none">会社員人生ガチャで遊ぶ</a>
-    <p class="footer">シリーズ続編を準備中</p>
-  </div>
+  <section class="hero">
+    <div class="scope">🔍</div>
+    <h1>アテ<span>ラボ</span></h1>
+    <p>質問に答えるだけで、あなたの「数字」を当てる研究所。<br>当てた理由と、全国の中でのあなたの位置まで見せます。</p>
+  </section>
+  <div class="ad-slot" id="ad-top"></div>
+  <h2 id="games" style="font-size:16px;margin:24px 0 0">ゲーム一覧</h2>
+  <div class="game-list" id="list"></div>
+  <footer class="site-foot">
+    <a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="guidelines.html">配信・動画での利用</a><a href="articles/">読みもの</a><br>© アテラボ
+  </footer>
 </main>
+<script src="catalog.js"></script>
+<script>
+  (function () {
+    var esc = function (t) { return String(t).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
+    document.getElementById('list').innerHTML = window.ATERU_OTHERS.map(function (g) {
+      return '<a class="game-card" href="' + g.path + '?ref=top"><span class="em">' + g.emoji + '</span><span><b>' + esc(g.title) + '<span class="kind">' + esc(g.kind) + '</span></b><small>' + esc(g.desc) + '</small></span></a>';
+    }).join('');
+  })();
+</script>
 </body>
 </html>
