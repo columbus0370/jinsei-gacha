@@ -49,6 +49,7 @@ GitHub Pages（Settings → Pages → Branch: main / root）。URLは `https://c
 | `ateru/engine/ui.js` / `ateru.css` | 画面・結果画像・X投稿・フィードバック・計測フック |
 | `ateru/<ゲーム>/questions.js` | ゲームの中身（候補の区間・全国の分布・質問と選択肢ごとの平均と幅・出典） |
 | `tools/ateru-sim.js` | 自動プレイで当て精度と平均質問数を確認 |
+| `articles/` | 攻略・解説記事（アドセンス審査と検索の入口） |
 
 新しいゲームは `ateru/smartphone` をコピーして `questions.js` を書き換え、`node tools/ateru-sim.js ateru/<ゲーム> 3000` で精度を見てから `catalog.js` に追加する。
 

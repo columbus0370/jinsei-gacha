@@ -22,8 +22,12 @@
 
   const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
   const head = '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site).replace('ラボ', '<span>ラボ</span>') + '</a><a href="' + ROOT + '#games" class="note">ほかのゲーム</a></header>';
-  const foot = '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><br>© ' + esc(def.site) + '</footer>';
+  const foot = '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><a href="' + ROOT + 'articles/">読みもの</a><br>© ' + esc(def.site) + '</footer>';
+  // 数値の見せ方はゲームごとに questions.js の format / formatShift / words で変えられる（既定は時間）
   const hm = (h) => { const m = Math.round(h * 6) * 10; return Math.floor(m / 60) + '時間' + (m % 60 ? (m % 60) + '分' : ''); };
+  const fmt = def.format || hm;
+  const fmtShift = def.formatShift || ((d) => Math.round(Math.abs(d) * 60) + '分');
+  const words = Object.assign({ high: '長いほうから上位 約', low: '短いほうから 約', axisLow: '短い', axisHigh: '長い', actual: '本当の時間' }, def.words || {});
   const pct = (x) => Math.max(1, Math.round(x * 100));
   let startConf = 0;
 
@@ -75,8 +79,8 @@
     const bin = def.bins[b];
     const mean = Math.min(Math.max(est.mean(), bin.lo), bin.hi);
     const above = est.shareAbove(b) + est.prior[b] / 2;
-    const positionText = above <= 0.5 ? '長いほうから上位 約' + pct(above) + '%' : '短いほうから 約' + pct(1 - above) + '%';
-    return { bin: b, label: bin.label, mean: mean, answerText: '約' + hm(mean), questions: est.history.length, confidence: est.confidence(), positionText: positionText };
+    const positionText = above <= 0.5 ? words.high + pct(above) + '%' : words.low + pct(1 - above) + '%';
+    return { bin: b, label: bin.label, mean: mean, answerText: '約' + fmt(mean), questions: est.history.length, confidence: est.confidence(), positionText: positionText };
   }
 
   function showResult() {
@@ -99,20 +103,20 @@
       '<div id="fb-more"></div></div>' +
 
       '<div class="panel"><h3>全国の分布の中のあなた</h3>' +
-      '<div class="dist">' + def.bins.map((bin, i) => '<div class="' + (i === r.bin ? 'guess' : '') + '"><i style="height:' + Math.round(est.prior[i] / maxP * 90) + 'px"></i><span>' + esc(bin.label.replace('時間', 'h').replace('未満', '').replace('以上', '+')) + '</span></div>').join('') + '</div>' +
+      '<div class="dist">' + def.bins.map((bin, i) => '<div class="' + (i === r.bin ? 'guess' : '') + '"><i style="height:' + Math.round(est.prior[i] / maxP * 90) + 'px"></i><span>' + esc(bin.short || bin.label.replace('時間', 'h').replace('未満', '').replace('以上', '+')) + '</span></div>').join('') + '</div>' +
       '<p class="position">' + esc(r.positionText) + '</p>' +
       '<p class="source">分布は推定です。出典の目安：<a href="' + esc(def.source.url) + '" target="_blank" rel="noopener">' + esc(def.source.text) + '</a></p></div>' +
 
       (keys.length ? '<div class="panel"><h3>決め手になった回答</h3><ol class="keys">' + keys.map((k) => {
         const q = def.questions[k.q];
-        const m = Math.round(Math.abs(k.shift) * 60);
-        return '<li>' + esc(q.text) + '→<b>' + esc(q.options[k.o].label) + '</b> <span class="shift ' + (k.shift > 0 ? 'up' : 'down') + '">' + (k.shift > 0 ? '＋' : '−') + m + '分</span></li>';
+        return '<li>' + esc(q.text) + '→<b>' + esc(q.options[k.o].label) + '</b> <span class="shift ' + (k.shift > 0 ? 'up' : 'down') + '">' + (k.shift > 0 ? '＋' : '−') + esc(fmtShift(k.shift)) + '</span></li>';
       }).join('') + '</ol></div>' : '') +
 
       '<img class="card-preview" id="card" alt="結果画像">' +
       '<button class="btn btn-x" id="share">𝕏 で結果をポストする</button>' +
       '<button class="btn btn-sub" id="dl">結果画像を保存</button>' +
       '<div class="ad-slot" id="ad-result"></div>' +
+      (def.notice ? '<p class="note">' + esc(def.notice) + '</p>' : '') +
       (pr ? '<div class="panel pr"><span class="pr-label">PR</span><a href="' + esc(pr.url) + '" target="_blank" rel="sponsored noopener" id="pr-link">' + esc(pr.text) + '</a></div>' : '') +
       '<div class="ad-gap"></div>' +
       '<button class="btn btn-primary" id="again">もう一度やる</button>' +
@@ -125,7 +129,7 @@
         const v = btn.dataset.fb;
         const more = document.getElementById('fb-more');
         if (v === 'miss') {
-          more.innerHTML = '<p class="fb-thanks">よければ本当の時間を教えてください（精度の改善に使います）</p><select id="actual" class="btn btn-sub"><option value="">選んでください</option>' + def.bins.map((bin, i) => '<option value="' + i + '">' + esc(bin.label) + '</option>').join('') + '</select>';
+          more.innerHTML = '<p class="fb-thanks">よければ' + esc(words.actual) + 'を教えてください（精度の改善に使います）</p><select id="actual" class="btn btn-sub"><option value="">選んでください</option>' + def.bins.map((bin, i) => '<option value="' + i + '">' + esc(bin.label) + '</option>').join('') + '</select>';
           document.getElementById('actual').onchange = (ev) => { if (ev.target.value !== '') { track('feedback', { fb: 'miss', guess: r.bin, actual: Number(ev.target.value) }); more.innerHTML = '<p class="fb-thanks">ありがとうございます！</p>'; } };
         } else {
           more.innerHTML = '<p class="fb-thanks">ありがとうございます！</p>';
@@ -161,13 +165,13 @@
     g.font = font(700, 30); g.fillText(r.questions + '問で当てられた', 70, 470);
     g.fillStyle = th.ink; g.font = font(900, 40); g.fillText('全国の' + r.positionText, 70, 550);
     // 右側：分布
-    const maxP = Math.max.apply(null, est.prior), x0 = 760, bw = 34, base = 520;
+    const maxP = Math.max.apply(null, est.prior), x0 = 760, bw = Math.floor(400 / def.bins.length) - 6, base = 520;
     def.bins.forEach((bin, i) => {
       const h = est.prior[i] / maxP * 300;
       g.fillStyle = i === r.bin ? th.accent2 : '#dbe3f3';
       g.fillRect(x0 + i * (bw + 6), base - h, bw, h);
     });
-    g.fillStyle = '#6b7690'; g.font = font(700, 20); g.fillText('短い', x0, base + 30); g.textAlign = 'right'; g.fillText('長い', x0 + 10 * (bw + 6) - 6, base + 30);
+    g.fillStyle = '#6b7690'; g.font = font(700, 20); g.fillText(words.axisLow, x0, base + 30); g.textAlign = 'right'; g.fillText(words.axisHigh, x0 + def.bins.length * (bw + 6) - 6, base + 30);
     g.font = font(800, 24); g.fillText(def.site + '｜' + location.host + location.pathname.replace(/index\.html$/, ''), W - 60, H - 40);
     g.textAlign = 'left';
     return cv.toDataURL('image/png');

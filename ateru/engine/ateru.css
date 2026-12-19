@@ -62,7 +62,7 @@ a { color: var(--accent); }
 .keys { margin: 0; padding-left: 1.2em; font-size: 14px; }
 .keys li { margin-bottom: 6px; }
 .keys .shift { font-size: 12px; font-weight: 800; }
-.keys .up { color: var(--bad); } .keys .down { color: var(--good); }
+.keys .up, .keys .down { color: var(--accent); }
 .fb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .fb button { background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 4px; font-weight: 800; font-size: 14px; }
 .fb button.on { border-color: var(--accent); background: var(--accent); color: #fff; }

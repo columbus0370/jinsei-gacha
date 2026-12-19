@@ -51,12 +51,19 @@
       for (let k = b - this.window; k <= b + this.window; k++) if (k >= 0 && k < this.post.length) s += this.post[k];
       return s;
     }
-    top() {
+    center() {
       let best = 0;
       for (let b = 1; b < this.post.length; b++) if (this.windowMass(b) > this.windowMass(best) + 1e-12) best = b;
       return best;
     }
-    confidence() { return this.windowMass(this.top()); }
+    confidence() { return this.windowMass(this.center()); }
+    // 判定する候補：確信度が一番高い範囲の中で、確率が一番高い候補（端の候補も選ばれるようにする）
+    top() {
+      const c = this.center();
+      let best = c;
+      for (let k = c - this.window; k <= c + this.window; k++) if (k >= 0 && k < this.post.length && this.post[k] > this.post[best]) best = k;
+      return best;
+    }
     isDone() {
       return this.confidence() >= this.threshold || this.history.length >= this.maxQuestions || this.next() === -1;
     }
