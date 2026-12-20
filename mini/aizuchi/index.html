@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>相槌タイムカード｜アテラボ</title>
+<meta property="og:title" content="相槌タイムカード">
+<meta property="og:site_name" content="アテラボ">
+<meta name="description" content="上司の長話に正しい相槌を返して定時退社を目指す、スマホ向けのリズム系クソゲー。話の切れ目で「なるほど」「さすがです」などを選んで押す。15本の通常モードと、3回ミスするまで続きだんだん速くなるエンドレスモードがあり、端末内ランキングに記録が残る。夕方の事務所とタイムカード風のデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 方針: 夕方の事務所。打刻機とタイムカードの世界。画面は 上=時計 / 中=上司と吹き出し / 下=相槌ボタン の3段。単一テーマ。 */
+:root{
+  color-scheme: light;
+  --paper:#e3e8df;      /* 事務用紙の灰緑 */
+  --card:#f6f4ea;       /* タイムカードの生成り */
+  --ink:#1c2740;        /* 紺のインク */
+  --ink-soft:#5b657a;
+  --stamp:#d23b2a;      /* 判子の朱 */
+  --marker:#f0be28;     /* 蛍光マーカー */
+  --ok:#1f8a5b;
+  --line:#b9c2b4;
+  --f-display:"Dela Gothic One","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-clock:"DotGothic16","Courier New",monospace;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{touch-action:manipulation}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-weight:500;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(28,39,64,.05) 27px 28px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+#app{height:100%;max-width:480px;margin:0 auto;position:relative}
+.screen{display:none;height:100%;padding:16px;flex-direction:column;gap:14px}
+.screen.is-on{display:flex}
+
+/* ---------- タイトル ---------- */
+#scr-title{overflow-y:auto}
+.brand{display:flex;flex-direction:column;gap:6px;padding-top:8px}
+.brand small{font-family:var(--f-clock);color:var(--ink-soft);letter-spacing:.12em;font-size:13px}
+.brand h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,10.5vw,48px);line-height:1.12;text-wrap:balance}
+.brand h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--marker) 62%)}
+.lead{font-size:15px;line-height:1.7;color:var(--ink)}
+.lead b{color:var(--stamp);font-weight:900}
+.manual{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 var(--ink)}
+.manual h2{font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--ink-soft)}
+.manual ul{list-style:none;display:grid;gap:6px}
+.manual li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.manual li:last-child{border-bottom:0;padding-bottom:0}
+.manual li span:last-child{font-weight:900;background:var(--ink);color:var(--card);padding:3px 9px;border-radius:4px;font-size:13px;white-space:nowrap}
+.caution{font-size:13px;line-height:1.6;color:var(--ink-soft)}
+.caution b{color:var(--stamp)}
+.btn-main{margin-top:auto;background:var(--stamp);color:#fff;font-family:var(--f-display);font-size:22px;padding:16px;border-radius:8px;box-shadow:0 5px 0 #8f2418;letter-spacing:.06em}
+.btn-main:active{transform:translateY(4px);box-shadow:0 1px 0 #8f2418}
+.btn-sub{background:var(--card);border:2px solid var(--ink);font-weight:900;font-size:15px;padding:12px;border-radius:8px}
+.btn-sub.danger{background:var(--stamp);color:#fff;border-color:#8f2418}
+.best{font-family:var(--f-clock);font-size:14px;color:var(--ink-soft);text-align:right;min-height:1.2em;white-space:pre-line;line-height:1.5}
+.starts{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-main small,.btn-sub small{display:block;font-family:var(--f-body);font-weight:700;font-size:11px;letter-spacing:0;margin-top:3px;opacity:.85}
+
+/* ---------- ゲーム ---------- */
+#scr-game{gap:10px;padding-bottom:12px}
+.hud{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:stretch}
+.clock{background:var(--ink);color:#d7f5c8;border-radius:6px;padding:8px 12px;display:flex;align-items:baseline;gap:10px;font-family:var(--f-clock)}
+.clock .lbl{font-size:12px;color:#9fb0c9;letter-spacing:.1em}
+.clock .now{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.clock .now.is-late{color:#ffb4a8}
+.clock .lives{font-size:16px;letter-spacing:.12em;color:#d7f5c8;line-height:1.2}
+.clock .lives.low{color:#ffb4a8}
+.clock .teiji{margin-left:auto;font-size:12px;color:#9fb0c9;text-align:right;line-height:1.3}
+.clock.bump{animation:bump .35s}
+@keyframes bump{30%{transform:scale(1.04)}}
+.snd,.homebtn{border:2px solid var(--ink);border-radius:6px;background:var(--card);font-size:12px;font-weight:900;padding:0 9px;min-width:54px;white-space:nowrap}
+.snd:active,.homebtn:active{background:var(--marker)}
+.prog{display:flex;gap:3px}
+.prog i{flex:1;height:6px;background:var(--line);border-radius:2px}
+.prog i.done{background:var(--ink)}
+.prog i.bad{background:var(--stamp)}
+.prog i.now{background:var(--marker)}
+
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.bubble{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px 14px;min-height:92px;font-size:clamp(18px,5.4vw,22px);font-weight:700;line-height:1.5;position:relative}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-12px;width:20px;height:20px;background:var(--card);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.bubble.angry{background:#ffe3de;color:var(--stamp)}
+.bubble.angry::after{background:#ffe3de}
+.boss-wrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.boss{height:100%;max-height:250px;width:auto;aspect-ratio:1}
+.boss .brow{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.boss[data-mood="angry"] .brow-l{transform:rotate(22deg) translateY(3px)}
+.boss[data-mood="angry"] .brow-r{transform:rotate(-22deg) translateY(3px)}
+.boss[data-mood="happy"] .brow{transform:translateY(-4px)}
+.boss[data-mood="angry"] .face{fill:#f0a58e}
+.boss .talk{display:none;transform-box:fill-box;transform-origin:center}
+.boss.is-talking .talk{display:block;animation:talk .22s infinite alternate}
+.boss.is-talking .mouth{display:none}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+#scr-game.is-paused .boss .talk{animation-play-state:paused}
+.judge{position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;font-family:var(--f-display);font-size:34px;opacity:0}
+.judge.show{animation:pop .8s forwards}
+.judge[data-k="perfect"]{color:var(--ok)}
+.judge[data-k="good"]{color:var(--ink)}
+.judge[data-k="bad"]{color:var(--stamp)}
+.judge small{display:block;font-family:var(--f-body);font-weight:900;font-size:15px;margin-top:2px}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.1)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.ma{height:22px;border:2px solid var(--ink);border-radius:4px;background:var(--card);position:relative;overflow:hidden}
+.ma .fill{position:absolute;inset:0;transform-origin:left;background:var(--ink);transform:scaleX(0)}
+.ma .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--ink-soft);mix-blend-mode:multiply}
+.ma.open .txt{color:#fff;mix-blend-mode:normal;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pad button{background:var(--card);border:2px solid var(--ink);border-radius:10px;min-height:66px;font-weight:900;font-size:clamp(15px,4.6vw,19px);box-shadow:0 5px 0 var(--ink);padding:6px;line-height:1.25;word-break:keep-all}
+.pad button:active,.pad button.down{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);background:var(--marker)}
+.pad button.right{background:#c9efd9}
+.pad button.wrong{background:#ffd3cc}
+.pad button kbd{display:none}
+.pad button small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:2px}
+@media (hover:hover) and (pointer:fine){.pad button kbd{display:inline-block;font:700 11px var(--f-clock);color:var(--ink-soft);margin-right:6px;border:1px solid var(--line);border-radius:3px;padding:0 4px}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ---------- ホームに戻る確認 ---------- */
+.dlg{position:absolute;inset:0;z-index:20;background:rgba(28,39,64,.62);display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg[hidden]{display:none}
+.dlg .box{width:100%;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:18px 16px 16px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.3}
+.dlg p{font-size:14px;line-height:1.6;color:var(--ink-soft)}
+.dlg .row{margin-top:4px}
+@media (max-width:360px){.hud{gap:6px}.clock{gap:6px;padding:8px 9px}.clock .lbl{display:none}.clock .now{font-size:30px}}
+
+/* ---------- ランキング ---------- */
+#scr-rank{overflow-y:auto}
+.rk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rk-head h2{font-family:var(--f-display);font-weight:400;font-size:28px}
+.rk-head small{color:var(--ink-soft);font-size:13px;font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:8px;overflow:hidden;flex:none}
+.tabs button{padding:10px 4px;font-weight:900;font-size:14px;background:var(--card);line-height:1.3}
+.tabs button small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.rklist{list-style:none;background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);padding:2px 12px;flex:none}
+.rklist li{display:grid;grid-template-columns:2em 1fr auto 3.4em;gap:10px;align-items:center;padding:8px 12px;margin:0 -12px;border-bottom:1px dashed var(--line)}
+.rklist li:last-child{border-bottom:0}
+.rklist li.me{background:#fff0b8}
+.rklist .no{font-family:var(--f-display);font-size:18px;text-align:center}
+.rklist li:first-child .no{color:var(--stamp)}
+.rklist .sc{font-family:var(--f-clock);font-size:22px;font-variant-numeric:tabular-nums}
+.rklist .gr{font-family:var(--f-display);color:var(--stamp);font-size:15px;border:2px solid var(--stamp);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.rklist .dt{font-size:12px;color:var(--ink-soft);font-weight:700;text-align:right}
+.rklist li.empty{display:block;text-align:center;padding:28px 0;color:var(--ink-soft);font-weight:700}
+#btnRankBack{margin-top:auto;flex:none}
+.rankpos{font-weight:900;text-align:center;font-size:15px;min-height:1.2em;color:var(--ink-soft)}
+.rankpos.in{color:var(--stamp)}
+
+/* ---------- 結果 ---------- */
+#scr-result{overflow-y:auto}
+.tcard{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:16px;position:relative;display:flex;flex-direction:column;gap:12px;box-shadow:4px 4px 0 var(--ink)}
+.tcard h2{font-size:13px;letter-spacing:.2em;color:var(--ink-soft);font-weight:900;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.punch{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-family:var(--f-clock);align-items:baseline}
+.punch dt{font-size:14px;color:var(--ink-soft)}
+.punch dd{font-size:22px;font-variant-numeric:tabular-nums}
+.punch dd.out{font-size:clamp(36px,13vw,46px);line-height:1;color:var(--stamp)}
+.punch dd small{font-family:var(--f-body);font-size:12px;font-weight:900;color:var(--ink-soft);margin-left:8px}
+.rankrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stampmark{flex:none;width:88px;height:88px;border:4px solid var(--stamp);border-radius:50%;color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);font-family:var(--f-display);opacity:.9;text-align:center;line-height:1.1}
+.stampmark b{font-size:34px;font-weight:400}
+.stampmark span{font-size:9px;font-family:var(--f-body);font-weight:900}
+.rank-title{font-family:var(--f-display);font-size:28px;line-height:1.2;text-wrap:balance}
+.rank-cmt{font-size:14px;line-height:1.7}
+.note{font-size:13px;color:var(--stamp);font-weight:900;white-space:pre-line;line-height:1.6}
+.tally{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.tally div{border:1px solid var(--line);border-radius:4px;padding:6px 2px;background:#fff8}
+.tally b{display:block;font-family:var(--f-clock);font-size:20px;font-variant-numeric:tabular-nums}
+.tally span{font-size:10px;font-weight:700;color:var(--ink-soft)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.copied{font-size:13px;text-align:center;min-height:1.3em;color:var(--ok);font-weight:900}
+#shareBox{-webkit-user-select:text;user-select:text;width:100%;font:inherit;font-size:13px;border:2px solid var(--ink);border-radius:6px;padding:8px;background:#fff;display:none;resize:none}
+@media (max-height:640px){#scr-title{gap:9px}.brand{padding-top:0}.brand h1{font-size:30px}.lead{font-size:14px;line-height:1.5}.manual{padding:8px 12px;gap:5px}.manual ul{gap:4px}.manual li{font-size:13px;padding-bottom:4px}.caution{font-size:12px;line-height:1.5}.starts{position:sticky;bottom:0;background:var(--paper);padding-top:6px;gap:8px}.starts .btn-sub{padding:8px}#btnStart{padding:10px;font-size:19px}}
+@media (max-height:620px){.bubble{min-height:74px;padding:8px 12px}.pad button{min-height:54px}.clock .now{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.judge.show{animation:none!important;opacity:1}.boss.is-talking .talk{animation:none!important}}
+.sitehome{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft);padding:4px}
+</style>
+</head>
+<body>
+<main id="app">
+
+  <section id="scr-title" class="screen is-on">
+    <div class="brand">
+      <small>17:30 会議室B / 定時 18:00</small>
+      <h1>上司の話に<br><em>相槌</em>を打つ</h1>
+    </div>
+    <p class="lead">上司の話が始まった。正しい相槌を、話の切れ目で返そう。<b>間違えると話が延びる。</b>定時に帰れるかはあなたの相槌しだい。</p>
+    <div class="manual">
+      <h2>相槌マニュアル</h2>
+      <ul>
+        <li><span>うんちく・持論</span><span>なるほど</span></li>
+        <li><span>自慢話</span><span>さすがです</span></li>
+        <li><span>自虐・謙遜</span><span>そんなことないです</span></li>
+        <li><span>確認・質問</span><span>はい!</span></li>
+      </ul>
+    </div>
+    <p class="caution">話し終わるとゲージが出る。<b>緑のうちに返すと PERFECT</b>。話の途中で押すと「遮るな」と怒られて <b>+5分</b>。無反応は <b>+20分</b>。ミスを重ねるほど延長は重くなる。<b>話は最後まで聞くこと</b>(途中で話の向きが変わることがある)。音が出ます。</p>
+    <p class="best" id="bestTitle"></p>
+    <div class="starts">
+      <button class="btn-main" id="btnStart" type="button">会議室に入る<small>15本で終わる通常モード</small></button>
+      <div class="row2">
+        <button class="btn-sub" id="btnEndless" type="button">エンドレス<small>3ミスまで・加速</small></button>
+        <button class="btn-sub" id="btnRankT" type="button">ランキング<small>この端末の記録</small></button>
+      </div>
+      <a class="sitehome" href="../../?ref=aizuchi#mini">← アテラボのほかのゲーム</a>
+    </div>
+  </section>
+
+  <section id="scr-game" class="screen" aria-live="off">
+    <div class="hud">
+      <div class="clock" id="clock">
+        <span class="lbl" id="lbl">現在</span>
+        <span class="now" id="now">17:30</span>
+        <span class="teiji" id="teiji">定時<br>18:00</span>
+      </div>
+      <button class="snd" id="btnSnd" aria-pressed="true">音 ON</button>
+      <button class="homebtn" id="btnHome" type="button">ホーム</button>
+    </div>
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="stage" id="stage">
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+      <div class="boss-wrap">
+        <svg class="boss" id="boss" data-mood="normal" viewBox="0 0 200 200" role="img" aria-label="上司">
+          <path d="M22 200Q24 150 100 146Q176 150 178 200Z" fill="#1c2740"/>
+          <path d="M78 150L100 182L122 150Z" fill="#fff"/>
+          <path d="M94 156h12l4 34-10 10-10-10Z" fill="#d23b2a"/>
+          <rect x="86" y="126" width="28" height="26" fill="#e4b98d"/>
+          <ellipse cx="50" cy="88" rx="8" ry="12" fill="#e4b98d"/><ellipse cx="150" cy="88" rx="8" ry="12" fill="#e4b98d"/>
+          <ellipse class="face" cx="100" cy="84" rx="50" ry="56" fill="#f1cba3"/>
+          <path d="M52 66Q58 30 100 28Q142 30 148 66Q140 50 128 46Q100 40 72 46Q60 50 52 66Z" fill="#2b2b33"/>
+          <g stroke="#2b2b33" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M62 44Q100 30 140 46"/><path d="M60 52Q100 38 142 54"/></g>
+          <g stroke="#1c2740" stroke-width="3" fill="rgba(255,255,255,.35)"><rect x="60" y="72" width="32" height="22" rx="5"/><rect x="108" y="72" width="32" height="22" rx="5"/><path d="M92 82h16" fill="none"/></g>
+          <circle cx="77" cy="84" r="3.5" fill="#1c2740"/><circle cx="123" cy="84" r="3.5" fill="#1c2740"/>
+          <rect class="brow brow-l" x="62" y="60" width="28" height="5" rx="2" fill="#2b2b33"/>
+          <rect class="brow brow-r" x="110" y="60" width="28" height="5" rx="2" fill="#2b2b33"/>
+          <path d="M100 92q-6 12 2 14" stroke="#c99a6c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path class="mouth" id="mouth" d="M84 120h32" stroke="#7a2b22" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse class="talk" cx="100" cy="121" rx="12" ry="8" fill="#7a2b22"/>
+        </svg>
+        <div class="judge" id="judge"></div>
+      </div>
+      <div class="ma" id="ma"><div class="fill" id="fill"></div><div class="txt" id="maTxt">話の途中</div></div>
+    </div>
+    <div class="pad" id="pad"></div>
+  </section>
+
+  <section id="scr-result" class="screen">
+    <div class="tcard">
+      <h2>タイムカード</h2>
+      <dl class="punch" id="punch"></dl>
+      <div class="rankrow">
+        <p class="rank-title" id="rankTitle"></p>
+        <div class="stampmark"><b id="grade">A</b><span id="stampTxt">聞き上手認定</span></div>
+      </div>
+      <p class="rank-cmt" id="rankCmt"></p>
+      <p class="note" id="note"></p>
+      <div class="tally" id="tally"></div>
+    </div>
+    <p class="rankpos" id="rankPos"></p>
+    <p class="best" id="bestResult"></p>
+    <textarea id="shareBox" rows="5" readonly aria-label="結果テキスト"></textarea>
+    <p class="copied" id="copied" role="status"></p>
+    <div class="row">
+      <button class="btn-sub" id="btnCopy">結果をコピー</button>
+      <button class="btn-main" id="btnRetry" style="font-size:18px;padding:12px">もう一度</button>
+      <button class="btn-sub" id="btnRankR" type="button">ランキング</button>
+      <button class="btn-sub" id="btnHome2" type="button">ホームに戻る</button>
+    </div>
+  </section>
+
+  <section id="scr-rank" class="screen">
+    <div class="rk-head"><h2>ランキング</h2><small>この端末の上位10件</small></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabN" aria-selected="true">通常<small>退勤が早い順</small></button>
+      <button type="button" role="tab" id="tabE" aria-selected="false">エンドレス<small>聞いた本数順</small></button>
+    </div>
+    <ol class="rklist" id="rkList"></ol>
+    <button class="btn-sub" id="btnRankBack" type="button">戻る</button>
+  </section>
+
+  <div class="dlg" id="dlgHome" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" hidden>
+    <div class="box">
+      <h2 id="dlgTitle">ホームに戻る?</h2>
+      <p>ここまでの記録は残りません。最初からやり直しになります。</p>
+      <div class="row">
+        <button class="btn-sub" id="btnStay" type="button">続ける</button>
+        <button class="btn-sub danger" id="btnLeave" type="button">ホームへ</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script id="logic">
+/* ===== 純粋ロジック(DOM に触らない。tests/logic.test.js から読み込む) ===== */
+const Aizuchi = (() => {
+  const TYPES = {
+    naru:   { label: 'なるほど',           hint: 'うんちく・持論' },
+    sasuga: { label: 'さすがです',         hint: '自慢話' },
+    sonna:  { label: 'そんなことないです', hint: '自虐・謙遜' },
+    hai:    { label: 'はい!',             hint: '確認・質問' }
+  };
+  const ORDER = ['naru', 'sasuga', 'sonna', 'hai'];
+
+  /* 各種類22本前後。後半の数本は「罠」: 出だしは別の種類に見えて、語尾で種類が決まる(最後まで聞かないと解けない) */
+  const PHRASES = {
+    naru: [
+      '仕事ってのはな、段取りが八割なんだよ',
+      '報連相の「相」は相談の相だからな',
+      'メールは結論から書く。これ基本だぞ',
+      '名刺は相手より低い位置で出すもんだ',
+      '会議は準備で決まる。昔からそう決まってる',
+      '人脈ってのは飲み会で作るもんなんだ',
+      'エクセルはな、最後は気合いなんだよ',
+      '雑談も仕事のうちなんだよ。今がそうだ',
+      '結局な、最後に勝つのは体力なんだよ',
+      '会議ってのは、始まる前に決まってるもんだ',
+      '電話は三コール以内に出る。社会人の基本だ',
+      '営業はな、足で稼ぐもんなんだよ',
+      'お客様は神様じゃない。仏様なんだ',
+      '朝早い人間に悪いやつはいないんだよ',
+      'メモは手書きに限る。頭に残るからな',
+      '若いうちの苦労は、買ってでもしろってことだ',
+      '上座と下座、これを知らんと恥をかくぞ',
+      '飲み会の一杯目はビールと決まってるんだ',
+      '俺も若い頃は失敗したが、それが財産なんだ',
+      '昔は徹夜もしたが、結局は睡眠が大事なんだ',
+      'パソコンは苦手だが、最後は人間力なんだよ',
+      '自慢じゃないが、仕事は準備が九割なんだ'
+    ],
+    sasuga: [
+      '三日徹夜して平気だったの、同期で俺だけでな',
+      'あの大型案件、取ってきたの実は俺なんだよ',
+      'ゴルフ、先週ベストスコア出しちゃってさ',
+      '部長にも「君しかいない」って言われてな',
+      'コピー機の紙詰まり直すの、社内で俺が一番早い',
+      '昔は営業成績、ずっと一位だったんだぞ',
+      'この前のプレゼン、役員が絶賛でさ',
+      '有給、二十年使ってないんだぞ',
+      'この前、社長に名前で呼ばれちゃってさ',
+      '昔、業界紙に載ったことがあるんだよ',
+      'うちの息子、学年で一番だったらしくてな',
+      'マラソン、去年完走したんだぞ。初挑戦で',
+      '取引先の会長とは、ゴルフ仲間なんだよ',
+      'この企画書、一晩で書き上げたんだぞ',
+      '若い頃はモテてな、チョコは紙袋だった',
+      'カラオケで百点出したことあるんだよ',
+      'この前の会議、俺の一言で決まったんだよ',
+      '新人の頃から、電話応対だけは褒められてな',
+      '俺なんかまだまだだが、表彰は三回もらった',
+      'パソコンは苦手だけど、資格は十個持ってる',
+      'もう年だが、健康診断はオールAなんだよ',
+      '大したことないけど、家を一括で買ってな'
+    ],
+    sonna: [
+      'まあ、俺ももう古い人間だからなあ',
+      '最近の若い子には嫌われてるだろうけど',
+      '俺の話、長いってよく言われるんだよな',
+      'パソコンはどうも苦手でねえ',
+      'こんな上司で君も苦労するだろ',
+      '俺なんか大したことないけどさ',
+      '最近、腹が出てきちゃってなあ',
+      '字が汚いのだけは直らなくてね',
+      '最近、物忘れがひどくてなあ',
+      '俺みたいな昭和の人間は、もうお荷物だよな',
+      '家じゃ、娘に口もきいてもらえなくてね',
+      'スマホの文字、もう大きくしないと読めなくて',
+      '部下に頼られてないのは、分かってるんだよ',
+      '俺の企画、最近ぜんぜん通らなくてね',
+      '髪の毛のことは、もう諦めてるんだ',
+      'カラオケ、最近は誰も誘ってくれなくてな',
+      'こんなおじさんの話、退屈だろ',
+      '昔は営業一位だったが、今は見る影もないよ',
+      'ゴルフは好きなんだが、いつも最下位でな',
+      '徹夜自慢してたが、今は九時に寝ちゃうんだ',
+      '表彰されたのも、もう二十年前の話だよ',
+      '段取りが大事とか言って、俺が一番遅刻するんだ'
+    ],
+    hai: [
+      'おい、ちゃんと聞いてるか?',
+      'ここまでは分かるよな?',
+      'メモ、取ってるか?',
+      '君もそう思うだろ?',
+      '明日の朝イチ、頼めるな?',
+      '今度の土曜、空いてるよな?',
+      '俺の言いたいこと、伝わってるか?',
+      'この話、ためになるだろ?',
+      'この資料、明日までにできるな?',
+      '来週の飲み会、来るよな?',
+      '俺の話、分かりやすいだろ?',
+      '今度、家でバーベキューやるけど来るか?',
+      '議事録、君が書いてくれるな?',
+      '俺のブログ、読んでくれてるか?',
+      '日曜の町内会の手伝い、頼めるか?',
+      '年末の大掃除、手伝えるよな?',
+      'この後、ちょっと一杯いけるか?',
+      '営業一位の俺の話、ちゃんと聞いてるか?',
+      '段取りが八割、これ覚えたか?',
+      '俺も古い人間だが、ついてこれてるか?',
+      'ゴルフ、今度一緒にどうだ?',
+      '自慢じゃないが、俺の背中見て育ったよな?'
+    ]
+  };
+  const SATURDAY = '今度の土曜、空いてるよな?';
+  const KUROU = 'こんな上司で君も苦労するだろ';
+
+  /* ===== 結果の「※」コメント =====
+     NOTE_RULES: そのセリフにその相槌を返したら付く。press は相槌の種類、'ok' は正解のとき */
+  const NOTE_RULES = [
+    { text: SATURDAY, press: 'ok', note: '※「はい!」と答えたので、土曜のゴルフ参加が決まりました。' },
+    { text: '明日の朝イチ、頼めるな?', press: 'ok', note: '※明日は朝7時に出社することになりました。' },
+    { text: 'この資料、明日までにできるな?', press: 'ok', note: '※今夜は資料作りで徹夜です。' },
+    { text: '来週の飲み会、来るよな?', press: 'ok', note: '※来週の飲み会に出席が決まりました。二次会込みです。' },
+    { text: '今度、家でバーベキューやるけど来るか?', press: 'ok', note: '※上司宅のバーベキューで、肉を焼く係になりました。' },
+    { text: '議事録、君が書いてくれるな?', press: 'ok', note: '※今日の話の議事録は、あなたが書きます。' },
+    { text: '俺のブログ、読んでくれてるか?', press: 'ok', note: '※上司のブログ(全312記事)の感想を求められています。' },
+    { text: '日曜の町内会の手伝い、頼めるか?', press: 'ok', note: '※日曜は上司の町内会でテント張りです。' },
+    { text: '年末の大掃除、手伝えるよな?', press: 'ok', note: '※年末は上司の家の窓ふきです。' },
+    { text: 'この後、ちょっと一杯いけるか?', press: 'ok', note: '※このあと二軒目まで付き合うことになりました。' },
+    { text: 'ゴルフ、今度一緒にどうだ?', press: 'ok', note: '※ゴルフクラブ一式を買う羽目になりました。' },
+    { text: 'うちの息子、学年で一番だったらしくてな', press: 'ok', note: '※息子さんの家庭教師を頼まれそうです。' },
+    { text: 'カラオケで百点出したことあるんだよ', press: 'ok', note: '※次の飲み会で、上司の十八番を三曲聞くことになりました。' },
+    { text: 'この企画書、一晩で書き上げたんだぞ', press: 'ok', note: '※その企画書の清書を頼まれました。' },
+    { text: KUROU, press: 'hai', note: '※「苦労してます」と認めたことは、しっかり覚えられています。' },
+    { text: 'パソコンはどうも苦手でねえ', press: 'naru', note: '※「なるほど」と返したので、上司のパソコン係になりました。' },
+    { text: '髪の毛のことは、もう諦めてるんだ', press: 'naru', note: '※髪の話に「なるほど」と返したことは、一生忘れられません。' },
+    { text: '最近、腹が出てきちゃってなあ', press: 'sasuga', note: '※お腹を「さすが」と褒めたので、社内で伝説になりました。' },
+    { text: 'こんなおじさんの話、退屈だろ', press: 'hai', note: '※「はい!」と元気よく認めたので、上司は少し泣きました。' },
+    { text: '有給、二十年使ってないんだぞ', press: 'ok', note: '※あなたの有給申請が通りにくくなりました。' }
+  ];
+  /* 何も起きなかったときに1つ選ぶ */
+  const GENERIC_NOTES = [
+    '※会議室Bの予約は、上司の権限で延長されていました。',
+    '※この話は、来週もう一度されます。',
+    '※上司が話した内容は、誰も覚えていません。',
+    '※途中で出されたお茶は、すっかり冷めました。',
+    '※「5分で済む」は、上司の中では毎回本気です。',
+    '※明日、同じ話を新人にしているのを聞くことになります。',
+    '※タイムカードは、上司が帰ってから押しましょう。',
+    '※隣の席の同僚は、あなたを見捨てて定時で帰りました。',
+    '※上司は帰りのエレベーターで、続きを話すつもりです。',
+    '※会議室の電気は、警備員さんが消しました。'
+  ];
+  function noteFor(text, type, pressed) {
+    const r = NOTE_RULES.find(x => x.text === text && (x.press === 'ok' ? pressed === type : x.press === pressed));
+    return r ? r.note : null;
+  }
+  /* o = { mode, events:[{text,type,pressed}], counts, maxCombo, clock, heard }。最大3つ、必ず1つは出す */
+  function resultNotes(o, rng) {
+    rng = rng || Math.random;
+    const out = [], c = o.counts, ev = o.events || [];
+    ev.forEach(e => { const n = noteFor(e.text, e.type, e.pressed); if (n && out.length < 2 && out.indexOf(n) < 0) out.push(n); });
+    const cond = [];
+    if (c.interrupt >= 3) cond.push('※話を遮った回数(' + c.interrupt + '回)が、人事評価のメモに残りました。');
+    const pressed = ev.filter(e => e.pressed);
+    if (pressed.length >= 6) {
+      const cnt = {}; pressed.forEach(e => { cnt[e.pressed] = (cnt[e.pressed] || 0) + 1; });
+      const top = ORDER.slice().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0))[0];
+      if (cnt[top] / pressed.length >= 0.6) cond.push('※「' + TYPES[top].label + '」ばかり言っていたことに、上司はうすうす気づいています。');
+    }
+    if (c.miss >= 3) cond.push('※無反応の間、目を開けたまま寝ていたと噂されています。');
+    if (o.maxCombo >= 10) cond.push('※上司が「あいつは話がわかる」と社内で言いふらしています。');
+    if (o.mode !== 'endless' && c.perfect === RULES.total) cond.push('※相槌が完璧すぎて、録音を流していると疑われています。');
+    if (o.mode !== 'endless' && o.clock >= 24 * 60) cond.push('※帰りのタクシー代は自腹です。');
+    if (o.mode === 'endless' && o.heard >= 30) cond.push('※話の続きは、明日の朝礼で発表されます。');
+    cond.forEach(n => { if (out.length < 3) out.push(n); });
+    if (!out.length) out.push(GENERIC_NOTES[Math.floor(rng() * GENERIC_NOTES.length)]);
+    return out;
+  }
+
+  const RULES = {
+    startMin: 17 * 60 + 30, teijiMin: 18 * 60, total: 15,
+    perfectMin: 1, goodMin: 2, wrongMin: 15, missMin: 20, interruptMin: 5, angerStep: 5,
+    comboEvery: 5, comboBonus: 3,
+    perfectRatio: 0.45, windowStart: 1800, windowEnd: 950, charStart: 65, charEnd: 42
+  };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rng) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function hasTriple(types) {
+    for (let i = 2; i < types.length; i++) {
+      if (types[i] === types[i - 1] && types[i] === types[i - 2]) return true;
+    }
+    return false;
+  }
+  /* n 個の話題を作る。4種をほぼ均等に配り、同じ種類が3連続しないようにする */
+  function buildTalk(rng, n) {
+    n = n || RULES.total;
+    const base = Math.floor(n / ORDER.length);
+    let bag = [];
+    ORDER.forEach(t => { for (let i = 0; i < base; i++) bag.push(t); });
+    shuffle(ORDER, rng).slice(0, n - bag.length).forEach(t => bag.push(t));
+    let types = shuffle(bag, rng);
+    for (let tries = 0; tries < 200 && hasTriple(types); tries++) types = shuffle(bag, rng);
+    if (hasTriple(types)) types = bag.slice().sort().map((_, i) => ORDER[i % ORDER.length]).slice(0, n);
+    const pools = {};
+    ORDER.forEach(t => { pools[t] = shuffle(PHRASES[t], rng); });
+    return types.map(t => {
+      const text = pools[t].length ? pools[t].pop() : PHRASES[t][0];
+      return { type: t, text: text, saturday: text === SATURDAY };
+    });
+  }
+
+  function windowMs(i, n) {
+    if (n <= 1) return RULES.windowStart;
+    const k = Math.min(1, Math.max(0, i / (n - 1)));
+    return Math.round(RULES.windowStart + (RULES.windowEnd - RULES.windowStart) * k);
+  }
+
+  function charMs(i, n) {
+    if (n <= 1) return RULES.charStart;
+    const k = Math.min(1, Math.max(0, i / (n - 1)));
+    return RULES.charStart + (RULES.charEnd - RULES.charStart) * k;
+  }
+
+  /* pressed: 押した相槌の種類。時間切れは null */
+  function judge(type, pressed, elapsedMs, winMs) {
+    if (pressed == null || elapsedMs > winMs) return { result: 'miss', minutes: RULES.missMin };
+    if (pressed !== type) return { result: 'wrong', minutes: RULES.wrongMin };
+    if (elapsedMs <= winMs * RULES.perfectRatio) return { result: 'perfect', minutes: RULES.perfectMin };
+    return { result: 'good', minutes: RULES.goodMin };
+  }
+
+  function newState() {
+    return { clock: RULES.startMin, combo: 0, maxCombo: 0, bonuses: 0,
+             counts: { perfect: 0, good: 0, wrong: 0, miss: 0, interrupt: 0 } };
+  }
+  function clone(s) { return Object.assign({}, s, { counts: Object.assign({}, s.counts) }); }
+
+  /* 判定結果を状態に反映する。戻り値 { state, bonus, minutes(実際に進んだ分) }
+     失敗(誤答・無反応)は重ねるほど重くなる: n回目は +angerStep×(n-1) 分の上乗せ */
+  function step(state, result) {
+    const s = clone(state);
+    const before = s.clock;
+    let bonus = false;
+    s.counts[result]++;
+    if (result === 'perfect' || result === 'good') {
+      s.clock += result === 'perfect' ? RULES.perfectMin : RULES.goodMin;
+      s.combo++;
+      if (s.combo > s.maxCombo) s.maxCombo = s.combo;
+      if (s.combo % RULES.comboEvery === 0) { s.clock -= RULES.comboBonus; s.bonuses++; bonus = true; }
+    } else {
+      const fails = s.counts.wrong + s.counts.miss;
+      s.clock += (result === 'wrong' ? RULES.wrongMin : RULES.missMin) + RULES.angerStep * (fails - 1);
+      s.combo = 0;
+    }
+    return { state: s, bonus: bonus, minutes: s.clock - before };
+  }
+  function interrupt(state) {
+    const s = clone(state);
+    s.counts.interrupt++;
+    s.clock += RULES.interruptMin;
+    s.combo = 0;
+    return s;
+  }
+
+  function formatTime(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    const mm = String(m).padStart(2, '0');
+    return h >= 24 ? '翌' + (h - 24) + ':' + mm : h + ':' + mm;
+  }
+
+  const RANKS = [
+    { max: 17 * 60 + 40, grade: 'S', title: '相槌の神',   comment: '上司は満足して先に帰った。話の内容は一文字も覚えていない。' },
+    { max: 18 * 60,      grade: 'A', title: '定時退社',   comment: '完璧な相槌。なお、何の話だったかは不明。' },
+    { max: 18 * 60 + 30, grade: 'B', title: 'ちょい残業', comment: '相槌を一度しくじった代償は、同じ話のおかわり。' },
+    { max: 19 * 60 + 30, grade: 'C', title: '残業確定',   comment: '上の空がばれた。「最近の若いのは」が始まった。' },
+    { max: 21 * 60,      grade: 'D', title: '飲みに連行', comment: '「続きは店で」。割り勘。話は一周目に戻った。' },
+    { max: 23 * 60 + 59, grade: 'E', title: '終電コース', comment: '同じ話が三周目。終電は目の前で発車した。' },
+    { max: Infinity,     grade: 'F', title: '朝まで説教', comment: '窓の外が明るい。「よし、朝礼だ」。' }
+  ];
+  function rank(min) { return RANKS.find(r => min <= r.max); }
+
+  function overtimeText(min) {
+    const over = min - RULES.teijiMin;
+    if (over <= 0) return '定時内';
+    const h = Math.floor(over / 60), m = over % 60;
+    return '残業' + (h ? h + '時間' : '') + (m || !h ? m + '分' : '');
+  }
+  function shareText(state, saturday) {
+    const r = rank(state.clock), c = state.counts;
+    const lines = [
+      '本日の退勤 ' + formatTime(state.clock) + '(' + overtimeText(state.clock) + ')',
+      '【' + r.grade + ':' + r.title + '】上司の話を' + RULES.total + '本聞きました',
+      '相槌ミス' + (c.wrong + c.miss) + ' / 遮り' + c.interrupt + ' / 最大コンボ' + state.maxCombo
+    ];
+    if (saturday) lines.push('※土曜はゴルフです');
+    lines.push('#相槌タイムカード');
+    return lines.join('\n');
+  }
+
+  /* ===== エンドレス: 3回ミスするまで続く。16本目以降もだんだん速くなる ===== */
+  const ENDLESS = { lives: 3, healEvery: 10, windowMin: 550, windowStep: 25, charMin: 28, charStep: 1 };
+  /* i本目(0始まり)の猶予。15本目までは通常モードと同じ、その後は1本ごとに25ms短くなり550msで止まる */
+  function endlessWindowMs(i) {
+    const last = RULES.total - 1;
+    if (i <= last) return windowMs(i, RULES.total);
+    return Math.max(ENDLESS.windowMin, RULES.windowEnd - ENDLESS.windowStep * (i - last));
+  }
+  function endlessCharMs(i) {
+    const last = RULES.total - 1;
+    if (i <= last) return charMs(i, RULES.total);
+    return Math.max(ENDLESS.charMin, RULES.charEnd - ENDLESS.charStep * (i - last));
+  }
+  /* 話題を無限に出す。4種を1つずつ入れた袋から引くので、同じ種類は最大2連続。
+     セリフは種類ごとに一巡するまで重複せず、巡り直しの継ぎ目でも同じ文は続かない */
+  function feeder(rng) {
+    let bag = [];
+    const pools = {}, last = {};
+    return {
+      next() {
+        if (!bag.length) bag = shuffle(ORDER, rng);
+        const t = bag.pop();
+        if (!pools[t] || !pools[t].length) {
+          const p = shuffle(PHRASES[t], rng), n = p.length;
+          if (n > 1 && p[n - 1] === last[t]) { const x = p[0]; p[0] = p[n - 1]; p[n - 1] = x; }
+          pools[t] = p;
+        }
+        const text = pools[t].pop();
+        last[t] = text;
+        return { type: t, text: text, saturday: text === SATURDAY };
+      }
+    };
+  }
+  function newEndless() { return { st: newState(), lives: ENDLESS.lives, heard: 0 }; }
+  /* result: perfect / good / wrong / miss / interrupt。ちがう・無反応・遮りでライフ−1。
+     10コンボごとにライフ+1(最大3)。戻り値 { e, heal, bonus, over } */
+  function endlessApply(e, result) {
+    let st, lives = e.lives, heard = e.heard, heal = false, bonus = false;
+    if (result === 'interrupt') { st = interrupt(e.st); lives--; }
+    else {
+      const out = step(e.st, result);
+      st = out.state; bonus = out.bonus;
+      if (result === 'perfect' || result === 'good') {
+        heard++;
+        if (st.combo % ENDLESS.healEvery === 0 && lives < ENDLESS.lives) { lives++; heal = true; }
+      } else lives--;
+    }
+    lives = Math.max(0, lives);
+    return { e: { st: st, lives: lives, heard: heard }, heal: heal, bonus: bonus, over: lives <= 0 };
+  }
+  const ENDLESS_RANKS = [
+    { min: 60, grade: 'S', title: '人間相槌マシン', comment: '上司は話すことが尽き、自分史を語り始めた。' },
+    { min: 45, grade: 'A', title: '傾聴の鬼',       comment: '「君と話すと落ち着くよ」と言われた。危険な兆候。' },
+    { min: 30, grade: 'B', title: '聞き上手係長',   comment: '同じ話の三周目でも、初耳の顔ができる。' },
+    { min: 20, grade: 'C', title: '相槌中堅',       comment: '「なるほど」の言い方が板についてきた。' },
+    { min: 10, grade: 'D', title: 'ふつうの部下',   comment: 'がんばったが、目が死んでいるのはばれていた。' },
+    { min: 5,  grade: 'E', title: '上の空',         comment: '「今の話、何だった?」と聞かれて詰んだ。' },
+    { min: 0,  grade: 'F', title: '即バレ',         comment: '開始数秒で「聞いてないだろ」。' }
+  ];
+  function endlessRank(n) { return ENDLESS_RANKS.find(r => n >= r.min); }
+  function endlessShareText(e, saturday) {
+    const r = endlessRank(e.heard), c = e.st.counts;
+    const lines = [
+      'エンドレスで上司の話を' + e.heard + '本聞きました',
+      '【' + r.grade + ':' + r.title + '】解放されたのは ' + formatTime(e.st.clock),
+      'PERFECT' + c.perfect + ' / 最大コンボ' + e.st.maxCombo
+    ];
+    if (saturday) lines.push('※土曜はゴルフです');
+    lines.push('#相槌タイムカード');
+    return lines.join('\n');
+  }
+
+  /* ===== ランキング(端末内の上位10件)。通常=退勤が早い順、エンドレス=本数が多い順。同点は先に出した記録が上 ===== */
+  const RANK_MAX = 10;
+  function addRanking(list, entry, mode) {
+    const arr = (Array.isArray(list) ? list : []).filter(x => x && isFinite(x.s));
+    const better = (a, b) => mode === 'endless' ? a.s > b.s : a.s < b.s;
+    let i = 0;
+    while (i < arr.length && !better(entry, arr[i])) i++;
+    arr.splice(i, 0, entry);
+    return { list: arr.slice(0, RANK_MAX), pos: i < RANK_MAX ? i + 1 : 0 };
+  }
+
+  return { TYPES, ORDER, PHRASES, RULES, RANKS, SATURDAY, KUROU, mulberry32, buildTalk, hasTriple, windowMs, charMs, overtimeText,
+           judge, newState, step, interrupt, formatTime, rank, shareText,
+           NOTE_RULES, GENERIC_NOTES, noteFor, resultNotes,
+           ENDLESS, ENDLESS_RANKS, RANK_MAX, endlessWindowMs, endlessCharMs, feeder, newEndless, endlessApply, endlessRank, endlessShareText, addRanking };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
+</script>
+
+<script>
+/* ===== 画面と進行 ===== */
+(() => {
+  const A = Aizuchi, R = A.RULES, EN = A.ENDLESS;
+  const $ = id => document.getElementById(id);
+  const screens = { title: $('scr-title'), game: $('scr-game'), result: $('scr-result'), rank: $('scr-rank') };
+  const el = { now: $('now'), clock: $('clock'), prog: $('prog'), bubble: $('bubble'), boss: $('boss'), mouth: $('mouth'),
+    judge: $('judge'), ma: $('ma'), fill: $('fill'), teiji: $('teiji'), lbl: $('lbl'), maTxt: $('maTxt'), pad: $('pad'), stage: $('stage') };
+  const MOUTH = { normal: 'M84 120h32', happy: 'M82 116q18 16 36 0', angry: 'M84 124q16 -12 32 0' };
+  const BEST_KEY = 'aizuchi-best-v1', RANK_KEY = 'aizuchi-rank-v1';
+  const FEEDBACK_OK = 700, FEEDBACK_NG = 1250, GAP = 140, LOCK = 700;
+  let G = null, soundOn = true, actx = null, rafId = 0, memBest = null, memRank = null,
+      lastMode = 'normal', rankBack = 'title', rankTab = 'normal', lastEntry = null;
+
+  function show(name) { Object.keys(screens).forEach(k => screens[k].classList.toggle('is-on', k === name)); }
+  /* 保存が使えない環境では、開いている間だけメモリに持つ */
+  function loadBest() { try { const v = parseInt(localStorage.getItem(BEST_KEY), 10); if (isFinite(v)) return v; } catch (e) {} return memBest; }
+  function saveBest(v) { memBest = v; try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {} }
+  function wakeAudio() { if (actx && actx.state !== 'running') { try { actx.resume().catch(() => {}); } catch (e) {} } }
+  /* ランキング。保存が使えない環境では開いている間だけメモリに持つ。初回は従来の自己ベストを1件目として引き継ぐ */
+  function loadRank() {
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem(RANK_KEY)); } catch (e) {}
+    if (!r || typeof r !== 'object') r = memRank;
+    if (!r) { r = { normal: [], endless: [] }; const b = loadBest(); if (b != null) r.normal.push({ s: b, d: '', c: null, t: 0 }); }
+    const ok = l => (Array.isArray(l) ? l : []).filter(x => x && isFinite(x.s));
+    return { normal: ok(r.normal), endless: ok(r.endless) };
+  }
+  function saveRank(r) { memRank = r; try { localStorage.setItem(RANK_KEY, JSON.stringify(r)); } catch (e) {} }
+  function record(mode, score, combo) {
+    const r = loadRank(), now = new Date();
+    const entry = { s: score, d: (now.getMonth() + 1) + '/' + now.getDate(), c: combo, t: now.getTime() };
+    const out = A.addRanking(r[mode], entry, mode);
+    r[mode] = out.list; saveRank(r);
+    lastEntry = out.pos ? entry.t : null;
+    return out.pos;
+  }
+  function bestLine() {
+    const b = loadBest(), e = loadRank().endless[0], lines = [];
+    if (b != null) lines.push('自己ベスト 退勤 ' + A.formatTime(b));
+    if (e) lines.push('エンドレス最高 ' + e.s + '本');
+    return lines.join('\n');
+  }
+
+  /* --- 音(効果音・上司の声・BGM。すべて WebAudio で合成) --- */
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function tone(freq, t, dur, type, vol, slideTo) {
+    if (!soundOn || !actx) return;
+    try {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function beep(freq, dur, type, when, vol) { if (actx) tone(freq, actx.currentTime + (when || 0), dur, type, vol); }
+  const sfx = {
+    perfect: () => { beep(880, .09); beep(1320, .14, 'square', .08); },
+    good: () => beep(660, .1),
+    bad: () => { beep(160, .25, 'sawtooth'); },
+    bonus: () => { beep(784, .08); beep(988, .08, 'square', .08); beep(1318, .18, 'square', .16); },
+    open: () => beep(440, .04, 'triangle'),
+    voice: () => beep(120 + Math.random() * 70, .05, 'square', 0, .035),
+    chime: () => [76, 72, 74, 67].forEach((m, i) => beep(hz(m), .5, 'sine', i * .38, .09)),
+    fanfare: () => [72, 76, 79, 84].forEach((m, i) => beep(hz(m), i === 3 ? .5 : .12, 'square', i * .11, .07)),
+    meh: () => { beep(hz(67), .18, 'triangle', 0, .09); beep(hz(64), .35, 'triangle', .2, .09); },
+    trombone: () => {
+      if (!actx) return;
+      const t = actx.currentTime;
+      [58, 57, 56].forEach((m, i) => tone(hz(m), t + i * .42, .38, 'sawtooth', .07, hz(m - 0.6)));
+      tone(hz(55), t + 1.26, 1.1, 'sawtooth', .07, hz(50));
+    }
+  };
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+  /* BGM: のんきな会議室マーチ。定時を過ぎると短調になって速くなり、上司が怒るとメロディが調子外れになる */
+  const MEL = [76,0,79,76,72,0,76,0, 74,0,77,74,71,0,67,0, 72,76,79,84,83,79,76,79, 77,74,71,74,72,0,84,0];
+  const BASS = [48,0,55,0,48,0,55,0, 43,0,50,0,43,0,50,0, 48,0,55,0,48,0,55,0, 43,0,50,0,48,0,55,0];
+  const bgm = { timer: 0, step: 0, next: 0 };
+  function minor(m) { const pc = m % 12; return (pc === 4 || pc === 9 || pc === 11) ? m - 1 : m; }
+  function bgmStep(i, t, late, spb) {
+    const angry = el.boss.dataset.mood === 'angry';
+    let m = MEL[i];
+    if (m) {
+      if (late) m = minor(m);
+      tone(hz(m) * (angry ? 0.955 : 1), t, spb * 0.85, angry ? 'sawtooth' : 'square', 0.028);
+    }
+    if (BASS[i]) tone(hz(BASS[i]), t, spb * 1.2, 'triangle', 0.09);
+    if (i % 2 === 1) {
+      const bar = i >> 3, isC = bar === 0 || bar === 2 || (bar === 3 && i >= 28);
+      (isC ? [late ? 63 : 64, 67] : [62, 65]).forEach(n => tone(hz(n), t, spb * 0.4, 'triangle', 0.035));
+      tone(1800, t, 0.025, 'sine', 0.02);
+    }
+  }
+  function bgmTick() {
+    if (!actx) return;
+    if (document.hidden || !soundOn || !G || G.paused) { bgm.next = actx.currentTime + 0.1; return; }
+    /* エンドレスはライフ残り1で短調。テンポは本数とともに上がる */
+    const endless = G.mode === 'endless';
+    const late = endless ? G.E.lives <= 1 : G.st.clock > R.teijiMin;
+    const spb = endless ? Math.max(0.125, 0.2 - G.i * 0.0025) : (late ? 0.165 : 0.2);
+    if (bgm.next < actx.currentTime) bgm.next = actx.currentTime + 0.05;
+    while (bgm.next < actx.currentTime + 0.2) {
+      bgmStep(bgm.step, bgm.next, late, spb);
+      bgm.next += spb; bgm.step = (bgm.step + 1) % MEL.length;
+    }
+  }
+  function bgmStart() { bgmStop(); if (!actx) return; bgm.step = 0; bgm.next = actx.currentTime + 0.15; bgm.timer = setInterval(bgmTick, 50); }
+  function bgmStop() { clearInterval(bgm.timer); bgm.timer = 0; }
+
+  /* --- ボタン --- */
+  const btns = {};
+  A.ORDER.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.t = t;
+    b.innerHTML = '<kbd>' + (i + 1) + '</kbd>' + A.TYPES[t].label.replace('そんなこと', 'そんなこと<wbr>') + '<small>' + A.TYPES[t].hint + '</small>';
+    const up = () => b.classList.remove('down');
+    b.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); b.classList.add('down'); press(t); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, up));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) press(t); } });
+    el.pad.appendChild(b); btns[t] = b;
+  });
+  document.addEventListener('keydown', e => {
+    if (!screens.game.classList.contains('is-on') || e.repeat) return;
+    const i = ['1', '2', '3', '4'].indexOf(e.key);
+    if (i >= 0) press(A.ORDER[i]);
+  });
+
+  /* --- 表示 --- */
+  function setMood(m) { el.boss.dataset.mood = m; el.mouth.setAttribute('d', MOUTH[m]); }
+  function setClock() {
+    if (G.mode === 'endless') {
+      el.lbl.textContent = '聞いた話';
+      el.now.textContent = G.E.heard + '本';
+      el.now.classList.toggle('is-late', G.E.lives <= 1);
+      el.teiji.innerHTML = 'ライフ<br><span class="lives' + (G.E.lives <= 1 ? ' low' : '') + '">' + '●'.repeat(G.E.lives) + '○'.repeat(EN.lives - G.E.lives) + '</span>';
+    } else {
+      el.lbl.textContent = '現在';
+      el.now.textContent = A.formatTime(G.st.clock);
+      const late = G.st.clock > R.teijiMin;
+      el.now.classList.toggle('is-late', late);
+      el.teiji.innerHTML = late ? '定時<br>超過' : '定時<br>18:00';
+      if (late && !G.chimed) { G.chimed = true; sfx.chime(); }
+    }
+    el.clock.classList.remove('bump'); void el.clock.offsetWidth; el.clock.classList.add('bump');
+  }
+  function popJudge(kind, main, sub) {
+    el.judge.dataset.k = kind;
+    el.judge.innerHTML = main + (sub ? '<small>' + sub + '</small>' : '');
+    el.judge.classList.remove('show'); void el.judge.offsetWidth; el.judge.classList.add('show');
+  }
+  function drawProg() {
+    el.prog.innerHTML = '';
+    el.prog.hidden = G.mode === 'endless';
+    if (el.prog.hidden) return;
+    G.talk.forEach((_, i) => {
+      const d = document.createElement('i');
+      if (i < G.i) d.className = G.marks[i] ? 'done' : 'bad';
+      else if (i === G.i) d.className = 'now';
+      el.prog.appendChild(d);
+    });
+  }
+  function clearBtnMarks() { A.ORDER.forEach(t => btns[t].classList.remove('right', 'wrong')); }
+
+  /* --- 進行 --- */
+  function start(mode) {
+    mode = mode === 'endless' ? 'endless' : 'normal';
+    lastMode = mode;
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    wakeAudio();
+    const endless = mode === 'endless';
+    G = { mode: mode, talk: endless ? null : A.buildTalk(Math.random, R.total), feed: endless ? A.feeder(Math.random) : null,
+          E: endless ? A.newEndless() : null, i: 0, st: A.newState(), phase: 'idle', el: 0, last: 0, W: 0,
+          lockUntil: 0, marks: [], events: [], saturday: false, fb: FEEDBACK_OK, chimed: false };
+    if (endless) G.st = G.E.st;
+    show('game'); setMood('normal'); setClock(); clearBtnMarks(); drawProg();
+    el.judge.classList.remove('show'); el.judge.textContent = ''; el.stage.classList.remove('shake'); el.clock.classList.remove('bump');
+    /* 導入: 判定なしの一言。画面を見る間をつくる */
+    G.phase = 'intro'; G.el = 0;
+    el.bubble.classList.remove('angry'); el.bubble.textContent = endless ? 'ちょっといいか。今日は時間あるだろ' : 'ちょっといいか。5分で済むから';
+    el.boss.classList.add('is-talking'); el.maTxt.textContent = '着席'; el.ma.classList.remove('open'); el.fill.style.transform = 'scaleX(0)';
+    bgmStart();
+    cancelAnimationFrame(rafId); rafId = requestAnimationFrame(tick);
+  }
+  function nextPhrase() {
+    const endless = G.mode === 'endless';
+    if (endless ? G.E.lives <= 0 : G.i >= G.talk.length) return finish();
+    G.cur = endless ? G.feed.next() : G.talk[G.i];
+    G.phase = 'speak'; G.el = 0; G.lockUntil = 0;
+    el.judge.classList.remove('show');
+    G.charMs = endless ? A.endlessCharMs(G.i) : A.charMs(G.i, G.talk.length);
+    G.W = endless ? A.endlessWindowMs(G.i) : A.windowMs(G.i, G.talk.length);
+    el.bubble.classList.remove('angry'); el.bubble.textContent = '';
+    el.boss.classList.add('is-talking');
+    el.ma.classList.remove('open'); el.fill.style.transform = 'scaleX(0)';
+    el.maTxt.textContent = '話の途中(押すな)';
+    clearBtnMarks(); drawProg();
+    if (G.st.combo < 3) setMood('normal');
+  }
+  function openWindow() {
+    G.phase = 'window'; G.el = 0;
+    el.boss.classList.remove('is-talking');
+    el.ma.classList.add('open'); el.maTxt.textContent = '今だ!';
+    sfx.open();
+  }
+  function tick(now) {
+    rafId = requestAnimationFrame(tick);
+    if (!G) return;
+    /* 経過時間は1フレームずつ積算する(上限100ms)。描画が止まっていた間は時間が進まない */
+    const dt = Math.min(Math.max(0, now - (G.last || now)), 100); G.last = now;
+    if (document.hidden || G.paused) return;
+    G.el += dt;
+    const t = G.el;
+    if (G.phase === 'intro') {
+      if (t >= 1300) nextPhrase();
+    } else if (G.phase === 'speak') {
+      const len = G.cur.text.length;
+      const n = Math.min(len, Math.floor(t / G.charMs) + 1);
+      if (el.bubble.textContent.length !== n) {
+        el.bubble.textContent = G.cur.text.slice(0, n);
+        if (n % 2 === 1) sfx.voice();
+      }
+      if (t >= len * G.charMs + GAP) { el.bubble.classList.remove('angry'); el.bubble.textContent = G.cur.text; openWindow(); }
+    } else if (G.phase === 'window') {
+      /* 残り時間バー。右から左へ減る。緑の間が PERFECT */
+      el.fill.style.transform = 'scaleX(' + Math.max(0, 1 - t / G.W) + ')';
+      el.fill.style.background = t <= G.W * R.perfectRatio ? 'var(--ok)' : 'var(--ink)';
+      if (t >= G.W) resolve(null);
+    } else if (G.phase === 'feedback') {
+      if (t >= G.fb) { G.i++; nextPhrase(); }
+    }
+  }
+  function press(type) {
+    if (!G) return;
+    wakeAudio();
+    if (G.paused) return;
+    const now = G.el;
+    if (G.phase === 'speak') {
+      /* 最後の文字が出ていれば、話し終わったものとして受け付ける */
+      if (now >= (G.cur.text.length - 1) * G.charMs) {
+        el.bubble.classList.remove('angry'); el.bubble.textContent = G.cur.text;
+        openWindow(); resolve(type); return;
+      }
+      if (now < G.lockUntil) return;
+      G.lockUntil = now + LOCK;
+      if (G.mode === 'endless') return interruptEndless();
+      G.st = A.interrupt(G.st);
+      setClock(); setMood('angry');
+      el.bubble.classList.add('angry');
+      setTimeout(() => { if (G && G.phase === 'speak') el.bubble.classList.remove('angry'); }, 450);
+      popJudge('bad', '遮るな!', '+' + R.interruptMin + '分');
+      shake(); sfx.bad(); buzz(80);
+    } else if (G.phase === 'window') {
+      resolve(type);
+    }
+  }
+  function interruptEndless() {
+    const out = A.endlessApply(G.E, 'interrupt');
+    G.E = out.e; G.st = G.E.st;
+    setClock(); setMood('angry'); el.bubble.classList.add('angry');
+    popJudge('bad', '遮るな!', 'ミス ライフ残り' + G.E.lives);
+    shake(); sfx.bad(); buzz(80);
+    if (out.over) {
+      /* 最後のライフを遮りで失ったら、その場で話を打ち切って結果へ */
+      G.marks[G.i] = false;
+      G.phase = 'feedback'; G.el = 0; G.fb = 1600;
+      el.boss.classList.remove('is-talking');
+      el.ma.classList.remove('open'); el.maTxt.textContent = '';
+      el.bubble.textContent = '……もういい。人の話を最後まで聞け';
+    } else {
+      setTimeout(() => { if (G && G.phase === 'speak') el.bubble.classList.remove('angry'); }, 450);
+    }
+  }
+  function shake() { el.stage.classList.remove('shake'); void el.stage.offsetWidth; el.stage.classList.add('shake'); }
+  function resolve(pressed) {
+    const elapsed = G.el;
+    const j = A.judge(G.cur.type, pressed, pressed == null ? G.W + 1 : elapsed, G.W);
+    const endless = G.mode === 'endless';
+    let bonus, minutes = 0, heal = false, over = false;
+    if (endless) {
+      const out = A.endlessApply(G.E, j.result);
+      G.E = out.e; G.st = G.E.st; bonus = out.bonus; heal = out.heal; over = out.over;
+    } else {
+      const out = A.step(G.st, j.result);
+      G.st = out.state; bonus = out.bonus; minutes = out.minutes;
+    }
+    const ok = j.result === 'perfect' || j.result === 'good';
+    G.marks[G.i] = ok;
+    if (pressed) G.events.push({ text: G.cur.text, type: G.cur.type, pressed: pressed });
+    G.phase = 'feedback'; G.el = 0; G.fb = over ? 1600 : ok ? FEEDBACK_OK : FEEDBACK_NG;
+    el.ma.classList.remove('open'); el.maTxt.textContent = '';
+    btns[G.cur.type].classList.add('right');
+    if (pressed && pressed !== G.cur.type) btns[pressed].classList.add('wrong');
+    if (ok) {
+      if (G.cur.saturday) G.saturday = true;
+      if (endless) {
+        if (heal) { popJudge('perfect', 'ご機嫌!', G.st.combo + 'コンボ ライフ回復'); sfx.bonus(); }
+        else if (bonus) { popJudge('perfect', 'ご機嫌!', G.st.combo + 'コンボ'); sfx.bonus(); }
+        else if (j.result === 'perfect') { popJudge('perfect', 'PERFECT', G.E.heard + '本目'); sfx.perfect(); }
+        else { popJudge('good', 'GOOD', G.E.heard + '本目'); sfx.good(); }
+      } else if (bonus) { popJudge('perfect', 'ご機嫌!', G.st.combo + 'コンボ −' + R.comboBonus + '分'); sfx.bonus(); }
+      else if (j.result === 'perfect') { popJudge('perfect', 'PERFECT', '+' + R.perfectMin + '分'); sfx.perfect(); }
+      else { popJudge('good', 'GOOD', '+' + R.goodMin + '分'); sfx.good(); }
+      setMood(G.st.combo >= 3 || bonus || heal ? 'happy' : 'normal');
+    } else {
+      setMood('angry'); el.bubble.classList.add('angry');
+      el.bubble.textContent = over ? '……もういい。今日はここまでだ'
+        : j.result === 'miss' ? '……聞いてんのか!'
+        : (G.cur.text === A.KUROU && pressed === 'hai') ? '……そうか、苦労してるか' : '適当に返事するな!';
+      popJudge('bad', j.result === 'miss' ? '無反応' : 'ちがう',
+        (endless ? 'ライフ残り' + G.E.lives : '+' + minutes + '分') + ' 正解「' + A.TYPES[G.cur.type].label + '」');
+      shake(); sfx.bad(); buzz(160);
+    }
+    setClock();
+  }
+  function finish() {
+    cancelAnimationFrame(rafId); bgmStop();
+    const st = G.st, endless = G.mode === 'endless';
+    const r = endless ? A.endlessRank(G.E.heard) : A.rank(st.clock);
+    let pos, bestText, rows;
+    if (endless) {
+      const top = loadRank().endless[0];
+      pos = record('endless', G.E.heard, st.maxCombo);
+      bestText = pos === 1 && (!top || G.E.heard > top.s) ? 'エンドレス最高記録 更新!' : 'エンドレス最高 ' + loadRank().endless[0].s + '本';
+      rows = [['モード', 'エンドレス', ''], ['聞いた話', G.E.heard + '本', 'out'], ['解放', A.formatTime(st.clock), '']];
+    } else {
+      /* ランキングを先に記録する(初回は旧自己ベストを引き継ぐため、自己ベストの保存より前) */
+      const prev = loadBest(), isBest = prev != null && st.clock < prev;
+      pos = record('normal', st.clock, st.maxCombo);
+      if (prev == null || isBest) saveBest(st.clock);
+      bestText = isBest ? '自己ベスト更新!' : '自己ベスト 退勤 ' + A.formatTime(loadBest());
+      const late = st.clock > R.teijiMin;
+      rows = [['出勤', '09:00', ''], ['退勤', A.formatTime(st.clock), 'out'],
+              ['残業', late ? A.overtimeText(st.clock).replace('残業', '') + '<small>サービス</small>' : 'なし', '']];
+    }
+    $('punch').innerHTML = rows.map(x => '<dt>' + x[0] + '</dt><dd' + (x[2] ? ' class="' + x[2] + '"' : '') + '>' + x[1] + '</dd>').join('');
+    $('stampTxt').textContent = endless ? '傾聴力認定' : '聞き上手認定';
+    $('rankPos').textContent = pos ? (endless ? 'エンドレス' : '通常') + 'ランキング ' + pos + '位' : 'ランキング圏外(上位' + A.RANK_MAX + '件)';
+    $('rankPos').classList.toggle('in', pos > 0);
+    setTimeout('SAB'.indexOf(r.grade) >= 0 ? (r.grade === 'B' ? sfx.meh : sfx.fanfare) : (r.grade === 'C' ? sfx.meh : sfx.trombone), 250);
+    $('grade').textContent = r.grade;
+    $('rankTitle').textContent = r.title;
+    $('rankCmt').textContent = r.comment;
+    $('note').textContent = A.resultNotes({ mode: G.mode, events: G.events, counts: st.counts, maxCombo: st.maxCombo, clock: st.clock, heard: endless ? G.E.heard : 0 }).join('\n');
+    const c = st.counts;
+    $('tally').innerHTML = [['PERFECT', c.perfect], ['GOOD', c.good], ['ちがう', c.wrong], ['無反応', c.miss], ['遮った', c.interrupt]]
+      .map(x => '<div><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('');
+    $('bestResult').textContent = bestText;
+    $('copied').textContent = ''; $('shareBox').style.display = 'none';
+    $('shareBox').value = endless ? A.endlessShareText(G.E, G.saturday) : A.shareText(st, G.saturday);
+    G = null; show('result');
+    /* 相槌ボタンと同じ位置なので、勢いで押してしまわないよう少し待つ */
+    $('btnRetry').disabled = true; setTimeout(() => { $('btnRetry').disabled = false; }, 700);
+  }
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (G) G.last = 0; wakeAudio(); } });
+
+  /* --- ホームに戻る(プレイ中は確認つき。確認中は時間も音も止まる) --- */
+  function pauseGame(on) {
+    if (!G) return;
+    G.paused = on;
+    screens.game.classList.toggle('is-paused', on);
+    $('dlgHome').hidden = !on;
+    if (on) { wakeAudio(); try { $('btnStay').focus(); } catch (e) {} }
+  }
+  function goHome() {
+    cancelAnimationFrame(rafId); bgmStop();
+    G = null;
+    screens.game.classList.remove('is-paused'); $('dlgHome').hidden = true;
+    el.boss.classList.remove('is-talking'); el.bubble.classList.remove('angry');
+    $('bestTitle').textContent = bestLine();
+    show('title');
+  }
+  $('btnHome').addEventListener('click', () => pauseGame(true));
+  $('btnStay').addEventListener('click', () => pauseGame(false));
+  $('btnLeave').addEventListener('click', goHome);
+  $('btnHome2').addEventListener('click', goHome);
+
+  /* --- ランキング画面 --- */
+  function drawRank() {
+    const list = loadRank()[rankTab], ol = $('rkList');
+    $('tabN').setAttribute('aria-selected', String(rankTab === 'normal'));
+    $('tabE').setAttribute('aria-selected', String(rankTab === 'endless'));
+    ol.textContent = '';
+    if (!list.length) {
+      const li = document.createElement('li');
+      li.className = 'empty'; li.textContent = 'まだ記録がありません';
+      ol.appendChild(li); return;
+    }
+    list.forEach((x, i) => {
+      const li = document.createElement('li');
+      if (lastEntry && x.t === lastEntry) li.className = 'me';
+      const g = rankTab === 'endless' ? A.endlessRank(x.s) : A.rank(x.s);
+      [['no', String(i + 1)], ['sc', rankTab === 'endless' ? x.s + '本' : A.formatTime(x.s)], ['gr', g.grade], ['dt', x.d || '—']]
+        .forEach(c => { const sp = document.createElement('span'); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp); });
+      ol.appendChild(li);
+    });
+  }
+  function openRank(from, tab) { rankBack = from; rankTab = tab; drawRank(); show('rank'); }
+  $('tabN').addEventListener('click', () => { rankTab = 'normal'; drawRank(); });
+  $('tabE').addEventListener('click', () => { rankTab = 'endless'; drawRank(); });
+  $('btnRankBack').addEventListener('click', () => { if (rankBack === 'title') $('bestTitle').textContent = bestLine(); show(rankBack); });
+  $('btnRankT').addEventListener('click', () => openRank('title', 'normal'));
+  $('btnRankR').addEventListener('click', () => openRank('result', lastMode));
+
+  $('btnStart').addEventListener('click', () => start('normal'));
+  $('btnEndless').addEventListener('click', () => start('endless'));
+  $('btnRetry').addEventListener('click', () => start(lastMode));
+  $('btnSnd').addEventListener('click', e => {
+    wakeAudio(); soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '音 ON' : '音 OFF';
+    e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+  });
+  $('btnCopy').addEventListener('click', () => {
+    const box = $('shareBox'), done = () => { $('copied').textContent = 'コピーしました'; };
+    const fallback = () => { box.style.display = 'block'; box.focus(); box.select(); try { box.setSelectionRange(0, 99999); } catch (e) {} $('copied').textContent = '下の文を長押しでコピーしてください'; };
+    try { navigator.clipboard.writeText(box.value).then(done, fallback); } catch (e) { fallback(); }
+  });
+  $('bestTitle').textContent = bestLine();
+})();
+</script>
+</body>
+</html>

@@ -83,7 +83,7 @@ a { color: var(--accent); }
 .hero p { color: var(--muted); font-size: 14px; margin: 0; }
 .tabs { display: flex; gap: 6px; margin: 14px 0 0; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs button { flex: 0 0 auto; background: var(--card); border: 2px solid var(--line); border-radius: 99px; padding: 6px 14px; font-weight: 800; font-size: 14px; color: var(--muted); font-family: inherit; cursor: pointer; }
+.tabs button { flex: 1 0 auto; background: var(--card); border: 2px solid var(--line); border-radius: 99px; padding: 6px 10px; font-weight: 800; font-size: 13px; color: var(--muted); font-family: inherit; cursor: pointer; }
 .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .game-list { display: grid; gap: 10px; margin: 14px 0 20px; }
 .game-card { display: flex; gap: 12px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; text-decoration: none; color: var(--ink); }
