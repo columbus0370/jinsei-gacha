@@ -1,3 +1,8 @@
+# 親フォルダ(atelabo.com)の www 付け替えを止め、HTTPS化だけ行う
+RewriteEngine on
+RewriteCond %{HTTPS} !on
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 <FilesMatch "^(config\.php|config\.sample\.php|schema\.sql|README\.md|\.secret|\.schema-ok)$">
   Require all denied
 </FilesMatch>
