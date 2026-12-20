@@ -30,7 +30,7 @@ python3 -m http.server 8000
 
 ## 公開
 
-GitHub Pages（Settings → Pages → Branch: main / root）。URLは `https://columbus0370.github.io/jinsei-gacha/games/kaishain/`。
+GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイン https://atelabo.com/ （エックスサーバーで取得、DNSはエックスサーバーでGitHub Pages向けに設定）。URL例 `https://atelabo.com/games/kaishain/`。
 
 ## 計測
 
