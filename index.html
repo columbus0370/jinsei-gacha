@@ -20,7 +20,8 @@
   </section>
   <div class="ad-slot" id="ad-top"></div>
   <h2 id="games" style="font-size:16px;margin:24px 0 0">ゲーム一覧</h2>
-  <div class="game-list" id="list"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="game-list" id="list" role="tabpanel"></div>
   <footer class="site-foot">
     <a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="guidelines.html">配信・動画での利用</a><a href="articles/">読みもの</a><br>© アテラボ
   </footer>
@@ -29,9 +30,35 @@
 <script>
   (function () {
     var esc = function (t) { return String(t).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
-    document.getElementById('list').innerHTML = window.ATERU_OTHERS.map(function (g) {
-      return '<a class="game-card" href="' + g.path + '?ref=top"><span class="em">' + g.emoji + '</span><span><b>' + esc(g.title) + '<span class="kind">' + esc(g.kind) + '</span></b><small>' + esc(g.desc) + '</small></span></a>';
-    }).join('');
+    var games = window.ATERU_OTHERS;
+    var tabs = [{ key: 'all', label: 'すべて' }].concat(window.ATERU_KINDS.filter(function (k) {
+      return games.some(function (g) { return g.kind === k.kind; });
+    }));
+    function render(key) {
+      document.getElementById('tabs').innerHTML = tabs.map(function (t) {
+        var on = t.key === key;
+        return '<button type="button" role="tab" data-key="' + t.key + '" aria-selected="' + on + '"' + (on ? ' class="on"' : '') + '>' + esc(t.label) + '</button>';
+      }).join('');
+      var tab = tabs.filter(function (t) { return t.key === key; })[0];
+      document.getElementById('list').innerHTML = games.filter(function (g) {
+        return key === 'all' || g.kind === tab.kind;
+      }).map(function (g) {
+        var href = g.path + (g.path.indexOf('?') < 0 ? '?' : '&') + 'ref=top';
+        return '<a class="game-card" href="' + href + '"><span class="em">' + g.emoji + '</span><span><b>' + esc(g.title) + '<span class="kind">' + esc(g.kind) + '</span></b><small>' + esc(g.desc) + '</small></span></a>';
+      }).join('');
+    }
+    function fromHash() {
+      var key = location.hash.slice(1);
+      return tabs.some(function (t) { return t.key === key; }) ? key : 'all';
+    }
+    document.getElementById('tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-key]');
+      if (!b) return;
+      history.replaceState(null, '', b.dataset.key === 'all' ? location.pathname : '#' + b.dataset.key);
+      render(b.dataset.key);
+    });
+    window.addEventListener('hashchange', function () { render(fromHash()); });
+    render(fromHash());
   })();
 </script>
 </body>

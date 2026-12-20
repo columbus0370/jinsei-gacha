@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f4efe6">
+<title>穴あけ折り紙・逆算｜アテラボ</title>
+<meta name="description" content="広げたあとの穴の模様がお題。紙を折ってパンチして、同じ模様を作るパズル。毎日4問と難問100。">
+<meta property="og:title" content="穴あけ折り紙・逆算">
+<meta property="og:site_name" content="アテラボ">
+<style>
+:root{--paper:#f7efe0;--ink:#2d2a32;--desk:#3d4766;--ai:#34437e;--shu:#d24a35;--gold:#e7a91e;--bg:#f4efe6;--muted:#7a7468}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.active{display:flex}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;border:1.5px solid #cfc5b3;background:#fffaf1;border-radius:12px;padding:8px 10px;min-height:44px}
+button:disabled{opacity:.38;cursor:default}
+button.primary{background:var(--ai);border-color:var(--ai);color:#fff;font-weight:700}
+button.primary:disabled{background:#8d93ad;border-color:#8d93ad;opacity:.6}
+/* ホーム */
+#home{padding:20px 18px;gap:14px;justify-content:space-between}
+.title{font-size:28px;font-weight:800;letter-spacing:.06em;margin:18px 0 4px}
+.sub{color:var(--muted);font-size:14px;line-height:1.6}
+.dateTag{display:inline-block;background:#e9dfcd;border-radius:999px;padding:3px 10px;font-size:13px;margin-top:8px}
+.homeSet{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.homeSet .slot{background:#fffaf1;border:1.5px solid #e1d7c4;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}
+.homeSet .slot b{display:block;font-size:16px;color:var(--ink)}
+.homeSet .slot.done{border-color:var(--ai)}
+.homeBtns{display:flex;flex-direction:column;gap:10px}
+.homeBtns button{min-height:54px;font-size:17px}
+.homeBtns .row{display:flex;gap:10px}.homeBtns .row button{flex:1;font-size:15px}
+/* プレイ */
+.bar{display:flex;align-items:center;gap:6px;padding:6px 8px 2px}
+.bar button{min-height:38px;padding:4px 10px;font-size:14px}
+.bar .q{flex:1;text-align:center;font-weight:700;font-size:15px}
+.bar .timer{font-variant-numeric:tabular-nums;font-size:15px;min-width:56px;text-align:right}
+.info{display:flex;gap:10px;align-items:center;padding:4px 10px 6px}
+.thumbBox{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);gap:2px}
+#thumb{width:84px;height:84px;display:block}
+.meta{flex:1;font-size:13px;line-height:1.55}
+.meta .desc{font-weight:700;font-size:14px}
+.meta .cnt{display:flex;gap:12px;flex-wrap:wrap}
+.meta .cnt span b{font-size:15px}
+.boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 6px;touch-action:none}
+#board{display:block;max-width:100%;max-height:100%;touch-action:none;background:var(--desk);border-radius:14px}
+.msg{height:44px;flex:none;overflow:hidden;padding:2px 10px;font-size:12.5px;line-height:1.5;text-align:center;display:flex;align-items:center;justify-content:center}
+.tools{display:flex;gap:6px;padding:0 8px 6px}
+.tools button{flex:1;min-height:46px;padding:2px 2px;font-size:13px;line-height:1.15;position:relative}
+.tools button .ic{display:block;margin:0 auto 2px;width:20px;height:20px}
+.tools button.sel{background:var(--ai);color:#fff;border-color:var(--ai)}
+.tools button .dot{position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1.5px solid #fff}
+.actions{display:flex;gap:6px;padding:0 8px calc(10px + env(safe-area-inset-bottom))}
+.actions button{flex:1;min-height:50px;font-size:14px;padding:4px 2px}
+.actions button.primary{flex:1.4;font-size:16px}
+/* オーバーレイ */
+.overlay{position:absolute;inset:0;background:rgba(40,36,30,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay.show{display:flex}
+.sheet{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92%;overflow:auto}
+.sheet h2{margin:2px 0 8px;font-size:20px}
+.sheet p{margin:6px 0;font-size:14px;line-height:1.65}
+.sheet .btns{display:flex;gap:8px;margin-top:12px}.sheet .btns button{flex:1;min-height:50px;font-size:16px}
+.ruleCard svg{width:100%;max-width:340px;max-height:30vh;height:auto;display:block;margin:4px auto;background:var(--desk);border-radius:10px}
+#rulesSheet{display:flex;flex-direction:column;overflow:hidden;max-height:94%}
+#rulesSheet .ruleBody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#rulesSheet .btns{flex:none}
+.ruleCard h2{font-size:18px}
+.ruleCard p{font-size:13.5px;line-height:1.6;margin:4px 0}
+.ruleCard ul{margin:4px 0;padding-left:1.2em;font-size:13.5px;line-height:1.6}
+@media (max-width:340px){.actions button{font-size:12.5px}.actions button.primary{font-size:15px}.tools button{font-size:12px}}
+@media (max-height:600px){.ruleCard svg{max-height:26vh}.sheet{padding-top:10px}}
+.pager{text-align:center;color:var(--muted);font-size:13px}
+.clearPat{display:flex;justify-content:center;margin:6px 0}
+.clearPat svg{width:150px;height:150px}
+.big{font-size:22px;font-weight:800}
+/* 結果 */
+#result{padding:10px 14px;gap:8px;overflow:auto}
+#card{width:100%;max-width:360px;align-self:center;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+table.times{width:100%;border-collapse:collapse;font-size:14px}
+table.times td{padding:4px 6px;border-bottom:1px solid #e3d9c7}
+table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.share{background:#fffaf1;border:1.5px dashed #cfc5b3;border-radius:10px;padding:8px 10px;font-size:14px;user-select:text;-webkit-user-select:text}
+.resBtns{display:flex;flex-direction:column;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.resBtns .row{display:flex;gap:8px}.resBtns .row button{flex:1}
+.toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:.92}
+#stages{min-height:0}
+.stList{flex:1;min-height:0;overflow:auto;padding:4px 12px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.stHead{font-size:14px;font-weight:700;margin:12px 2px 6px}.stHead span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.stGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.stGrid button{min-height:52px;padding:2px;font-size:15px;font-weight:700;line-height:1.1}
+.stGrid button small{display:block;font-size:12px;font-weight:400;margin-top:2px}
+.stGrid button.done{border-color:var(--ai);background:#eef0fa}
+.stGrid button.next{background:var(--ai);color:#fff;border-color:var(--ai)}
+.stGrid button.lock{border-style:dashed;color:#a59d8e;background:transparent}
+.msg .flash{background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;display:inline-block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hintGlow{animation:pulse 1s ease-in-out infinite}
+.sitehome{display:block;text-align:center;font-size:13px;color:var(--muted);padding:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ホーム -->
+  <section id="home" class="screen">
+    <div>
+      <div class="title">穴あけ折り紙<span style="font-size:18px;margin-left:6px;color:var(--ai)">逆算</span></div>
+      <div class="sub">広げたあとの穴の模様がお題。紙を折って、パンチして、同じ模様を作ろう。</div>
+      <div class="dateTag" id="homeDate"></div>
+    </div>
+    <div>
+      <div class="sub" style="margin-bottom:4px">今日のセット（4問・約4〜5分）</div>
+      <div class="homeSet" id="homeSet"></div>
+    </div>
+    <div class="homeBtns">
+      <button class="primary" id="btnStart">はじめる</button>
+      <div class="row"><button id="btnHowto">遊び方</button><button id="btnPractice">練習（別の問題）</button></div>
+      <button id="btnHard">難問100</button>
+      <button id="btnToday" style="display:none">今日のセットにもどる</button>
+      <a class="sitehome" href="../../?ref=anaake#mini">← アテラボのほかのゲーム</a>
+    </div>
+  </section>
+  <!-- 難問100 ステージ一覧 -->
+  <section id="stages" class="screen">
+    <div class="bar"><button id="btnStHome">‹ ホーム</button><div class="q">難問100</div><div class="timer" id="stProg" style="min-width:92px"></div></div>
+    <div class="sub" style="padding:0 14px">順番に解放（次の問題＋2問先まで遊べます）。★＝最少の折り回数でクリア。</div>
+    <div class="stList" id="stList"></div>
+  </section>
+  <!-- プレイ -->
+  <section id="play" class="screen">
+    <div class="bar">
+      <button id="btnBack" aria-label="ホームへ">‹ ホーム</button>
+      <div class="q" id="qLabel">Q1 / 4</div>
+      <div class="timer" id="timer">0:00</div>
+      <button id="btnRules" aria-label="遊び方">？</button>
+    </div>
+    <div class="info">
+      <div class="thumbBox"><svg id="thumb" viewBox="0 0 100 100"></svg><span>お題（広げた形）</span></div>
+      <div class="meta">
+        <div class="desc" id="qDesc"></div>
+        <div class="cnt"><span>折り <b id="foldCnt">0</b> / <span id="foldMax">1</span></span><span id="starInfo"></span></div>
+        <div class="cnt"><span>パンチ <b id="punchCnt">0</b> / <span id="punchMax">1</span></span><span id="hintInfo"></span></div>
+      </div>
+    </div>
+    <div class="boardWrap" id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="msg" id="msg"></div>
+    <div class="tools" id="tools"></div>
+    <div class="actions">
+      <button id="btnUndo">↶ 1手戻す</button>
+      <button id="btnReset">リセット</button>
+      <button id="btnHint">ヒント</button>
+      <button id="btnFold" class="primary">折る</button>
+    </div>
+  </section>
+  <!-- 結果 -->
+  <section id="result" class="screen">
+    <div class="big" style="text-align:center;margin-top:4px">今日の作品</div>
+    <canvas id="card" width="720" height="900"></canvas>
+    <table class="times" id="timesTable"></table>
+    <div class="share" id="shareText"></div>
+    <div class="resBtns">
+      <button class="primary" id="btnCopy">シェア文をコピー</button>
+      <div class="row"><button id="btnSaveImg">画像を保存</button><button id="btnResHome">ホームへ</button></div>
+    </div>
+  </section>
+  <div class="overlay" id="ovRules"><div class="sheet" id="rulesSheet"></div></div>
+  <div class="overlay" id="ovClear"><div class="sheet" id="clearSheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+// 穴あけ折り紙・逆算: 折りの状態モデル（ブラウザとNodeで共用）
+// 座標: マス(x,y)、x=列(右へ増)、y=行(下へ増)。マスを対角線で4つの三角(四分割)に分ける: 0=上 1=右 2=下 3=左。
+// 四分割の重心を6倍した整数座標で扱う（U=6x+cx, V=6y+cy）。
+// 折り線: V=縦の格子線 u=k / H=横の格子線 v=k / D=斜め「＼」u-v=k / A=斜め「／」u+v=k（u,vは連続座標）
+// 状態: 各位置pについて mask[p]=紙がある四分割(4bit)、cells[p]=その位置に重なっている元のマスの集合(BigIntビット)
+// 不変条件: 元の1マスの4つの四分割は常に同じ位置にある（斜め線はマスの対角を通るので、マスを割らず自分の上に折るだけ）。
+var Origami = (function () {
+  var QC = [[3, 1], [5, 3], [3, 5], [1, 3]];
+  function qOf(cx, cy) {
+    if (cx === 3 && cy === 1) return 0;
+    if (cx === 5 && cy === 3) return 1;
+    if (cx === 3 && cy === 5) return 2;
+    if (cx === 1 && cy === 3) return 3;
+    throw new Error('bad quarter ' + cx + ',' + cy);
+  }
+  function refl(t, k, U, V) {
+    switch (t) {
+      case 'V': return [12 * k - U, V];
+      case 'H': return [U, 12 * k - V];
+      case 'D': return [V + 6 * k, U - 6 * k];
+      case 'A': return [6 * k - V, 6 * k - U];
+    }
+  }
+  function side(t, k, U, V) {
+    switch (t) {
+      case 'V': return U - 6 * k;
+      case 'H': return V - 6 * k;
+      case 'D': return U - V - 6 * k;
+      case 'A': return U + V - 6 * k;
+    }
+  }
+  function lineRange(t, N) {
+    if (t === 'V' || t === 'H') return [1, N - 1];
+    if (t === 'D') return [-(N - 1), N - 1];
+    return [1, 2 * N - 1];
+  }
+  function init(N) {
+    var mask = [], cells = [];
+    for (var p = 0; p < N * N; p++) { mask.push(15); cells.push(1n << BigInt(p)); }
+    return { N: N, mask: mask, cells: cells };
+  }
+  // 折りを適用。はみ出す・空振りなら null。
+  function fold(st, f) {
+    var N = st.N, t = f.t, k = f.k, s = f.s;
+    var mask = st.mask.slice(), cells = st.cells.slice();
+    var moves = []; // [from, to]
+    var nFlap = 0, nStay = 0;
+    for (var p = 0; p < N * N; p++) {
+      var m = st.mask[p];
+      if (!m) continue;
+      var x = p % N, y = (p / N) | 0;
+      var dest = -1;
+      for (var q = 0; q < 4; q++) {
+        if (!(m & (1 << q))) continue;
+        var U = 6 * x + QC[q][0], V = 6 * y + QC[q][1];
+        var sd = side(t, k, U, V) * s;
+        if (sd < 0) { nStay++; continue; }
+        nFlap++;
+        var r = refl(t, k, U, V);
+        var rx = Math.floor(r[0] / 6), ry = Math.floor(r[1] / 6);
+        if (rx < 0 || ry < 0 || rx >= N || ry >= N) return null;
+        var rq = qOf(r[0] - 6 * rx, r[1] - 6 * ry);
+        var rp = ry * N + rx;
+        if (!(st.mask[rp] & (1 << rq))) return null; // 重ねる先に紙がない＝はみ出し
+        if (side(t, k, r[0], r[1]) * s >= 0) return null;
+        if (dest >= 0 && dest !== rp) throw new Error('split cell');
+        dest = rp;
+        mask[p] &= ~(1 << q);
+      }
+      if (dest >= 0) moves.push([p, dest]);
+    }
+    if (!nFlap || !nStay) return null;
+    for (var i = 0; i < moves.length; i++) {
+      var a = moves[i][0], b = moves[i][1];
+      if (a === b) continue;
+      cells[b] = cells[b] | st.cells[a];
+      if (!mask[a]) cells[a] = 0n;
+    }
+    for (var i2 = 0; i2 < moves.length; i2++) {
+      var a2 = moves[i2][0];
+      if (moves[i2][1] !== a2 && mask[a2]) throw new Error('partial move');
+    }
+    return { N: N, mask: mask, cells: cells };
+  }
+  function key(st) {
+    var out = [];
+    for (var p = 0; p < st.N * st.N; p++) out.push(st.mask[p] ? st.mask[p].toString(16) + st.cells[p].toString(36) : '');
+    return out.join(',');
+  }
+  function legalFolds(st, types) {
+    var out = [];
+    for (var i = 0; i < types.length; i++) {
+      var t = types[i], rg = lineRange(t, st.N);
+      for (var k = rg[0]; k <= rg[1]; k++) for (var s = -1; s <= 1; s += 2) {
+        var ns = fold(st, { t: t, k: k, s: s });
+        if (ns) out.push({ f: { t: t, k: k, s: s }, st: ns });
+      }
+    }
+    return out;
+  }
+  function popcount(b) { var c = 0; while (b) { b &= b - 1n; c++; } return c; }
+  function occupied(st) { var o = []; for (var p = 0; p < st.N * st.N; p++) if (st.mask[p]) o.push(p); return o; }
+  // パンチ: 位置pのマス全体を打ち抜く → その位置に重なる元のマス全部が穴（半分に折られたマスも、両半分が同じ位置にあるのでマス全体が穴）
+  function holesOf(st, punches) { var h = 0n; for (var i = 0; i < punches.length; i++) h |= st.cells[punches[i]]; return h; }
+  function replay(N, folds) {
+    var st = init(N), hist = [st];
+    for (var i = 0; i < folds.length; i++) { st = fold(st, folds[i]); if (!st) return null; hist.push(st); }
+    return hist;
+  }
+  // 全探索ソルバー: 最少折り回数と、その回数での (折り状態, パンチ集合) の解の数
+  function solve(N, types, K, P, target, limit) {
+    limit = limit || 2;
+    var st0 = init(N), seen = {}; seen[key(st0)] = 1;
+    var frontier = [{ st: st0, folds: [] }], viable = 0;
+    for (var d = 0; d <= K; d++) {
+      viable += frontier.length;
+      var sols = [];
+      for (var i = 0; i < frontier.length; i++) {
+        var node = frontier[i], st = node.st, occ = [];
+        for (var p = 0; p < N * N; p++) if (st.mask[p] && (st.cells[p] & ~target) === 0n) occ.push(p);
+        combos(occ, P, function (c) {
+          if (holesOf(st, c) === target) sols.push({ folds: node.folds, punches: c.slice() });
+        });
+        if (sols.length >= limit) break;
+      }
+      if (sols.length) return { min: d, count: sols.length, sols: sols, viable: viable };
+      if (d === K) break;
+      var nxt = [];
+      for (var j = 0; j < frontier.length; j++) {
+        var lf = legalFolds(frontier[j].st, types);
+        for (var m = 0; m < lf.length; m++) {
+          // 枝刈り: お題の穴のマスと穴でないマスが同じ位置に重なった状態は、以後分かれないので解にならない
+          if (mixed(lf[m].st, target)) continue;
+          var kk = key(lf[m].st);
+          if (seen[kk]) continue;
+          seen[kk] = 1; nxt.push({ st: lf[m].st, folds: frontier[j].folds.concat([lf[m].f]) });
+        }
+      }
+      frontier = nxt;
+    }
+    return { min: -1, count: 0, sols: [] };
+  }
+  function mixed(st, target) {
+    for (var p = 0; p < st.N * st.N; p++) { var c = st.cells[p]; if (c && (c & target) && (c & ~target)) return true; }
+    return false;
+  }
+  function combos(arr, k, cb) {
+    var c = [];
+    (function rec(i) {
+      if (c.length === k) { cb(c); return; }
+      for (var j = i; j < arr.length; j++) { c.push(arr[j]); rec(j + 1); c.pop(); }
+    })(0);
+  }
+  // D4対称性の数（お題の「模様らしさ」の指標）
+  function symmetry(N, target) {
+    var maps = [
+      function (x, y) { return [x, y]; }, function (x, y) { return [N - 1 - x, y]; },
+      function (x, y) { return [x, N - 1 - y]; }, function (x, y) { return [N - 1 - x, N - 1 - y]; },
+      function (x, y) { return [y, x]; }, function (x, y) { return [N - 1 - y, N - 1 - x]; },
+      function (x, y) { return [y, N - 1 - x]; }, function (x, y) { return [N - 1 - y, x]; }
+    ];
+    var c = 0;
+    for (var i = 0; i < maps.length; i++) {
+      var ok = true;
+      for (var p = 0; p < N * N && ok; p++) {
+        var on = (target >> BigInt(p)) & 1n;
+        var r = maps[i](p % N, (p / N) | 0);
+        var on2 = (target >> BigInt(r[1] * N + r[0])) & 1n;
+        if (on !== on2) ok = false;
+      }
+      if (ok) c++;
+    }
+    return c;
+  }
+  return { QC: QC, init: init, fold: fold, key: key, legalFolds: legalFolds, replay: replay, holesOf: holesOf,
+    solve: solve, mixed: mixed, popcount: popcount, occupied: occupied, symmetry: symmetry, side: side, refl: refl, lineRange: lineRange };
+})();
+
+
+</script>
+<script>
+var POOL = {"q1":[["3",[["V",1,-1]],[1]],["c",[["V",3,1]],[2]],["11",[["H",1,-1]],[4]],["22",[["H",1,-1]],[5]],["30",[["V",1,-1]],[5]],["44",[["H",1,-1]],[6]],["88",[["H",1,-1]],[7]],["c0",[["V",3,1]],[6]],["300",[["V",1,-1]],[9]],["c00",[["V",3,1]],[10]],["1100",[["H",3,1]],[8]],["2200",[["H",3,1]],[9]],["3000",[["V",1,-1]],[13]],["4400",[["H",3,1]],[10]],["8800",[["H",3,1]],[11]],["c000",[["V",3,1]],[14]]],"q2":[["7",[["V",1,-1],["V",2,-1]],[2]],["f",[["V",2,-1],["V",3,-1]],[3]],["1c",[["V",4,1],["V",3,1]],[2]],["1e",[["V",3,1],["V",2,1]],[1]],["63",[["V",1,-1],["H",1,-1]],[6]],["c6",[["V",2,-1],["H",1,-1]],[7]],["e0",[["V",1,-1],["V",2,-1]],[7]],["129",[["V",2,-1],["H",1,-1]],[8]],["18c",[["V",3,1],["H",1,-1]],[7]],["1e0",[["V",2,-1],["V",3,-1]],[8]],["252",[["V",3,1],["H",1,-1]],[6]],["318",[["V",4,1],["H",1,-1]],[8]],["380",[["V",4,1],["V",3,1]],[7]],["3c0",[["V",3,1],["V",2,1]],[6]],["421",[["H",1,-1],["H",2,-1]],[10]],["842",[["H",1,-1],["H",2,-1]],[11]],["c60",[["V",1,-1],["H",2,-1]],[11]],["1084",[["H",1,-1],["H",2,-1]],[12]],["18c0",[["V",2,-1],["H",2,-1]],[12]],["1c00",[["V",1,-1],["V",2,-1]],[12]],["2108",[["H",1,-1],["H",2,-1]],[13]],["2520",[["V",2,-1],["H",2,-1]],[13]],["3180",[["V",3,1],["H",2,-1]],[12]],["3c00",[["V",2,-1],["V",3,-1]],[13]],["4210",[["H",1,-1],["H",2,-1]],[14]],["4a40",[["V",3,1],["H",2,-1]],[11]],["6300",[["V",4,1],["H",2,-1]],[13]],["7000",[["V",4,1],["V",3,1]],[12]],["7800",[["V",3,1],["V",2,1]],[11]],["8421",[["H",2,-1],["H",3,-1]],[15]],["10842",[["H",2,-1],["H",3,-1]],[16]],["18003",[["V",1,-1],["H",2,-1]],[16]],["18c00",[["V",1,-1],["H",3,1]],[11]],["21084",[["H",2,-1],["H",3,-1]],[17]],["30006",[["V",2,-1],["H",2,-1]],[17]],["31800",[["V",2,-1],["H",3,1]],[12]],["38000",[["V",1,-1],["V",2,-1]],[17]],["42108",[["H",2,-1],["H",3,-1]],[18]],["48009",[["V",2,-1],["H",2,-1]],[18]],["4a400",[["V",2,-1],["H",3,1]],[13]],["6000c",[["V",3,1],["H",2,-1]],[17]],["63000",[["V",3,1],["H",3,1]],[12]],["78000",[["V",2,-1],["V",3,-1]],[18]],["84210",[["H",2,-1],["H",3,-1]],[19]],["90012",[["V",3,1],["H",2,-1]],[16]],["94800",[["V",3,1],["H",3,1]],[11]],["c0018",[["V",4,1],["H",2,-1]],[18]],["c6000",[["V",4,1],["H",3,1]],[13]],["e0000",[["V",4,1],["V",3,1]],[17]],["f0000",[["V",3,1],["V",2,1]],[16]],["108400",[["H",4,1],["H",3,1]],[10]],["108420",[["H",3,1],["H",2,1]],[5]],["210800",[["H",4,1],["H",3,1]],[11]],["210840",[["H",3,1],["H",2,1]],[6]],["300060",[["V",1,-1],["H",3,1]],[6]],["318000",[["V",1,-1],["H",4,1]],[16]],["421000",[["H",4,1],["H",3,1]],[12]],["421080",[["H",3,1],["H",2,1]],[7]],["6000c0",[["V",2,-1],["H",3,1]],[7]],["630000",[["V",2,-1],["H",4,1]],[17]],["700000",[["V",1,-1],["V",2,-1]],[22]],["842000",[["H",4,1],["H",3,1]],[13]],["842100",[["H",3,1],["H",2,1]],[8]],["900120",[["V",2,-1],["H",3,1]],[8]],["948000",[["V",2,-1],["H",4,1]],[18]],["c00180",[["V",3,1],["H",3,1]],[7]],["c60000",[["V",3,1],["H",4,1]],[17]],["f00000",[["V",2,-1],["V",3,-1]],[23]],["1084000",[["H",4,1],["H",3,1]],[14]],["1084200",[["H",3,1],["H",2,1]],[9]],["1200240",[["V",3,1],["H",3,1]],[6]],["1290000",[["V",3,1],["H",4,1]],[16]],["1800300",[["V",4,1],["H",3,1]],[8]],["18c0000",[["V",4,1],["H",4,1]],[18]],["1c00000",[["V",4,1],["V",3,1]],[22]],["1e00000",[["V",3,1],["V",2,1]],[21]]],"q3":[["32",[["V",3,1],["D",0,1]],[5]],["43",[["A",2,-1],["H",1,-1]],[6]],["45",[["D",1,1],["A",2,-1]],[6]],["46",[["D",1,1],["H",1,-1]],[6]],["61",[["A",2,-1],["V",1,-1]],[6]],["64",[["V",1,-1],["D",1,1]],[6]],["83",[["V",1,-1],["A",3,-1]],[7]],["86",[["A",3,-1],["H",1,-1]],[7]],["8a",[["D",2,1],["A",3,-1]],[7]],["8c",[["D",2,1],["H",1,-1]],[7]],["98",[["V",4,1],["D",2,1]],[7]],["c1",[["A",2,-1],["V",2,-1]],[7]],["c2",[["A",3,-1],["V",2,-1]],[7]],["c9",[["V",2,-1],["D",2,1]],[7]],["10c",[["A",4,-1],["H",1,-1]],[8]],["114",[["D",3,1],["A",4,-1]],[8]],["118",[["D",3,1],["H",1,-1]],[8]],["126",[["V",2,-1],["A",4,-1]],[8]],["130",[["V",2,-1],["D",3,1]],[8]],["188",[["D",2,1],["V",3,1]],[7]],["190",[["D",3,1],["V",3,1]],[7]],["192",[["V",3,1],["A",3,-1]],[7]],["209",[["V",2,-1],["A",5,-1]],[9]],["241",[["V",3,1],["A",2,-1]],[6]],["24c",[["V",3,1],["D",1,1]],[6]],["304",[["V",4,1],["A",4,-1]],[8]],["310",[["D",3,1],["V",4,1]],[8]],["40c",[["V",3,1],["D",0,1]],[10]],["441",[["D",-1,-1],["A",2,-1]],[6]],["442",[["H",1,-1],["D",-1,-1]],[6]],["460",[["D",-1,-1],["V",1,-1]],[6]],["818",[["V",4,1],["D",1,1]],[11]],["821",[["H",1,-1],["A",3,-1]],[11]],["828",[["D",1,1],["A",3,-1]],[11]],["841",[["A",2,-1],["H",2,-1]],[11]],["84c",[["D",1,1],["H",2,-1]],[11]],["860",[["A",3,-1],["H",2,-1]],[11]],["884",[["H",1,-1],["D",0,1]],[11]],["c08",[["V",1,-1],["D",1,1]],[11]],["c20",[["A",3,-1],["V",1,-1]],[11]],["c80",[["V",1,-1],["D",0,-1]],[7]],["1011",[["D",2,1],["A",3,-1]],[12]],["1042",[["H",1,-1],["A",4,-1]],[12]],["1050",[["D",2,1],["A",4,-1]],[12]],["1060",[["V",1,-1],["A",4,-1]],[12]],["1083",[["A",3,-1],["H",2,-1]],[12]],["1098",[["D",2,1],["H",2,-1]],[12]],["10c0",[["A",4,-1],["H",2,-1]],[12]],["1101",[["D",1,1],["A",3,-1]],[12]],["1108",[["H",1,-1],["D",1,1]],[12]],["1144",[["D",1,1],["A",4,-1]],[12]],["1180",[["D",1,1],["H",2,-1]],[12]],["1300",[["V",4,1],["D",1,1]],[12]],["1810",[["V",2,-1],["D",2,1]],[12]],["1821",[["A",3,-1],["V",2,-1]],[12]],["1840",[["A",4,-1],["V",2,-1]],[12]],["2003",[["V",1,-1],["A",4,-1]],[13]],["2084",[["H",1,-1],["A",5,-1]],[13]],["2106",[["A",4,-1],["H",2,-1]],[13]],["2110",[["D",3,1],["H",2,-1]],[13]],["2202",[["D",2,1],["A",4,-1]],[13]],["2210",[["H",1,-1],["D",2,1]],[13]],["2300",[["D",2,1],["H",2,-1]],[13]],["24c0",[["V",2,-1],["A",5,-1]],[13]],["2600",[["V",2,-1],["D",2,1]],[13]],["3001",[["V",3,1],["A",3,-1]],[12]],["3100",[["D",1,1],["V",3,1]],[12]],["3210",[["D",2,1],["V",3,1]],[12]],["4006",[["V",2,-1],["A",5,-1]],[14]],["4108",[["H",1,-1],["A",6,1]],[8]],["4110",[["D",3,1],["A",6,1]],[8]],["4300",[["A",6,1],["V",4,1]],[8]],["4820",[["V",3,1],["A",3,-1]],[11]],["4980",[["V",3,1],["D",0,1]],[11]],["6002",[["V",4,1],["A",4,-1]],[13]],["6080",[["V",4,1],["A",5,1]],[7]],["6200",[["D",2,1],["V",4,1]],[13]],["8018",[["V",4,1],["D",0,1]],[15]],["8082",[["D",-1,-1],["A",3,-1]],[7]],["8084",[["H",1,-1],["D",-1,-1]],[7]],["8088",[["D",-1,-1],["D",2,1]],[7]],["8404",[["H",3,1],["D",0,-1]],[2]],["84c0",[["D",-1,-1],["V",2,-1]],[7]],["8808",[["D",1,1],["D",-2,-1]],[11]],["8820",[["D",-2,-1],["A",3,-1]],[11]],["8841",[["H",2,-1],["D",-2,-1]],[11]],["8c00",[["D",-2,-1],["V",1,-1]],[11]],["c800",[["V",3,1],["D",-2,-1]],[11]],["10012",[["D",1,1],["H",2,-1]],[16]],["10108",[["H",1,-1],["D",0,1]],[16]],["10110",[["D",3,1],["D",0,1]],[16]],["10300",[["V",4,1],["D",0,1]],[16]],["10410",[["D",1,1],["A",4,-1]],[16]],["10422",[["H",2,-1],["A",4,-1]],[16]],["11001",[["D",-1,-1],["A",3,-1]],[12]],["11010",[["D",-1,-1],["D",2,1]],[12]],["11440",[["D",-1,-1],["A",4,-1]],[12]],["11800",[["D",-1,-1],["V",2,-1]],[12]],["18010",[["V",1,-1],["D",1,1]],[16]],["18100",[["V",1,-1],["D",0,-1]],[8]],["18400",[["A",4,-1],["V",1,-1]],[16]],["18800",[["D",-2,-1],["H",3,1]],[11]],["19000",[["V",1,-1],["D",-1,-1]],[12]],["20021",[["H",1,-1],["A",4,-1]],[17]],["20210",[["H",1,-1],["D",1,1]],[17]],["20220",[["D",1,1],["A",4,-1]],[17]],["20844",[["H",2,-1],["A",5,-1]],[17]],["20c00",[["V",1,-1],["A",5,-1]],[17]],["21001",[["H",3,1],["A",3,-1]],[12]],["21010",[["H",3,1],["D",2,1]],[12]],["22104",[["H",2,-1],["D",0,1]],[17]],["26000",[["V",4,1],["D",0,1]],[17]],["30420",[["A",4,-1],["V",2,-1]],[17]],["31000",[["D",-1,-1],["H",3,1]],[12]],["32400",[["V",2,-1],["D",0,-1]],[13]],["40009",[["A",4,-1],["H",2,-1]],[18]],["40041",[["A",2,-1],["A",5,-1]],[18]],["40042",[["H",1,-1],["A",5,-1]],[18]],["40060",[["V",1,-1],["A",5,-1]],[18]],["41001",[["A",6,1],["A",3,-1]],[12]],["41010",[["D",2,1],["A",6,1]],[12]],["43000",[["A",6,1],["V",3,1]],[12]],["44001",[["D",1,1],["A",4,-1]],[18]],["44208",[["H",2,-1],["D",1,1]],[18]],["45100",[["D",1,1],["A",6,1]],[12]],["48001",[["A",4,-1],["V",2,-1]],[18]],["61000",[["A",6,1],["H",3,1]],[12]],["64200",[["D",1,1],["V",3,1]],[17]],["64800",[["V",3,1],["A",5,1]],[11]],["80003",[["V",1,-1],["A",5,-1]],[19]],["80082",[["A",6,1],["A",3,-1]],[7]],["80084",[["H",1,-1],["A",6,1]],[7]],["80088",[["D",2,1],["A",6,1]],[7]],["82002",[["A",4,-1],["A",7,1]],[13]],["82110",[["H",2,-1],["A",7,1]],[13]],["82200",[["D",2,1],["A",7,1]],[13]],["82400",[["V",2,-1],["A",7,1]],[13]],["84004",[["H",3,1],["A",5,1]],[2]],["84180",[["A",6,1],["V",3,1]],[7]],["86000",[["A",7,1],["V",4,1]],[13]],["88080",[["D",-1,-1],["A",6,1]],[7]],["90010",[["D",1,1],["V",3,1]],[16]],["c0001",[["V",4,1],["A",4,-1]],[18]],["c0040",[["V",4,1],["A",5,1]],[6]],["c1000",[["V",4,1],["A",6,1]],[12]],["c2000",[["A",7,1],["H",3,1]],[13]],["c4000",[["D",1,1],["V",4,1]],[18]],["100022",[["H",3,1],["D",0,-1]],[1]],["100104",[["D",-1,-1],["A",4,-1]],[8]],["100108",[["H",1,-1],["D",-1,-1]],[8]],["100110",[["D",-1,-1],["D",3,1]],[8]],["100120",[["D",-1,-1],["V",2,-1]],[8]],["100300",[["V",4,1],["D",-1,-1]],[8]],["101001",[["D",-2,-1],["A",3,-1]],[12]],["101010",[["D",-2,-1],["D",2,1]],[12]],["101040",[["D",-2,-1],["A",4,-1]],[12]],["101080",[["H",2,-1],["D",-2,-1]],[12]],["101100",[["D",1,1],["D",-2,-1]],[12]],["103000",[["V",3,1],["D",-2,-1]],[12]],["104100",[["D",-1,-1],["A",6,1]],[8]],["108008",[["H",4,1],["D",0,-1]],[3]],["108080",[["H",4,1],["D",-1,-1]],[7]],["108800",[["H",4,1],["D",-2,-1]],[11]],["109800",[["D",-2,-1],["V",2,-1]],[12]],["110002",[["H",2,-1],["D",-3,-1]],[16]],["110010",[["D",-3,-1],["D",1,1]],[16]],["110100",[["D",-3,-1],["D",0,-1]],[8]],["110400",[["D",-3,-1],["A",4,-1]],[16]],["110800",[["D",-3,-1],["H",3,1]],[11]],["110820",[["H",3,1],["A",3,-1]],[11]],["118000",[["D",-3,-1],["V",1,-1]],[16]],["130000",[["D",-3,-1],["V",2,-1]],[17]],["141000",[["D",-2,-1],["A",6,1]],[12]],["190000",[["V",3,1],["D",-3,-1]],[16]],["200041",[["H",3,1],["A",2,-1]],[6]],["200210",[["H",1,-1],["D",0,1]],[21]],["202002",[["D",-1,-1],["A",4,-1]],[13]],["202200",[["D",-1,-1],["D",2,1]],[13]],["206000",[["V",4,1],["D",-1,-1]],[13]],["208001",[["H",2,-1],["A",5,-1]],[21]],["208440",[["H",3,1],["D",-1,-1]],[6]],["210010",[["H",4,1],["D",1,1]],[16]],["210100",[["H",4,1],["D",0,-1]],[8]],["210400",[["H",4,1],["A",4,-1]],[16]],["211000",[["H",4,1],["D",-1,-1]],[12]],["220004",[["H",2,-1],["D",-2,-1]],[17]],["220020",[["D",-2,-1],["A",4,-1]],[17]],["220200",[["D",1,1],["D",-2,-1]],[17]],["230000",[["D",-2,-1],["V",2,-1]],[17]],["282000",[["D",-1,-1],["A",7,1]],[13]],["300200",[["V",1,-1],["D",0,-1]],[9]],["302000",[["V",1,-1],["D",-1,-1]],[13]],["310000",[["D",-3,-1],["H",4,1]],[16]],["320000",[["V",1,-1],["D",-2,-1]],[17]],["321000",[["D",-2,-1],["H",3,1]],[12]],["400082",[["H",3,1],["A",3,-1]],[7]],["400088",[["H",3,1],["D",2,1]],[7]],["400420",[["H",2,-1],["A",5,-1]],[22]],["404200",[["H",2,-1],["D",0,1]],[22]],["410010",[["D",1,1],["A",6,1]],[16]],["410880",[["H",3,1],["D",0,-1]],[7]],["418000",[["V",1,-1],["A",6,1]],[16]],["420020",[["H",4,1],["A",4,-1]],[17]],["420200",[["H",4,1],["D",1,1]],[17]],["420800",[["H",4,1],["A",5,1]],[11]],["422000",[["H",4,1],["D",0,-1]],[13]],["440001",[["D",-1,-1],["A",4,-1]],[18]],["442080",[["H",3,1],["A",5,1]],[7]],["451000",[["D",-1,-1],["A",6,1]],[12]],["4c0000",[["V",4,1],["D",-1,-1]],[18]],["510000",[["D",-3,-1],["A",6,1]],[16]],["604000",[["V",2,-1],["D",0,-1]],[14]],["610000",[["A",6,1],["H",4,1]],[16]],["620000",[["D",-2,-1],["H",4,1]],[17]],["642000",[["D",-1,-1],["H",3,1]],[13]],["648000",[["V",2,-1],["D",-1,-1]],[18]],["800021",[["H",1,-1],["A",5,-1]],[23]],["800110",[["H",3,1],["D",3,1]],[8]],["800808",[["D",1,1],["A",6,1]],[11]],["800820",[["A",6,1],["A",3,-1]],[11]],["800c00",[["V",1,-1],["A",6,1]],[11]],["808800",[["D",-2,-1],["A",6,1]],[11]],["820004",[["H",2,-1],["A",7,1]],[17]],["820020",[["A",4,-1],["A",7,1]],[17]],["820200",[["D",1,1],["A",7,1]],[17]],["840001",[["H",4,1],["A",4,-1]],[18]],["840040",[["H",4,1],["A",5,1]],[6]],["841000",[["H",4,1],["A",6,1]],[12]],["844000",[["H",4,1],["D",1,1]],[18]],["860000",[["A",7,1],["V",3,1]],[17]],["880010",[["H",2,-1],["D",0,1]],[23]],["884100",[["H",3,1],["A",6,1]],[8]],["900100",[["D",-1,-1],["H",3,1]],[8]],["930000",[["V",2,-1],["A",7,1]],[17]],["980000",[["V",2,-1],["D",0,-1]],[19]],["a20000",[["D",-2,-1],["A",7,1]],[17]],["c00400",[["V",3,1],["A",5,1]],[10]],["c10800",[["A",6,1],["H",3,1]],[11]],["c20000",[["A",7,1],["H",4,1]],[17]],["c40000",[["D",-1,-1],["H",4,1]],[18]],["c90000",[["V",3,1],["A",6,1]],[16]],["1000041",[["A",2,-1],["A",6,1]],[6]],["1000042",[["H",1,-1],["A",6,1]],[6]],["1000044",[["D",1,1],["A",6,1]],[6]],["1000060",[["V",1,-1],["A",6,1]],[6]],["1000208",[["H",3,1],["A",5,1]],[3]],["1000240",[["A",6,1],["V",3,1]],[6]],["1000440",[["D",-1,-1],["A",6,1]],[6]],["1001001",[["A",3,-1],["A",7,1]],[12]],["1001010",[["D",2,1],["A",7,1]],[12]],["1001040",[["A",4,-1],["A",7,1]],[12]],["1001080",[["H",2,-1],["A",7,1]],[12]],["1001100",[["D",1,1],["A",7,1]],[12]],["1001800",[["V",2,-1],["A",7,1]],[12]],["1011000",[["D",-1,-1],["A",7,1]],[12]],["1040001",[["A",4,-1],["A",8,1]],[18]],["1040008",[["H",2,-1],["A",8,1]],[18]],["1040040",[["A",8,1],["A",5,1]],[6]],["1042000",[["A",8,1],["H",3,1]],[13]],["1042200",[["H",3,1],["D",2,1]],[13]],["1044000",[["D",1,1],["A",8,1]],[18]],["1048000",[["V",2,-1],["A",8,1]],[18]],["1060000",[["A",8,1],["V",3,1]],[17]],["1080002",[["H",4,1],["A",5,1]],[1]],["1080080",[["H",4,1],["A",6,1]],[7]],["1082000",[["H",4,1],["A",7,1]],[13]],["1083000",[["A",7,1],["V",3,1]],[12]],["10c0000",[["A",8,1],["V",4,1]],[18]],["1101000",[["D",-2,-1],["A",7,1]],[12]],["1200040",[["A",6,1],["H",3,1]],[6]],["1208000",[["V",3,1],["A",5,1]],[15]],["1260000",[["V",3,1],["D",-2,-1]],[17]],["1440000",[["D",-1,-1],["A",8,1]],[18]],["1800020",[["V",4,1],["A",5,1]],[5]],["1800800",[["V",4,1],["A",6,1]],[11]],["1820000",[["V",4,1],["A",7,1]],[17]],["1821000",[["A",7,1],["H",3,1]],[12]],["1840000",[["A",8,1],["H",4,1]],[18]]],"q4":[["2461cb",[["A",3,-1],["V",2,-1],["H",2,-1]],[14,21]],["918e34",[["D",3,1],["V",4,1],["H",2,-1]],[15,20]],["148c312",[["H",2,-1],["D",-3,-1],["V",3,-1]],[15,22]],["14a1852",[["H",2,-1],["D",-3,-1],["V",3,-1]],[17,22]],["1918624",[["V",4,1],["H",2,-1],["D",0,1]],[20,24]],["2008c30",[["V",5,1],["H",1,-1],["D",2,1]],[15,25]],["2018620",[["D",4,1],["V",4,1],["H",2,-1]],[15,25]],["2018e30",[["D",3,1],["V",4,1],["H",2,-1]],[15,25]],["2108c30",[["V",5,1],["H",1,-1],["D",0,1]],[20,25]],["2861861",[["H",2,-1],["H",3,-1],["A",5,-1]],[23,25]],["38cc321",[["D",-1,-1],["V",3,-1],["H",2,-1]],[15,23]],["4211885",[["D",1,1],["A",2,-1],["A",5,-1]],[21,26]],["4294a11",[["D",1,1],["A",3,-1],["A",6,-1]],[21,26]],["4295a94",[["D",1,1],["A",5,-1],["A",6,-1]],[21,26]],["4295a95",[["D",1,1],["A",4,-1],["A",6,-1]],[21,26]],["42d4a10",[["V",1,-1],["D",1,1],["A",6,-1]],[21,26]],["4801200",[["A",5,-1],["A",9,1],["A",7,1]],[9,26]],["6249d88",[["D",2,1],["H",3,-1],["V",2,-1]],[21,26]],["638c021",[["D",-1,-1],["V",3,-1],["D",3,1]],[15,21]],["8060100",[["D",-1,-1],["D",3,1],["D",1,1]],[8,27]],["8122468",[["D",4,1],["D",1,1],["A",5,-1]],[20,27]],["850a162",[["D",3,1],["D",0,1],["A",5,-1]],[20,27]],["852a54a",[["D",1,1],["D",0,1],["A",5,-1]],[20,27]],["852a56a",[["D",2,1],["D",0,1],["A",5,-1]],[20,27]],["8d0a142",[["V",5,1],["D",0,1],["A",5,-1]],[20,27]],["9186250",[["V",2,-1],["D",3,1],["H",3,-1]],[20,27]],["a44045a",[["A",5,-1],["H",1,-1],["D",0,1]],[25,27]],["a44046a",[["D",4,1],["D",0,1],["A",5,-1]],[25,27]],["ac40c4a",[["V",5,1],["D",0,1],["A",5,-1]],[25,27]],["b44044a",[["A",5,-1],["V",1,-1],["D",0,-1]],[10,22]],["c0a2858",[["D",1,1],["A",3,-1],["A",6,-1]],[26,27]],["c0a2918",[["D",1,1],["H",3,-1],["A",6,-1]],[26,27]],["c0a3818",[["D",1,1],["A",4,-1],["A",6,-1]],[26,27]],["c0e3818",[["V",1,-1],["D",1,1],["A",6,-1]],[26,27]],["c411246",[["A",5,-1],["H",3,-1],["D",0,1]],[26,27]],["c411846",[["D",3,1],["D",0,1],["A",5,-1]],[26,27]],["c431046",[["D",2,1],["D",0,1],["A",5,-1]],[26,27]],["c491046",[["A",5,-1],["V",3,-1],["D",0,-1]],[16,22]],["c4a2818",[["D",1,1],["V",3,1],["A",6,1]],[13,19]],["cc31046",[["V",5,1],["D",0,1],["A",5,-1]],[26,27]],["100040c3",[["V",1,-1],["H",1,-1],["A",4,-1]],[14,28]],["10006181",[["A",2,-1],["V",2,-1],["H",2,-1]],[14,28]],["100061c3",[["A",3,-1],["V",2,-1],["H",2,-1]],[14,28]],["102040c3",[["V",1,-1],["H",1,-1],["A",6,-1]],[21,28]],["10861861",[["H",2,-1],["H",3,-1],["D",1,1]],[18,28]],["11004090",[["D",-2,-1],["D",2,1],["A",4,-1]],[14,28]],["11451460",[["D",4,1],["H",3,-1],["H",4,-1]],[24,28]],["1230c4c3",[["A",4,-1],["V",3,-1],["H",3,-1]],[21,28]],["1230ccb0",[["D",2,1],["V",3,1],["H",3,-1]],[20,25]],["1234e589",[["A",5,-1],["V",3,-1],["H",3,-1]],[21,28]],["12b1c6a4",[["D",1,1],["V",3,1],["H",3,-1]],[20,25]],["14880895",[["D",1,1],["A",2,-1],["A",6,-1]],[26,28]],["14880896",[["D",1,1],["H",1,-1],["A",6,-1]],[26,28]],["148c08d4",[["V",1,-1],["D",1,1],["A",6,-1]],[26,28]],["1870c021",[["A",7,1],["V",3,1],["A",3,-1]],[14,20]],["189246c4",[["A",4,-1],["H",3,-1],["V",4,1]],[20,27]],["20246189",[["V",2,-1],["H",2,-1],["A",6,-1]],[21,29]],["2048c312",[["H",2,-1],["A",9,1],["V",3,1]],[14,19]],["204a1852",[["H",2,-1],["A",9,1],["V",3,1]],[12,19]],["2130c8c3",[["A",4,-1],["V",3,-1],["H",3,-1]],[21,29]],["2130cc70",[["D",2,1],["V",3,1],["H",3,-1]],[20,24]],["22008402",[["D",2,1],["A",4,-1],["A",8,1]],[15,25]],["228a2881",[["A",2,-1],["H",3,-1],["H",4,-1]],[25,29]],["24618902",[["V",4,1],["A",3,-1],["H",3,-1]],[21,26]],["30c4c321",[["A",7,1],["V",3,1],["H",2,-1]],[14,18]],["34880894",[["D",1,1],["V",5,1],["A",6,1]],[7,19]],["40300033",[["D",-3,-1],["V",3,-1],["V",5,1]],[4,21]],["403004a1",[["D",-3,-1],["V",3,-1],["D",4,1]],[10,21]],["40300852",[["D",-3,-1],["V",3,-1],["A",6,-1]],[11,21]],["4030cc31",[["D",2,1],["H",3,-1],["D",-3,-1]],[20,21]],["4031c601",[["D",1,1],["H",3,-1],["D",-3,-1]],[20,21]],["4032100c",[["D",-3,-1],["V",3,-1],["A",6,-1]],[17,21]],["4032184c",[["H",2,-1],["D",-3,-1],["V",3,-1]],[17,21]],["4042850a",[["D",-2,-1],["D",2,1],["A",5,-1]],[15,22]],["40514801",[["D",3,1],["H",3,-1],["D",-3,-1]],[20,22]],["40b4002d",[["H",2,-1],["D",-3,-1],["V",3,-1]],[21,23]],["40c30801",[["D",3,1],["V",5,1],["H",3,-1]],[22,30]],["41208061",[["D",3,1],["H",3,-1],["H",5,1]],[21,24]],["41410841",[["D",3,1],["H",3,-1],["H",5,1]],[22,24]],["41430041",[["D",2,1],["H",3,-1],["H",5,1]],[22,24]],["41c10041",[["A",8,1],["H",3,1],["H",1,-1]],[6,16]],["422080a1",[["D",3,1],["H",3,-1],["D",-4,-1]],[21,25]],["42410881",[["D",3,1],["H",3,-1],["D",-4,-1]],[22,25]],["42430081",[["D",2,1],["H",3,-1],["D",-4,-1]],[22,25]],["42c10081",[["A",8,1],["H",3,1],["A",2,-1]],[7,16]],["46180400",[["D",-4,-1],["V",2,-1],["H",4,1]],[10,20]],["48122448",[["D",1,1],["D",-3,-1],["A",5,-1]],[20,27]],["48430201",[["D",2,1],["H",3,-1],["D",0,1]],[27,30]],["4850a142",[["D",-3,-1],["D",0,-1],["A",5,-1]],[15,22]],["48c10201",[["A",8,1],["H",3,1],["A",6,1]],[0,9]],["4a44044a",[["D",-4,-1],["D",0,-1],["A",5,-1]],[10,22]],["50104421",[["D",4,1],["H",3,-1],["D",-3,-1]],[20,28]],["50410421",[["D",4,1],["H",3,-1],["H",4,-1]],[28,30]],["50410c01",[["D",3,1],["H",3,-1],["H",4,-1]],[28,30]],["50820409",[["A",5,-1],["H",3,-1],["D",1,1]],[28,30]],["50820421",[["D",4,1],["H",3,-1],["D",1,1]],[28,30]],["52000852",[["D",-4,-1],["V",3,-1],["A",6,-1]],[11,28]],["52000861",[["H",1,-1],["D",-4,-1],["V",3,-1]],[11,28]],["5200c021",[["D",-4,-1],["V",3,-1],["D",3,1]],[15,28]],["5202100c",[["D",-4,-1],["V",3,-1],["A",6,-1]],[17,28]],["528000a5",[["D",1,1],["H",3,-1],["D",-4,-1]],[25,28]],["5870c001",[["A",7,1],["H",3,1],["A",3,-1]],[14,15]],["5870c021",[["A",7,1],["V",3,1],["H",3,1]],[0,14]],["5e00001e",[["D",-4,-1],["V",3,-1],["V",4,-1]],[4,28]],["5e000021",[["D",-4,-1],["V",3,-1],["V",4,-1]],[5,28]],["60428508",[["D",-2,-1],["D",2,1],["A",7,1]],[8,15]],["60514001",[["A",9,1],["H",3,1],["A",3,-1]],[14,16]],["60c30001",[["A",9,1],["V",5,1],["H",3,1]],[0,16]],["6100c021",[["D",-2,-1],["V",3,-1],["D",3,1]],[15,29]],["61410041",[["A",9,1],["H",3,1],["H",1,-1]],[6,16]],["62008402",[["D",-1,-1],["A",4,-1],["A",8,1]],[10,15]],["62410081",[["A",9,1],["H",3,1],["A",2,-1]],[7,16]],["628a2880",[["D",-4,-1],["H",3,1],["H",2,1]],[7,11]],["70000c09",[["V",5,1],["A",5,-1],["H",3,-1]],[28,30]],["70000c21",[["D",4,1],["V",5,1],["H",3,-1]],[28,30]],["70410401",[["A",9,1],["H",3,1],["H",2,1]],[0,10]],["7300000c",[["D",-4,-1],["V",3,-1],["V",5,1]],[3,28]],["73000033",[["D",-4,-1],["V",3,-1],["V",5,1]],[4,28]],["80918624",[["V",4,1],["H",2,-1],["D",0,1]],[20,31]],["81208062",[["D",3,1],["H",3,-1],["A",6,-1]],[21,31]],["81224009",[["D",-2,-1],["A",3,-1],["A",6,-1]],[17,21]],["81410842",[["D",3,1],["H",3,-1],["A",6,-1]],[22,31]],["8142010a",[["D",2,1],["A",3,-1],["A",6,-1]],[22,31]],["8142010c",[["D",2,1],["H",1,-1],["A",6,-1]],[22,31]],["81430042",[["D",2,1],["H",3,-1],["A",6,-1]],[22,31]],["81c10042",[["A",8,1],["H",3,1],["D",0,-1]],[1,16]],["81c20108",[["D",2,1],["V",5,1],["A",6,1]],[8,24]],["8235248c",[["D",-2,-1],["V",3,-1],["H",2,-1]],[16,21]],["82820083",[["A",2,-1],["H",3,-1],["H",5,1]],[23,25]],["84211085",[["D",-1,-1],["A",2,-1],["A",5,-1]],[16,21]],["85294201",[["D",-1,-1],["A",3,-1],["A",6,-1]],[16,21]],["85294208",[["H",1,-1],["D",-1,-1],["A",6,-1]],[16,21]],["85295284",[["D",-1,-1],["A",5,-1],["A",6,-1]],[16,21]],["85295285",[["D",-1,-1],["A",4,-1],["A",6,-1]],[16,21]],["852b4200",[["V",5,1],["D",-1,-1],["A",6,1]],[9,14]],["88400862",[["A",5,-1],["H",1,-1],["D",0,1]],[27,31]],["89022048",[["D",1,1],["A",3,-1],["A",6,-1]],[27,31]],["89402924",[["H",1,-1],["D",0,1],["A",6,-1]],[27,31]],["89c02130",[["V",5,1],["D",0,1],["A",6,1]],[13,24]],["8c000033",[["D",-3,-1],["V",3,-1],["V",5,1]],[4,27]],["8c0004a1",[["D",-3,-1],["V",3,-1],["D",4,1]],[10,27]],["8c000852",[["D",-3,-1],["V",3,-1],["A",6,-1]],[11,27]],["8c000861",[["H",1,-1],["D",-3,-1],["V",3,-1]],[11,27]],["8c00c021",[["D",-3,-1],["V",3,-1],["D",3,1]],[15,27]],["8c02100c",[["D",-3,-1],["V",3,-1],["A",6,-1]],[17,27]],["8c411046",[["D",-3,-1],["D",0,-1],["A",5,-1]],[16,22]],["8c840021",[["H",2,-1],["D",-3,-1],["V",3,-1]],[23,27]],["90200880",[["D",-2,-1],["D",2,1],["A",8,1]],[7,21]],["90200881",[["D",-2,-1],["D",2,1],["A",5,-1]],[21,28]],["91000462",[["D",4,1],["H",3,-1],["A",6,-1]],[28,31]],["9e000021",[["D",-3,-1],["V",3,-1],["V",4,-1]],[5,28]],["a1000861",[["H",1,-1],["H",3,-1],["A",6,-1]],[29,31]],["a1010203",[["D",-1,-1],["V",1,-1],["A",6,-1]],[16,29]],["a1410042",[["A",9,1],["H",3,1],["D",0,-1]],[1,16]],["a1420108",[["D",2,1],["A",9,1],["A",6,1]],[8,24]],["a4618900",[["V",4,1],["D",-3,-1],["H",3,1]],[8,15]],["c0410803",[["V",1,-1],["D",3,1],["H",3,-1]],[22,31]],["c0430003",[["V",1,-1],["D",2,1],["H",3,-1]],[22,31]],["c0c10003",[["V",1,-1],["A",8,1],["H",3,1]],[1,16]],["c2820082",[["D",-4,-1],["H",3,1],["H",1,-1]],[7,17]],["c3100400",[["V",1,-1],["H",5,1],["D",-2,-1]],[10,20]],["c3108400",[["V",1,-1],["H",5,1],["D",0,-1]],[10,15]],["c330c021",[["D",-2,-1],["V",3,-1],["D",3,1]],[15,21]],["c7180400",[["D",-3,-1],["V",2,-1],["H",4,1]],[10,20]],["c8400842",[["A",5,-1],["V",1,-1],["D",0,-1]],[11,22]],["c8403910",[["V",1,-1],["D",0,-1],["A",6,-1]],[11,22]],["d0000423",[["V",1,-1],["D",4,1],["H",3,-1]],[28,31]],["d330c480",[["D",-2,-1],["V",3,-1],["H",3,1]],[10,15]],["e0000813",[["V",1,-1],["A",6,-1],["H",3,-1]],[29,31]],["e0410003",[["V",1,-1],["A",9,1],["H",3,1]],[1,16]],["e330c840",[["D",-2,-1],["V",3,-1],["H",3,1]],[11,15]],["100244811",[["D",2,1],["A",3,-1],["A",6,-1]],[21,32]],["100249024",[["D",3,1],["H",3,-1],["A",6,-1]],[21,32]],["100264909",[["H",2,-1],["D",0,1],["A",6,-1]],[21,32]],["100402008",[["D",-1,-1],["D",3,1],["D",1,1]],[13,22]],["100440912",[["D",-1,-1],["A",3,-1],["A",6,-1]],[11,22]],["100861861",[["H",2,-1],["H",3,-1],["A",6,-1]],[23,32]],["102448122",[["D",-1,-1],["D",3,1],["A",5,-1]],[15,22]],["104294a10",[["H",5,1],["D",1,1],["A",6,1]],[14,19]],["10a142060",[["D",-2,-1],["D",2,1],["A",5,-1]],[20,27]],["10a54a142",[["D",-1,-1],["D",0,-1],["A",5,-1]],[15,22]],["10c411046",[["D",-2,-1],["D",0,-1],["A",5,-1]],[16,22]],["11b924600",[["D",-2,-1],["H",3,1],["V",4,1]],[9,14]],["122448120",[["D",-1,-1],["D",3,1],["A",7,1]],[8,15]],["142448102",[["D",-4,-1],["D",-1,-1],["A",5,-1]],[15,22]],["14a54a142",[["D",-2,-1],["D",0,-1],["A",5,-1]],[15,22]],["162448100",[["D",-4,-1],["D",-1,-1],["A",7,1]],[8,15]],["180249026",[["V",2,-1],["D",3,1],["H",3,-1]],[21,32]],["180266009",[["V",2,-1],["D",0,-1],["A",6,-1]],[17,21]],["181450302",[["D",-1,-1],["A",3,-1],["A",6,-1]],[16,22]],["181450304",[["D",-1,-1],["A",4,-1],["A",6,-1]],[16,22]],["18145030c",[["H",1,-1],["D",-1,-1],["A",6,-1]],[16,22]],["181452300",[["D",-1,-1],["V",3,-1],["A",6,-1]],[16,22]],["181c50300",[["D",-1,-1],["A",8,1],["A",6,1]],[8,9]],["181c70300",[["V",5,1],["D",-1,-1],["A",6,1]],[8,9]],["189000256",[["V",2,-1],["D",3,1],["H",3,-1]],[27,32]],["189450300",[["D",-1,-1],["H",3,1],["A",6,1]],[8,9]],["1a1450300",[["D",-1,-1],["A",9,1],["A",6,1]],[8,9]],["200090004",[["A",5,-1],["A",9,1],["A",7,1]],[16,19]],["200861861",[["H",2,-1],["H",3,-1],["D",0,1]],[18,33]],["200909264",[["H",2,-1],["D",0,1],["A",6,-1]],[20,33]],["20850a142",[["H",5,1],["D",0,-1],["A",5,-1]],[15,22]],["20c0a2818",[["D",1,1],["A",8,1],["A",6,1]],[13,19]],["210884211",[["D",1,1],["A",7,1],["A",3,-1]],[14,19]],["211884201",[["D",-1,-1],["A",7,1],["A",3,-1]],[9,14]],["214a10801",[["D",1,1],["A",4,-1],["A",8,1]],[21,26]],["214a94a10",[["D",1,1],["A",7,1],["A",6,1]],[14,19]],["236249180",[["A",8,1],["H",3,1],["V",2,-1]],[8,15]],["240186619",[["D",1,1],["H",3,-1],["V",2,-1]],[20,33]],["240249029",[["V",2,-1],["D",3,1],["H",3,-1]],[21,33]],["240989006",[["V",2,-1],["D",0,-1],["A",6,-1]],[15,23]],["246189010",[["V",2,-1],["H",4,1],["D",0,-1]],[4,15]],["246189800",[["V",2,-1],["H",4,1],["D",0,-1]],[11,15]],["249402910",[["H",5,1],["D",0,-1],["A",6,1]],[4,8]],["2500014a1",[["D",-1,-1],["V",3,-1],["D",4,1]],[10,28]],["25638d480",[["D",-1,-1],["V",3,-1],["H",3,1]],[10,15]],["264909004",[["H",4,1],["D",0,-1],["A",6,1]],[2,15]],["28a44044a",[["H",5,1],["D",0,-1],["A",5,-1]],[10,22]],["291011281",[["D",-1,-1],["A",2,-1],["A",6,-1]],[16,28]],["29101128a",[["H",1,-1],["D",-1,-1],["A",6,-1]],[16,28]],["2910112c0",[["D",-1,-1],["V",1,-1],["A",6,-1]],[16,28]],["294a10001",[["D",-1,-1],["A",4,-1],["A",8,1]],[16,21]],["295a94200",[["D",-1,-1],["A",7,1],["A",6,1]],[9,14]],["2b1031280",[["V",5,1],["D",-1,-1],["A",6,1]],[7,9]],["2c7189000",[["D",-3,-1],["V",2,-1],["H",4,1]],[15,20]],["30c0a2818",[["H",5,1],["D",1,1],["A",6,1]],[13,19]],["30c411046",[["H",5,1],["D",0,-1],["A",5,-1]],[16,22]],["31248d082",[["A",4,-1],["V",3,-1],["H",4,1]],[15,22]],["3124ac410",[["D",2,1],["V",3,1],["H",4,1]],[14,19]],["32184c001",[["H",4,1],["A",3,-1],["V",3,-1]],[15,23]],["32184c020",[["H",4,1],["D",3,1],["V",3,1]],[14,18]],["3c000040f",[["V",2,-1],["V",3,-1],["A",5,-1]],[10,33]],["3c002000f",[["V",2,-1],["V",3,-1],["A",6,-1]],[17,33]],["3c080000f",[["V",2,-1],["V",3,-1],["D",0,-1]],[3,23]],["3d000000f",[["V",2,-1],["V",3,-1],["D",-1,-1]],[3,28]],["400246189",[["V",2,-1],["H",2,-1],["A",6,-1]],[21,34]],["402100440",[["D",-2,-1],["A",4,-1],["A",8,1]],[10,20]],["402100460",[["D",1,1],["A",4,-1],["A",8,1]],[20,25]],["408122428",[["D",4,1],["D",1,1],["A",7,1]],[13,20]],["409186240",[["V",2,-1],["A",9,1],["H",3,1]],[9,14]],["40c0a2818",[["D",1,1],["A",9,1],["A",6,1]],[13,19]],["410b1248c",[["A",8,1],["V",3,1],["H",2,-1]],[13,20]],["424090249",[["H",1,-1],["D",0,1],["A",6,-1]],[26,34]],["4240d0203",[["V",1,-1],["D",0,-1],["A",6,-1]],[16,29]],["42850a104",[["H",1,-1],["D",0,1],["A",7,1]],[13,20]],["42850a120",[["D",3,1],["D",0,1],["A",7,1]],[13,20]],["42850b100",[["V",1,-1],["D",0,-1],["A",7,1]],[8,15]],["42852a508",[["D",1,1],["D",0,1],["A",7,1]],[13,20]],["42852a528",[["D",2,1],["D",0,1],["A",7,1]],[13,20]],["448122408",[["D",1,1],["D",-3,-1],["A",7,1]],[13,20]],["451000471",[["D",4,1],["H",3,-1],["H",5,1]],[24,28]],["46850a100",[["D",-3,-1],["D",0,-1],["A",7,1]],[8,15]],["48030c0d3",[["A",4,-1],["V",3,-1],["H",3,-1]],[21,34]],["48030cc32",[["D",2,1],["V",3,1],["H",3,-1]],[20,31]],["48c312040",[["H",4,1],["A",3,-1],["V",3,-1]],[16,21]],["48c312800",[["H",4,1],["D",3,1],["V",3,1]],[13,20]],["4a1852040",[["H",4,1],["A",3,-1],["V",3,-1]],[16,23]],["4a1852800",[["H",4,1],["D",3,1],["V",3,1]],[13,18]],["4c330c012",[["D",-2,-1],["V",3,-1],["H",3,1]],[4,15]],["50a142020",[["D",-2,-1],["D",2,1],["A",7,1]],[13,20]],["514880894",[["H",5,1],["D",1,1],["A",6,1]],[7,19]],["522022514",[["H",1,-1],["D",0,1],["A",7,1]],[13,25]],["522022520",[["D",4,1],["D",0,1],["A",7,1]],[13,25]],["522022d00",[["A",7,1],["V",5,1],["D",0,1]],[13,25]],["523023500",[["V",1,-1],["D",0,-1],["A",7,1]],[8,10]],["52a54a100",[["D",-1,-1],["D",0,-1],["A",7,1]],[8,15]],["562022500",[["D",-4,-1],["D",0,-1],["A",7,1]],[8,10]],["56a54a100",[["D",-2,-1],["D",0,-1],["A",7,1]],[8,15]],["589000246",[["V",2,-1],["A",9,1],["H",3,1]],[2,9]],["5a2022500",[["A",7,1],["H",5,1],["D",0,-1]],[8,10]],["600919024",[["V",4,1],["D",0,1],["A",6,1]],[12,20]],["600924019",[["V",4,1],["A",3,-1],["H",3,-1]],[20,33]],["620882308",[["D",2,1],["D",0,1],["A",7,1]],[13,19]],["62088230c",[["H",1,-1],["D",0,1],["A",7,1]],[13,19]],["620882310",[["D",3,1],["D",0,1],["A",7,1]],[13,19]],["620892300",[["A",7,1],["V",3,1],["D",0,1]],[13,19]],["6208c2300",[["D",-2,-1],["D",0,-1],["A",7,1]],[8,9]],["6208c3300",[["V",1,-1],["D",0,-1],["A",7,1]],[8,9]],["621882300",[["D",-3,-1],["D",0,-1],["A",7,1]],[8,9]],["62400091a",[["V",4,1],["A",3,-1],["H",3,-1]],[26,33]],["624882300",[["A",7,1],["H",3,1],["D",0,-1]],[8,9]],["640924018",[["V",4,1],["D",-3,-1],["H",3,1]],[3,14]],["658186009",[["A",7,1],["H",3,1],["V",2,-1]],[3,14]],["691011280",[["D",-1,-1],["H",5,1],["A",6,1]],[7,9]],["6a4000918",[["V",4,1],["D",-3,-1],["H",3,1]],[3,8]],["780000781",[["A",2,-1],["V",3,-1],["V",4,-1]],[10,34]],["7800007a0",[["D",4,1],["V",3,1],["V",2,1]],[7,31]],["800085294",[["D",1,1],["A",4,-1],["A",8,1]],[14,19]],["80030c0e3",[["A",4,-1],["H",3,-1],["A",9,1]],[20,21]],["80030e1a0",[["A",5,-1],["H",3,-1],["A",9,1]],[20,21]],["80032184c",[["H",2,-1],["A",9,1],["V",3,1]],[12,20]],["800b4002d",[["H",2,-1],["A",9,1],["V",3,1]],[18,20]],["801085284",[["D",-1,-1],["A",4,-1],["A",8,1]],[9,14]],["804211884",[["D",1,1],["A",5,-1],["A",9,1]],[21,26]],["804294a10",[["D",1,1],["A",9,1],["A",6,1]],[14,19]],["80638c020",[["D",-1,-1],["H",3,1],["D",3,1]],[14,15]],["80638c021",[["D",-1,-1],["V",3,-1],["H",3,1]],[5,15]],["811004090",[["D",-2,-1],["D",2,1],["A",7,1]],[7,14]],["811451440",[["A",10,1],["H",3,1],["H",2,1]],[6,10]],["812040429",[["A",5,-1],["H",3,-1],["A",10,1]],[25,28]],["814880894",[["D",1,1],["A",10,1],["A",6,1]],[7,19]],["818600080",[["A",10,1],["V",4,1],["H",4,1]],[7,21]],["81e00001e",[["A",10,1],["V",3,1],["V",2,1]],[1,25]],["833000033",[["A",10,1],["V",3,1],["V",1,-1]],[1,25]],["84030c0c3",[["A",4,-1],["V",3,-1],["A",9,1]],[15,21]],["84030c0e3",[["A",4,-1],["V",3,-1],["H",3,-1]],[21,35]],["84030cc30",[["D",2,1],["V",3,1],["D",-3,-1]],[14,20]],["84030cc31",[["D",2,1],["V",3,1],["H",3,-1]],[20,30]],["84030e180",[["A",5,-1],["V",3,-1],["A",9,1]],[15,21]],["84030e1a0",[["A",5,-1],["V",3,-1],["H",3,-1]],[21,35]],["84031c600",[["D",1,1],["V",3,1],["D",-3,-1]],[14,20]],["84031c601",[["D",1,1],["V",3,1],["H",3,-1]],[20,30]],["84c3230c0",[["A",5,-1],["V",3,-1],["H",4,1]],[17,21]],["84c331c00",[["D",1,1],["V",3,1],["H",4,1]],[12,20]],["852040409",[["A",5,-1],["V",3,-1],["A",10,1]],[10,28]],["8528000a4",[["D",1,1],["V",3,1],["D",-4,-1]],[7,25]],["861861004",[["H",4,1],["H",3,1],["D",0,-1]],[2,17]],["861861008",[["H",4,1],["H",3,1],["A",6,1]],[3,12]],["861861080",[["H",4,1],["H",3,1],["D",-1,-1]],[7,17]],["861861400",[["H",4,1],["H",3,1],["A",7,1]],[10,12]],["884211084",[["D",-1,-1],["A",5,-1],["A",9,1]],[16,21]],["885294200",[["D",-1,-1],["A",9,1],["A",6,1]],[9,14]],["8a20008a3",[["A",2,-1],["H",3,-1],["H",5,1]],[25,29]],["8c330c020",[["D",-2,-1],["H",3,1],["D",3,1]],[14,15]],["8c330c021",[["D",-2,-1],["V",3,-1],["H",3,1]],[5,15]],["8e20008a2",[["D",-4,-1],["H",3,1],["H",1,-1]],[7,11]],["9006181a6",[["A",5,-1],["H",3,-1],["V",4,1]],[21,32]],["900664018",[["V",4,1],["D",0,1],["A",6,1]],[14,18]],["900924025",[["V",4,1],["A",3,-1],["H",3,-1]],[20,32]],["9020204a1",[["A",7,1],["V",3,1],["A",2,-1]],[7,25]],["909264008",[["H",4,1],["D",0,-1],["A",6,1]],[3,14]],["918624002",[["V",4,1],["H",4,1],["A",6,1]],[1,14]],["918624040",[["V",4,1],["H",4,1],["A",6,1]],[6,14]],["91a72c480",[["A",7,1],["V",3,1],["H",3,1]],[7,14]],["924090242",[["H",5,1],["D",0,-1],["A",6,1]],[1,9]],["940924024",[["V",4,1],["D",-3,-1],["H",3,1]],[2,14]],["942020481",[["A",7,1],["H",3,1],["A",2,-1]],[7,10]],["980249006",[["V",2,-1],["A",9,1],["H",3,1]],[2,15]],["986618024",[["D",-1,-1],["H",3,1],["V",4,1]],[2,15]],["a10884210",[["D",1,1],["A",10,1],["A",7,1]],[14,19]],["a11884200",[["D",-1,-1],["A",10,1],["A",7,1]],[9,14]],["a14a94a10",[["D",1,1],["A",8,1],["A",6,1]],[14,19]],["a40249009",[["V",2,-1],["A",9,1],["H",3,1]],[3,15]],["a500014a0",[["D",-1,-1],["H",3,1],["D",4,1]],[7,10]],["a91011280",[["D",-1,-1],["A",10,1],["A",6,1]],[7,9]],["a95a94200",[["D",-1,-1],["A",8,1],["A",6,1]],[9,14]],["b4002d001",[["H",4,1],["A",3,-1],["V",3,-1]],[15,17]],["b4002d020",[["H",4,1],["D",3,1],["V",3,1]],[12,14]],["c040b0242",[["V",5,1],["D",0,1],["A",6,1]],[6,19]],["c30200080",[["V",5,1],["H",5,1],["A",8,1]],[7,21]],["c30204080",[["V",5,1],["H",5,1],["A",6,1]],[7,14]],["c3030c021",[["A",8,1],["V",3,1],["A",3,-1]],[14,20]],["c3130c840",[["A",8,1],["V",3,1],["H",3,1]],[6,14]],["c3230c480",[["A",8,1],["V",3,1],["H",3,1]],[7,14]],["c38600080",[["A",9,1],["V",4,1],["H",4,1]],[7,21]],["c51000451",[["A",10,1],["H",3,1],["H",1,-1]],[6,10]],["c7030c001",[["A",8,1],["H",3,1],["A",3,-1]],[14,15]],["c7030c021",[["A",8,1],["V",3,1],["H",3,1]],[0,14]],["cb030c012",[["A",8,1],["V",3,1],["H",3,1]],[1,14]],["cc0000cc1",[["A",2,-1],["V",3,-1],["V",5,1]],[10,34]],["cc0000ce0",[["D",4,1],["V",3,1],["V",1,-1]],[7,31]],["d38624000",[["A",9,1],["V",4,1],["H",4,1]],[14,21]],["f000000bc",[["V",4,1],["V",3,1],["D",1,1]],[7,32]],["f0000103c",[["V",4,1],["V",3,1],["D",0,1]],[12,32]],["f0004003c",[["V",4,1],["V",3,1],["A",6,1]],[2,18]],["f0200003c",[["V",4,1],["V",3,1],["A",7,1]],[2,25]]]};
+var HARD_RAW = [[6,1,"100000c3",[["V",1,-1],["H",1,-1],["A",6,-1]],[28],0],[6,1,"2000c3",[["V",1,-1],["H",1,-1],["A",5,-1]],[21],0],[6,1,"c330c000",[["D",-2,-1],["V",3,-1],["H",3,1]],[15],0],[6,1,"c7180000",[["D",-3,-1],["V",2,-1],["H",4,1]],[20],0],[6,2,"4100c333",[["D",-2,-1],["V",3,-1],["D",3,1]],[9,15],0],[6,1,"246189",[["V",2,-1],["H",2,-1],["A",6,-1]],[21],0],[6,2,"a461a9",[["V",2,-1],["H",2,-1],["A",6,-1]],[21,23],0],[6,2,"208dc8200",[["V",1,-1],["D",0,-1],["A",7,1]],[9,15],0],[6,1,"1084210",[["D",-1,-1],["D",3,1],["D",1,1]],[14],0],[6,2,"408123408",[["V",1,-1],["D",1,1],["A",7,1]],[13,20],0],[6,2,"246999000",[["V",2,-1],["D",0,-1],["V",4,-1]],[16,23],0],[6,2,"c0810204",[["V",1,-1],["D",-1,-1],["A",6,-1]],[16,23],0],[6,2,"266989",[["V",2,-1],["H",2,-1],["A",6,-1]],[17,21],0],[6,2,"2048d0204",[["V",1,-1],["D",0,-1],["A",6,-1]],[16,23],0],[6,2,"c30000e7",[["V",1,-1],["D",1,1],["H",3,-1]],[25,31],0],[6,2,"7330c",[["D",-2,-1],["V",3,-1],["A",6,-1]],[16,17],0],[6,2,"18600018f",[["V",2,-1],["D",2,1],["H",3,-1]],[26,32],0],[6,2,"30cc333",[["D",-1,-1],["V",3,-1],["D",3,1]],[9,15],0],[6,2,"10c330c",[["D",-3,-1],["D",0,-1],["V",3,-1]],[3,9],0],[6,2,"3cfc30000",[["V",2,-1],["D",0,-1],["H",3,1]],[16,17],0],[6,2,"5a9420000",[["V",2,-1],["D",0,-1],["A",9,1]],[17,22],1],[6,2,"300b2a186",[["H",1,-1],["D",0,1],["A",5,-1],["V",3,1]],[20,32],1],[6,2,"91a72ccb0",[["D",2,1],["A",7,1],["V",3,1],["H",3,1]],[7,14],1],[6,2,"8618617a0",[["H",4,1],["D",4,1],["V",3,1],["D",-1,-1]],[7,8],1],[6,2,"421108462",[["D",2,1],["D",0,1],["A",4,-1],["A",8,1]],[20,24],1],[6,2,"2318c4310",[["D",-1,-1],["D",3,1],["D",1,1],["A",7,1]],[8,14],1],[6,2,"203cf020",[["V",2,-1],["V",3,-1],["D",3,1],["H",3,-1]],[21,29],1],[6,2,"189246c00",[["V",2,-1],["V",5,1],["H",4,1],["A",6,1]],[10,14],1],[6,2,"a5685181",[["D",-2,-1],["A",4,-1],["A",6,-1],["V",4,-1]],[22,29],1],[6,2,"666980006",[["V",2,-1],["A",6,-1],["V",4,-1],["D",0,-1]],[23,29],1],[6,2,"c100c3410",[["V",1,-1],["A",10,1],["H",3,1],["H",1,-1]],[10,13],1],[6,2,"30c312800",[["H",5,1],["H",4,1],["D",3,1],["V",3,1]],[13,20],1],[6,2,"308c30249",[["D",-2,-1],["V",2,-1],["H",3,1],["A",6,1]],[3,9],1],[6,2,"79f6df",[["D",1,1],["A",4,-1],["V",3,1],["H",3,-1]],[19,20],1],[6,2,"3134cc00c",[["V",1,-1],["V",3,-1],["H",4,1],["A",7,1]],[3,15],1],[6,2,"6461c3c38",[["D",1,1],["A",5,-1],["V",2,-1],["A",8,-1]],[33,34],1],[6,2,"c71c7e000",[["V",5,1],["D",-2,-1],["A",7,1],["V",3,1]],[13,14],1],[6,2,"34d34d00c",[["H",4,1],["H",3,1],["D",0,-1],["V",3,-1]],[3,15],1],[6,2,"c70c3130c",[["H",4,1],["A",6,1],["V",3,1],["H",1,-1]],[8,12],1],[6,2,"8206db000",[["V",1,-1],["A",9,1],["V",4,1],["H",3,1]],[13,15],1],[6,2,"1e3c78f00",[["D",-1,-1],["A",7,1],["V",4,1],["A",5,1]],[8,9],1],[6,2,"6000c30df",[["V",1,-1],["D",1,1],["H",2,-1],["A",7,-1]],[33,34],1],[6,2,"1040f0238",[["V",5,1],["D",3,1],["D",0,1],["A",6,1]],[18,19],1],[6,2,"230cc30c",[["H",1,-1],["D",-1,-1],["V",3,-1],["H",2,-1]],[15,29],1],[6,2,"61cb33cec",[["H",2,-1],["A",8,1],["V",3,1],["A",5,-1]],[20,26],1],[6,2,"c30c7e7a1",[["A",7,1],["V",3,1],["V",2,1],["H",2,-1]],[13,18],1],[6,2,"8e06189a6",[["D",-2,-1],["A",5,-1],["H",3,-1],["A",9,1]],[21,22],1],[6,2,"2b4d0a142",[["V",5,1],["H",4,1],["D",0,-1],["A",5,1]],[1,8],1],[6,2,"7d34df",[["V",1,-1],["V",3,-1],["H",2,-1],["D",1,1]],[21,22],1],[6,2,"1c6071c0c",[["D",-4,-1],["D",0,-1],["A",5,-1],["H",2,-1]],[16,17],1],[7,2,"20604083040",[["H",3,-1],["A",11,1],["A",10,1]],[26,33],2],[7,2,"71c100000000",[["D",-2,-1],["D",-1,-1],["A",10,1]],[32,39],2],[7,2,"1fcc18",[["V",4,1],["D",1,1],["V",2,1]],[14,15],2],[7,2,"404042404",[["A",6,-1],["A",10,1],["A",8,1]],[13,18],2],[7,2,"1a200ab00",[["D",3,1],["D",0,1],["A",6,-1],["V",4,1]],[29,31],2],[7,2,"489122448921",[["V",3,-1],["H",4,1],["H",3,1],["H",2,1]],[5,11],2],[7,2,"102222222220",[["H",6,1],["D",-1,-1],["D",3,1],["A",7,1]],[9,17],2],[7,2,"8200001092c3",[["A",8,1],["V",4,1],["D",0,1],["H",1,-1]],[7,15],2],[7,2,"924804820082",[["D",-3,-1],["D",0,-1],["A",4,-1],["A",9,1]],[17,26],2],[7,2,"122406102004",[["D",-1,-1],["D",3,1],["A",10,1],["V",5,1]],[2,25],2],[7,2,"38708118318",[["D",2,1],["V",6,1],["A",7,1],["H",2,-1]],[15,16],2],[7,2,"82092402410",[["D",-3,-1],["D",-2,-1],["D",3,1],["D",0,-1]],[10,25],2],[7,2,"1200104010401",[["D",1,1],["A",5,-1],["A",7,-1],["A",11,1]],[32,45],2],[7,2,"f000078f8306",[["A",5,-1],["H",3,-1],["H",5,-1],["V",4,1]],[44,45],2],[7,2,"3002d580c580",[["D",-1,-1],["A",5,-1],["A",7,-1],["H",4,1]],[24,26],2],[7,2,"1242104090c8",[["H",3,-1],["D",-3,-1],["A",7,-1],["A",11,1]],[33,38],2],[7,2,"18105850c0185",[["D",1,1],["A",5,-1],["A",10,1],["A",8,1]],[24,31],2],[7,2,"830d3618200",[["D",-2,-1],["D",-1,-1],["D",0,-1],["A",6,-1]],[24,25],2],[7,2,"20a141082000",[["H",5,1],["D",-1,-1],["D",4,1],["A",8,1]],[19,24],2],[7,2,"4890c11c4",[["D",3,1],["V",5,1],["D",1,1],["A",5,-1]],[24,31],2],[7,2,"c3860000820",[["D",-4,-1],["V",2,-1],["H",5,1],["D",4,1]],[11,30],2],[7,2,"96d243000001",[["V",4,1],["D",-3,-1],["A",4,-1],["A",8,1]],[24,30],2],[7,2,"810101010121",[["H",6,1],["A",6,-1],["A",10,1],["A",8,1]],[5,24],2],[7,2,"17db49800000",[["V",5,1],["D",-3,-1],["A",8,1],["D",-1,-1]],[23,24],2],[7,2,"3c349931a78",[["V",5,1],["H",3,-1],["D",-1,1],["A",8,1]],[23,30],2],[7,2,"60125b49",[["V",2,-1],["V",5,1],["D",2,1],["A",5,-1]],[17,30],2],[7,2,"420109e3c",[["V",4,1],["V",3,1],["H",1,-1],["D",0,1]],[15,29],2],[7,2,"306132448",[["V",5,1],["H",1,-1],["D",1,1],["A",7,1]],[16,17],2],[7,2,"1555349000000",[["D",-3,-1],["A",10,1],["V",5,1],["A",8,1]],[24,30],2],[7,2,"1454141515111",[["D",-1,-1],["A",6,-1],["A",10,1],["A",8,1]],[12,24],2],[8,2,"2012804040404080",[["H",3,-1],["H",4,-1],["D",0,1],["A",12,1]],[49,52],3],[8,3,"808142244281102",[["H",7,1],["D",0,-1],["A",4,-1],["A",8,-1]],[21,30,37],3],[8,2,"330000cc0303",[["V",1,-1],["V",5,1],["A",4,-1],["V",3,-1]],[19,44],3],[8,3,"50060909065080",[["V",2,-1],["D",6,1],["H",4,-1],["D",-2,-1]],[35,52,54],3],[8,2,"6699009900000101",[["A",5,-1],["V",4,-1],["V",6,-1],["D",0,-1]],[39,55],3],[8,3,"192610092000092",[["V",6,1],["H",2,-1],["D",-6,-1],["V",3,-1]],[28,45,52],3],[8,2,"b4b400003434",[["D",4,1],["V",5,1],["H",3,-1],["H",5,-1]],[42,44],3],[8,2,"400008141000c0c",[["H",1,-1],["D",-1,-1],["V",3,-1],["A",11,1]],[11,30],3],[8,2,"2b008800a0000000",[["V",1,-1],["D",-4,-1],["D",0,-1],["A",11,1]],[29,31],3],[8,3,"302021d12120ec0",[["D",-3,-1],["D",0,-1],["D",4,1],["A",6,-1]],[20,28,36],3],[8,2,"45a2522d12000000",[["D",-3,-1],["V",3,-1],["D",0,-1],["A",11,1]],[28,37],3],[8,3,"6060a0c0061a0c0",[["H",7,1],["D",1,1],["D",-3,-1],["A",8,1]],[16,34,35],3],[8,2,"e1000c0c00000c0c",[["V",3,-1],["V",7,1],["H",3,-1],["A",11,1]],[35,43],3],[8,3,"44000044049b0404",[["H",6,1],["D",0,-1],["A",5,-1],["V",4,-1]],[20,23,38],3],[8,2,"80c0c03039190000",[["A",11,1],["A",8,1],["V",4,1],["V",2,1]],[16,24],3],[8,3,"c3010c04010100c",[["V",1,-1],["A",11,1],["H",4,1],["A",5,-1]],[12,20,30],3],[8,3,"1010804182000912",[["H",7,1],["D",0,-1],["A",12,1],["A",8,1]],[1,4,11],3],[8,2,"26050b0400000000",[["D",-5,-1],["A",11,1],["A",8,1],["V",1,-1]],[34,41],3],[8,3,"24181824c2c12012",[["D",1,1],["V",4,1],["H",6,1],["A",6,1]],[1,16,25],3],[8,3,"f07070f0",[["H",2,-1],["A",8,-1],["V",4,-1],["V",6,-1]],[22,30,31],3]];
+</script>
+<script>
+(function () {
+'use strict';
+var SVGNS = 'http://www.w3.org/2000/svg';
+var CELL = 100;
+var TIERS = [
+  { id: 'q1', n: 4, types: 'VH', P: 1, desc: '4×4・縦横の線' },
+  { id: 'q2', n: 5, types: 'VH', P: 1, desc: '5×5・縦横の線' },
+  { id: 'q3', n: 5, types: 'VHDA', P: 1, desc: '5×5・斜めの線も解禁' },
+  { id: 'q4', n: 6, types: 'VHDA', P: 2, desc: '6×6・パンチ2回（山場）' }
+];
+var CAT = {
+  V: { ic: 'M10,2 L10,18', name: '縦' }, H: { ic: 'M2,10 L18,10', name: '横' }, D: { ic: 'M3,3 L17,17', name: '斜め＼' }, A: { ic: 'M3,17 L17,3', name: '斜め／' }
+};
+function icon(d, dot) { return '<svg class="ic" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>' +
+  (dot ? '<circle cx="10" cy="10" r="5" fill="currentColor"/>' : '<path d="' + d + '" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3.2 2.4"/>') + '</svg>'; }
+
+// ---------- 乱数（日付シード） ----------
+function hashStr(s) { var h = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function localDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+var params = {};
+try { new URLSearchParams(location.search).forEach(function (v, k) { params[k] = v; }); } catch (e) {}
+function validDate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return false;
+  var y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  return y >= 2000 && y <= 2999 && dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+var DATE = validDate(params.date) ? params.date : localDate();
+var SEED = params.seed ? String(params.seed).slice(0, 40) : null;
+var SETKEY = SEED ? 'seed:' + SEED : DATE;
+
+// ---------- 保存（localStorage は try/catch） ----------
+function lsGet(k) { try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var SAVEKEY = 'origami-v1:' + SETKEY;
+
+// ---------- 問題セット ----------
+function decode(T, e) {
+  return { tier: T.id, n: T.n, types: T.types, P: T.P, desc: T.desc, target: BigInt('0x' + e[0]),
+    sol: { folds: e[1].map(function (f) { return { t: f[0], k: f[1], s: f[2] }; }), punches: e[2].slice() },
+    min: e[1].length, K: e[1].length + 1 };
+}
+function verifyPuzzle(pz) {
+  var h = Origami.replay(pz.n, pz.sol.folds);
+  if (!h) return false;
+  if (Origami.holesOf(h[h.length - 1], pz.sol.punches) !== pz.target) return false;
+  var r = Origami.solve(pz.n, pz.types, pz.min, pz.P, pz.target, 2);
+  return r.min === pz.min && r.count === 1;
+}
+var verifyMs = 0;
+function buildSet(key) {
+  var t0 = Date.now();
+  var rng = mulberry32(hashStr('origami|' + key));
+  var set = TIERS.map(function (T) {
+    var pool = POOL[T.id], idx = Math.floor(rng() * pool.length);
+    for (var i = 0; i < pool.length; i++) {
+      var pz = decode(T, pool[(idx + i) % pool.length]);
+      pz.poolIndex = (idx + i) % pool.length;
+      if (verifyPuzzle(pz)) { pz.verified = true; return pz; }
+    }
+    throw new Error('no puzzle');
+  });
+  verifyMs = Date.now() - t0;
+  return set;
+}
+var SET = buildSet(SETKEY);
+
+// ---------- 進行状態 ----------
+function freshSave() {
+  return { v: 1, setKey: SETKEY, screen: 'home', cur: 0, started: false,
+    pz: SET.map(function () { return { moves: [], time: 0, hint: false, done: false, folds: 0, star: false, shown: false }; }) };
+}
+// QA修正: 保存データの形と中身（折り・パンチが今の問題で実行できるか）を検査し、壊れていたら新規に戻す
+function validSave(o) {
+  if (!o || typeof o !== 'object' || o.v !== 1 || !Array.isArray(o.pz) || o.pz.length !== SET.length) return false;
+  if (typeof o.cur !== 'number' || o.cur % 1 || o.cur < 0 || o.cur >= SET.length) return false;
+  if (['home', 'play', 'result', 'stages'].indexOf(o.screen) < 0) o.screen = 'home';
+  o.started = !!o.started;
+  return o.pz.every(function (p, i) {
+    var pz = SET[i];
+    if (!p || typeof p !== 'object' || !Array.isArray(p.moves)) return false;
+    if (typeof p.time !== 'number' || !isFinite(p.time) || p.time < 0) return false;
+    var folds = [], punches = [];
+    for (var j = 0; j < p.moves.length; j++) {
+      var m = p.moves[j];
+      if (m && m.f && typeof m.f === 'object') {
+        var f = m.f;
+        if (punches.length || pz.types.indexOf(f.t) < 0 || typeof f.k !== 'number' || f.k % 1 || (f.s !== 1 && f.s !== -1)) return false;
+        folds.push(f);
+      } else if (m && typeof m.p === 'number' && m.p % 1 === 0 && m.p >= 0 && m.p < pz.n * pz.n) {
+        if (punches.indexOf(m.p) >= 0) return false;
+        punches.push(m.p);
+      } else return false;
+    }
+    if (folds.length > pz.K || punches.length > pz.P) return false;
+    var h = Origami.replay(pz.n, folds); if (!h) return false;
+    var st = h[h.length - 1];
+    for (var q = 0; q < punches.length; q++) if (!st.mask[punches[q]]) return false;
+    p.hint = !!p.hint; p.done = !!p.done; p.star = !!p.star;
+    if (typeof p.folds !== 'number' || !isFinite(p.folds)) p.folds = 0;
+    if (typeof p.hintAt !== 'number') p.hintAt = 0;
+    return true;
+  });
+}
+var S = lsGet(SAVEKEY);
+if (!validSave(S)) S = freshSave();
+function save() { lsSet(SAVEKEY, S); }
+
+// ---------- 難問100（事前生成・埋め込み）。今日のセットと同じ画面を、問題列と保存先を切り替えて使う ----------
+var HARD_TIERS = ['初段', '二段', '三段', '四段'];
+var HARDSET = HARD_RAW.map(function (e, i) {
+  var folds = e[3].map(function (f) { return { t: f[0], k: f[1], s: f[2] }; });
+  return { tier: 'hard', stage: i + 1, hardTier: e[5], n: e[0], types: 'VHDA', P: e[1], target: BigInt('0x' + e[2]),
+    sol: { folds: folds, punches: e[4].slice() }, min: folds.length, K: folds.length + 1,
+    desc: HARD_TIERS[e[5]] + '・' + e[0] + '×' + e[0] + '・パンチ' + e[1] + '回' };
+});
+var MODE = 'daily';
+var DAILY = { SET: SET, S: S, KEY: SAVEKEY }, HARDCTX = null;
+function hardCtx() {
+  if (!HARDCTX) {
+    var key = 'origami-v1:hard', saved = lsGet(key), prev = SET;
+    SET = HARDSET; if (!validSave(saved)) saved = freshSave(); SET = prev;
+    saved.setKey = 'hard'; HARDCTX = { SET: HARDSET, S: saved, KEY: key };
+  }
+  return HARDCTX;
+}
+function useMode(m) {
+  if (ui.runningSince !== null) { P().time += Date.now() - ui.runningSince; ui.runningSince = null; save(); }
+  var c = m === 'hard' ? hardCtx() : DAILY;
+  SET = c.SET; S = c.S; SAVEKEY = c.KEY; MODE = m; lsSet('origami-v1:mode', m);
+}
+function hardFirstOpen() { var hs = hardCtx().S; for (var i = 0; i < HARDSET.length; i++) if (!hs.pz[i].done) return i; return HARDSET.length; }
+function hardUnlocked(i) { var hs = hardCtx().S; return i >= 0 && i < HARDSET.length && (hs.pz[i].done || i < hardFirstOpen() + 3); }
+function hardStats() { var hs = hardCtx().S, d = 0, st = 0; hs.pz.forEach(function (p) { if (p.done) d++; if (p.star) st++; }); return { done: d, stars: st }; }
+
+var ui = { mode: 'fold', cat: 'V', preview: null, busy: false, review: null, runningSince: null };
+function P() { return S.pz[S.cur]; }
+function PZ() { return SET[S.cur]; }
+function foldsOf(p) { return p.moves.filter(function (m) { return m.f; }).map(function (m) { return m.f; }); }
+function punchesOf(p) { return p.moves.filter(function (m) { return m.p !== undefined; }).map(function (m) { return m.p; }); }
+function history() { return Origami.replay(PZ().n, foldsOf(P())); }
+
+// ---------- タイマー ----------
+function elapsed(i) { var p = S.pz[i]; var t = p.time; if (i === S.cur && ui.runningSince !== null) t += Date.now() - ui.runningSince; return t; }
+function shouldRun() { return S.screen === 'play' && !P().done && !document.hidden && !$('ovRules').classList.contains('show'); }
+function syncTimer() {
+  var run = shouldRun();
+  if (run && ui.runningSince === null) ui.runningSince = Date.now();
+  if (!run && ui.runningSince !== null) { P().time += Date.now() - ui.runningSince; ui.runningSince = null; save(); }
+}
+function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+setInterval(function () {
+  syncTimer();
+  if (S.screen === 'play') $('timer').textContent = '⏱ ' + fmt(elapsed(S.cur));
+}, 250);
+setInterval(function () { if (ui.runningSince !== null) { var now = Date.now(); P().time += now - ui.runningSince; ui.runningSince = now; save(); } }, 2000);
+document.addEventListener('visibilitychange', syncTimer);
+
+// ---------- DOM 補助 ----------
+function $(id) { return document.getElementById(id); }
+function el(tag, attrs, parent) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function toast(t) {
+  if (S.screen === 'play') {
+    ui.flash = t; clearTimeout(toast._f);
+    if (!ui.busy) $('msg').innerHTML = '<span class="flash">' + t + '</span>';
+    toast._f = setTimeout(function () { ui.flash = null; if (!ui.busy && S.screen === 'play') updateControls(); }, 1800);
+    return;
+  }
+  if (S.screen === 'result') {
+    var bc = $('btnCopy'); bc.textContent = t; clearTimeout(toast._r);
+    toast._r = setTimeout(function () { bc.textContent = 'シェア文をコピー'; }, 1800); return;
+  }
+  var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { e.classList.remove('show'); }, 1800); }
+function show(screen) {
+  ['home', 'play', 'result', 'stages'].forEach(function (s) { $(s).classList.toggle('active', s === screen); });
+  S.screen = screen; save(); syncTimer();
+}
+
+// ---------- 幾何（描画用） ----------
+// 四分割qの頂点: K[q], K[q+1], 中心
+function corners(x, y) { var a = x * CELL, b = y * CELL; return [[a, b], [a + CELL, b], [a + CELL, b + CELL], [a, b + CELL]]; }
+function quarterPts(x, y, q, scale) {
+  var K = corners(x, y), c = [(x + .5) * CELL, (y + .5) * CELL], s = scale || 1;
+  var P1 = K[q], P2 = K[(q + 1) % 4];
+  function sc(p) { return [c[0] + (p[0] - c[0]) * s, c[1] + (p[1] - c[1]) * s]; }
+  return [sc(P1), sc(P2), sc(c)];
+}
+function ptsStr(a) { return a.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+function sideAt(t, k, u, v) { // u,v はマス単位の連続座標
+  switch (t) { case 'V': return u - k; case 'H': return v - k; case 'D': return u - v - k; case 'A': return u + v - k; }
+}
+function lineSeg(t, k, N) {
+  switch (t) {
+    case 'V': return [[k, 0], [k, N]];
+    case 'H': return [[0, k], [N, k]];
+    case 'D': return [[Math.max(0, k), Math.max(0, -k)], [Math.min(N, N + k), Math.min(N, N - k)]];
+    case 'A': return [[Math.max(0, k - N), Math.min(N, k)], [Math.min(N, k), Math.max(0, k - N)]];
+  }
+}
+function distToLine(t, k, u, v) { var s = sideAt(t, k, u, v); return (t === 'D' || t === 'A') ? Math.abs(s) / Math.SQRT2 : Math.abs(s); }
+function reflectPt(t, k, u, v) {
+  switch (t) { case 'V': return [2 * k - u, v]; case 'H': return [u, 2 * k - v]; case 'D': return [v + k, u - k]; case 'A': return [k - v, k - u]; }
+}
+function lineTransform(t, k, sy) {
+  var ang = { V: 90, H: 0, D: 45, A: -45 }[t];
+  var px = (t === 'H') ? 0 : k * CELL, py = (t === 'H') ? k * CELL : 0;
+  return 'translate(' + px + 'px,' + py + 'px) rotate(' + ang + 'deg) scaleY(' + sy + ') rotate(' + (-ang) + 'deg) translate(' + (-px) + 'px,' + (-py) + 'px)';
+}
+function dirText(t, s) {
+  return {
+    V: s > 0 ? '右側を左へ' : '左側を右へ', H: s > 0 ? '下側を上へ' : '上側を下へ',
+    D: s > 0 ? '右上側を左下へ' : '左下側を右上へ', A: s > 0 ? '右下側を左上へ' : '左上側を右下へ'
+  }[t];
+}
+function lineName(t) { return { V: '縦の線', H: '横の線', D: '斜め＼の線', A: '斜め／の線' }[t]; }
+function shade(layers) { return layers <= 1 ? '#f7efe0' : layers <= 2 ? '#eddcbc' : layers <= 4 ? '#e0c79c' : '#d1b07c'; }
+
+// ---------- 盤の描画 ----------
+// opts: st, holes(BigInt), flap:{f, dir:'fold'|'unfold'}, marks:{target}, preview, hint
+function drawPaper(svg, st, holes, filterFn, g) {
+  var N = st.N;
+  for (var p = 0; p < N * N; p++) {
+    var m = st.mask[p]; if (!m) continue;
+    var x = p % N, y = (p / N) | 0, layers = Origami.popcount(st.cells[p]);
+    var holed = holes && (st.cells[p] & holes) !== 0n;
+    for (var q = 0; q < 4; q++) {
+      if (!(m & (1 << q))) continue;
+      if (filterFn && !filterFn(x, y, q)) continue;
+      var col = shade(layers);
+      el('polygon', { points: ptsStr(quarterPts(x, y, q)), fill: col, stroke: col, 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, g);
+    }
+    // 縁と折り目
+    for (var q2 = 0; q2 < 4; q2++) {
+      if (!(m & (1 << q2))) continue;
+      if (filterFn && !filterFn(x, y, q2)) continue;
+      var K = corners(x, y), c = [(x + .5) * CELL, (y + .5) * CELL];
+      el('line', { x1: K[q2][0], y1: K[q2][1], x2: K[(q2 + 1) % 4][0], y2: K[(q2 + 1) % 4][1], stroke: '#cdbf9f', 'stroke-width': 2 }, g);
+      if (!(m & (1 << ((q2 + 3) % 4)))) el('line', { x1: K[q2][0], y1: K[q2][1], x2: c[0], y2: c[1], stroke: '#9d8b66', 'stroke-width': 3 }, g);
+      if (!(m & (1 << ((q2 + 1) % 4)))) el('line', { x1: K[(q2 + 1) % 4][0], y1: K[(q2 + 1) % 4][1], x2: c[0], y2: c[1], stroke: '#9d8b66', 'stroke-width': 3 }, g);
+    }
+    if (holed) {
+      for (var q3 = 0; q3 < 4; q3++) {
+        if (!(m & (1 << q3))) continue;
+        if (filterFn && !filterFn(x, y, q3)) continue;
+        el('polygon', { points: ptsStr(quarterPts(x, y, q3, 0.6)), fill: '#232a40', stroke: '#232a40', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
+      }
+    }
+  }
+}
+function boardSize() {
+  var wrap = $('boardWrap'); var w = wrap.clientWidth - 12, h = wrap.clientHeight - 4;
+  return Math.max(120, Math.min(w, h, 460));
+}
+function setupSvg(svg, N) {
+  var m = 22;
+  svg.setAttribute('viewBox', (-m) + ' ' + (-m) + ' ' + (N * CELL + 2 * m) + ' ' + (N * CELL + 2 * m));
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  addDefs(svg);
+  // 元の紙の輪郭（点線）
+  el('rect', { x: 0, y: 0, width: N * CELL, height: N * CELL, fill: 'none', stroke: 'rgba(255,255,255,0.28)', 'stroke-width': 3, 'stroke-dasharray': '10 10' }, svg);
+}
+function addDefs(svg) {
+  var defs = el('defs', {}, svg);
+  var pat = el('pattern', { id: 'hatch', width: 22, height: 22, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  el('rect', { width: 22, height: 22, fill: 'rgba(210,74,53,0.18)' }, pat);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: 22, stroke: 'rgba(210,74,53,0.85)', 'stroke-width': 6 }, pat);
+  var mk = el('marker', { id: 'arrow', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#d24a35' }, mk);
+  var mk2 = el('marker', { id: 'arrowG', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#e7a91e' }, mk2);
+  return defs;
+}
+function curState() { var h = history(); return h ? h[h.length - 1] : Origami.init(PZ().n); }
+function curHoles() { var ps = punchesOf(P()); return ps.length ? Origami.holesOf(curState(), ps) : 0n; }
+
+function render() {
+  if (S.screen !== 'play') return;
+  var pz = PZ(), p = P(), N = pz.n, svg = $('board');
+  var sz = boardSize(); svg.setAttribute('width', sz); svg.setAttribute('height', sz);
+  $('qLabel').textContent = MODE === 'hard' ? '難問 ' + (S.cur + 1) + ' / ' + SET.length : 'Q' + (S.cur + 1) + ' / ' + SET.length + (S.cur === SET.length - 1 ? '  山場' : '');
+  $('qDesc').textContent = pz.desc;
+  var nf = foldsOf(p).length, np = punchesOf(p).length;
+  $('foldCnt').textContent = nf; $('foldMax').textContent = pz.K + '回まで';
+  $('starInfo').textContent = '★は' + pz.min + '回で';
+  $('punchCnt').textContent = np; $('punchMax').textContent = pz.P;
+  $('hintInfo').textContent = p.hint ? 'ヒント使用済' : 'ヒント残り1';
+  drawThumb($('thumb'), N, pz.target, null);
+  if (ui.busy) return;
+  updateControls();
+  sz = boardSize(); svg.setAttribute('width', sz); svg.setAttribute('height', sz);
+  setupSvg(svg, N);
+  var st = curState();
+  var g = el('g', {}, svg);
+  if (p.done) {
+    drawPaper(svg, Origami.init(N), pz.target, null, g);
+  } else if (ui.review) {
+    // 広げた結果（不正解の表示）
+    drawPaper(svg, Origami.init(N), ui.review.holes, null, g);
+    drawMarks(svg, N, ui.review.holes, pz.target);
+  } else {
+    drawPaper(svg, st, curHoles(), null, g);
+    if (ui.mode === 'fold' && nf < pz.K && np === 0) drawCandidates(svg, st);
+    if (ui.preview) drawPreview(svg, st, ui.preview, 'shu');
+    drawHint(svg, st);
+  }
+  updateControls();
+}
+function drawMarks(svg, N, holes, target) {
+  for (var p = 0; p < N * N; p++) {
+    var b = 1n << BigInt(p), h = (holes & b) !== 0n, t = (target & b) !== 0n;
+    var cx = (p % N + .5) * CELL, cy = (((p / N) | 0) + .5) * CELL;
+    if (h && !t) { // 余分な穴: ×
+      el('path', { d: 'M' + (cx - 22) + ',' + (cy - 22) + ' L' + (cx + 22) + ',' + (cy + 22) + ' M' + (cx + 22) + ',' + (cy - 22) + ' L' + (cx - 22) + ',' + (cy + 22), stroke: '#ff7a63', 'stroke-width': 9, 'stroke-linecap': 'round' }, svg);
+    } else if (!h && t) { // 足りない穴: 点線の○
+      el('circle', { cx: cx, cy: cy, r: 28, fill: 'none', stroke: '#d24a35', 'stroke-width': 7, 'stroke-dasharray': '9 7' }, svg);
+    }
+  }
+}
+function legalOf(st) {
+  var pz = PZ(); return Origami.legalFolds(st, pz.types);
+}
+function paperClip(svg, st) {
+  var defs = svg.querySelector('defs'), old = svg.querySelector('#paperClip'); if (old) old.parentNode.removeChild(old);
+  var cp = el('clipPath', { id: 'paperClip' }, defs);
+  for (var p = 0; p < st.N * st.N; p++) for (var q = 0; q < 4; q++) if (st.mask[p] & (1 << q)) el('polygon', { points: ptsStr(quarterPts(p % st.N, (p / st.N) | 0, q, 1.04)) }, cp);
+}
+function drawCandidates(svg, st) {
+  paperClip(svg, st);
+  svg = el('g', { 'clip-path': 'url(#paperClip)' }, svg);
+  var lf = legalOf(st), seen = {};
+  lf.forEach(function (o) {
+    if (o.f.t !== ui.cat) return;
+    var id = o.f.t + o.f.k; if (seen[id]) return; seen[id] = 1;
+    var seg = lineSeg(o.f.t, o.f.k, st.N);
+    el('line', { x1: seg[0][0] * CELL, y1: seg[0][1] * CELL, x2: seg[1][0] * CELL, y2: seg[1][1] * CELL, stroke: '#7d8fd6', 'stroke-width': 4, 'stroke-dasharray': '12 9', 'stroke-linecap': 'round', opacity: .9 }, svg);
+  });
+}
+function flapQuarters(st, f) {
+  var out = [];
+  for (var p = 0; p < st.N * st.N; p++) {
+    var m = st.mask[p]; if (!m) continue;
+    var x = p % st.N, y = (p / st.N) | 0;
+    for (var q = 0; q < 4; q++) {
+      if (!(m & (1 << q))) continue;
+      var c = Origami.QC[q];
+      if (Origami.side(f.t, f.k, 6 * x + c[0], 6 * y + c[1]) * f.s > 0) out.push([x, y, q]);
+    }
+  }
+  return out;
+}
+function drawPreview(svg, st, f, kind) {
+  var color = kind === 'gold' ? '#e7a91e' : '#d24a35';
+  var g = el('g', kind === 'gold' ? { 'class': 'hintGlow' } : {}, svg);
+  var fq = flapQuarters(st, f), cu = 0, cv = 0;
+  fq.forEach(function (a) {
+    el('polygon', { points: ptsStr(quarterPts(a[0], a[1], a[2])), fill: kind === 'gold' ? 'rgba(231,169,30,0.35)' : 'url(#hatch)', stroke: 'none' }, g);
+    var c = Origami.QC[a[2]]; cu += a[0] + c[0] / 6; cv += a[1] + c[1] / 6;
+  });
+  var seg = lineSeg(f.t, f.k, st.N);
+  el('line', { x1: seg[0][0] * CELL, y1: seg[0][1] * CELL, x2: seg[1][0] * CELL, y2: seg[1][1] * CELL, stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
+  if (fq.length) {
+    cu /= fq.length; cv /= fq.length;
+    var r = reflectPt(f.t, f.k, cu, cv);
+    var mx = (cu + r[0]) / 2, my = (cv + r[1]) / 2;
+    // 折り線に沿って少し持ち上げた弧
+    var dx = r[0] - cu, dy = r[1] - cv, len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len, bend = Math.min(0.6, len * 0.35);
+    el('path', { d: 'M' + cu * CELL + ',' + cv * CELL + ' Q' + (mx + nx * bend) * CELL + ',' + (my + ny * bend) * CELL + ' ' + r[0] * CELL + ',' + r[1] * CELL,
+      fill: 'none', stroke: color, 'stroke-width': 7, 'marker-end': kind === 'gold' ? 'url(#arrowG)' : 'url(#arrow)', 'stroke-linecap': 'round' }, g);
+    el('circle', { cx: cu * CELL, cy: cv * CELL, r: 9, fill: color }, g);
+  }
+}
+// ヒント: 正解の道にいれば次の折り（全部折れていれば1つ目のパンチ位置）を光らせる
+// QA修正: ヒントは「押した時点の次の一手」1つだけを光らせる（以前は押した後の全手順を最後まで案内していた）
+function progressOnPath() { // 正解の手順（折り→パンチ）を何手目まで正しく進めているか。外れていれば -1
+  var pz = PZ(), p = P(), sol = pz.sol, k = onPath(), ps = punchesOf(p);
+  if (k < 0) return -1;
+  if (k < sol.folds.length) return ps.length ? -1 : k;
+  for (var i = 0; i < ps.length; i++) if (sol.punches.indexOf(ps[i]) < 0) return -1;
+  return k + ps.length;
+}
+function hintInfo() {
+  var pz = PZ(), p = P(); if (!p.hint) return null;
+  var sol = pz.sol, cur = progressOnPath();
+  if (cur < 0) return p.hintOff ? { off: true } : null;
+  if (p.hintOff) { p.hintOff = false; save(); }
+  if (cur !== (p.hintAt || 0)) return null;
+  if (cur < sol.folds.length) return { fold: sol.folds[cur] };
+  var ps = punchesOf(p);
+  var pos = sol.punches.filter(function (x) { return ps.indexOf(x) < 0; })[0];
+  return pos === undefined ? null : { punch: pos };
+}
+function onPath() { // 正解の途中の状態と一致していれば、何手目まで一致しているか
+  var pz = PZ(), folds = foldsOf(P());
+  if (folds.length > pz.sol.folds.length) return -1;
+  var a = Origami.replay(pz.n, folds), b = Origami.replay(pz.n, pz.sol.folds.slice(0, folds.length));
+  if (!a || !b) return -1;
+  return Origami.key(a[a.length - 1]) === Origami.key(b[b.length - 1]) ? folds.length : -1;
+}
+function drawHint(svg, st) {
+  var h = hintInfo(); if (!h) return;
+  if (h.fold) drawPreview(svg, st, h.fold, 'gold');
+  if (h.punch !== undefined) {
+    var N = st.N, x = h.punch % N, y = (h.punch / N) | 0;
+    var g = el('g', { 'class': 'hintGlow' }, svg);
+    el('rect', { x: x * CELL + 6, y: y * CELL + 6, width: CELL - 12, height: CELL - 12, rx: 14, fill: 'none', stroke: '#e7a91e', 'stroke-width': 9 }, g);
+  }
+}
+function drawThumb(svg, N, target, holesOpt) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var s = 100 / N;
+  el('rect', { x: 0, y: 0, width: 100, height: 100, rx: 4, fill: '#f7efe0', stroke: '#b9ab8e', 'stroke-width': 1.2 }, svg);
+  for (var p = 0; p < N * N; p++) {
+    var x = p % N, y = (p / N) | 0, on = (target >> BigInt(p)) & 1n;
+    if (x) el('line', { x1: x * s, y1: 0, x2: x * s, y2: 100, stroke: '#e3d6bb', 'stroke-width': .6 }, svg);
+    if (y) el('line', { x1: 0, y1: y * s, x2: 100, y2: y * s, stroke: '#e3d6bb', 'stroke-width': .6 }, svg);
+    if (on) el('rect', { x: x * s + s * .17, y: y * s + s * .17, width: s * .66, height: s * .66, rx: s * .12, fill: '#232a40' }, svg);
+  }
+}
+
+// ---------- 操作パネル ----------
+function buildTools() {
+  var pz = PZ(), box = $('tools'); box.innerHTML = '';
+  pz.types.split('').forEach(function (t) {
+    var b = document.createElement('button'); b.dataset.cat = t; b.id = 'cat' + t;
+    b.innerHTML = icon(CAT[t].ic) + CAT[t].name;
+    b.addEventListener('click', function () { if (ui.busy) return; ui.mode = 'fold'; ui.cat = t; ui.preview = null; render(); });
+    box.appendChild(b);
+  });
+  var pb = document.createElement('button'); pb.id = 'catPunch'; pb.dataset.cat = 'punch';
+  pb.innerHTML = icon('', true) + 'パンチ';
+  pb.addEventListener('click', function () { if (ui.busy) return; ui.mode = 'punch'; ui.preview = null; render(); });
+  box.appendChild(pb);
+}
+function phase() {
+  var pz = PZ(), p = P();
+  if (p.done) return 'cleared';
+  if (ui.review) return 'review';
+  if (punchesOf(p).length || foldsOf(p).length >= pz.K) return 'punch';
+  return ui.mode;
+}
+function updateControls() {
+  var pz = PZ(), p = P(), nf = foldsOf(p).length, np = punchesOf(p).length;
+  var ph = phase();
+  if (ph === 'punch') ui.mode = 'punch';
+  var foldLocked = np > 0 || nf >= pz.K || ph === 'review' || ph === 'cleared';
+  var h = hintInfo();
+  Array.prototype.forEach.call($('tools').children, function (b) {
+    var c = b.dataset.cat;
+    if (c === 'punch') { b.classList.toggle('sel', ui.mode === 'punch'); b.disabled = ph === 'review' || ph === 'cleared'; }
+    else { b.classList.toggle('sel', ui.mode === 'fold' && ui.cat === c); b.disabled = foldLocked; }
+    var dot = b.querySelector('.dot');
+    var want = h && ((h.fold && h.fold.t === c) || (h.punch !== undefined && c === 'punch'));
+    if (want && !dot) { dot = document.createElement('span'); dot.className = 'dot'; b.appendChild(dot); }
+    if (!want && dot) b.removeChild(dot);
+  });
+  $('btnUndo').disabled = !p.moves.length || ph === 'cleared';
+  $('btnReset').disabled = !p.moves.length || ph === 'cleared';
+  $('btnHint').disabled = ph === 'cleared' || ph === 'review';
+  $('btnHint').textContent = p.hint ? 'ヒント(済)' : 'ヒント';
+  var bf = $('btnFold');
+  bf.textContent = ui.mode === 'fold' ? '折る' : 'パンチ ' + np + '/' + pz.P;
+  bf.disabled = !(ui.mode === 'fold' && ui.preview && !foldLocked);
+  var msg = '';
+  if (ph === 'cleared') msg = 'クリア！';
+  else if (ph === 'review') msg = '<span>ちがう模様です（×＝余分、点線○＝足りない）。<br>「1手戻す」でパンチをやり直せます。</span>';
+  else if (ui.mode === 'fold') {
+    if (ui.preview) {
+      var both = Origami.fold(curState(), { t: ui.preview.t, k: ui.preview.k, s: -ui.preview.s });
+      msg = '<span>' + lineName(ui.preview.t) + 'で<b>' + dirText(ui.preview.t, ui.preview.s) + '</b>折る →「折る」で決定<br>' +
+        (ui.note ? ui.note : both ? '反対側をタップすると向きが変わります' : 'この線は片側からだけ折れます') + '</span>';
+    } else msg = '<span>点線が折れる線です。<br>線の近くの<b>折りたい側</b>をタップ。</span>';
+  } else {
+    if (np >= pz.P) msg = '広げて答え合わせ中…'; else
+    msg = '<span>' + (np ? 'あと' + (pz.P - np) + '回。' : (nf >= pz.K ? 'もう折れません。' : '')) + '見えているマスをタップしてパンチ。<br>' +
+      (pz.P - np > 1 ? 'パンチは' + pz.P + '回。使い切ると自動で広げます' : '重なった全部の層に穴。打つと広げて答え合わせ') + '</span>';
+  }
+  if (h && h.off) msg = '<span>ヒント：いまの折りは正解の道から外れています。<br>リセットすると最初の折りが光ります。</span>';
+  else if (h && h.fold && !ui.preview && ui.mode === 'fold') msg = '<span>ヒント：<b>金色の線</b>で、色のついた側を矢印の向きへ。<br>線の近くの折りたい側をタップ。</span>';
+  else if (h && h.punch !== undefined && ui.mode === 'punch' && ph !== 'review') msg = '<span>ヒント：<b>金色の枠</b>のマスをパンチ。</span>';
+  if (ui.flash) msg = '<span class="flash">' + ui.flash + '</span>';
+  $('msg').innerHTML = msg;
+}
+
+// ---------- 入力 ----------
+function svgPoint(evt) {
+  var svg = $('board'), pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY;
+  var r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [r.x / CELL, r.y / CELL];
+}
+$('board').addEventListener('pointerdown', function (evt) {
+  evt.preventDefault();
+  if (ui.busy || S.screen !== 'play') return;
+  var ph = phase(); if (ph === 'review' || ph === 'cleared') return;
+  var pz = PZ(), st = curState(), uv = svgPoint(evt), u = uv[0], v = uv[1];
+  if (ui.mode === 'punch') {
+    var x = Math.floor(u), y = Math.floor(v);
+    if (x < 0 || y < 0 || x >= pz.n || y >= pz.n) return;
+    var pos = y * pz.n + x;
+    if (!st.mask[pos]) { toast('そこには紙がありません'); return; }
+    if (punchesOf(P()).indexOf(pos) >= 0) { toast('そこはもうパンチしました'); return; }
+    doPunch(pos);
+    return;
+  }
+  // 折り: 選んだ種類の、折れる線のうちタップに一番近い線。タップした側をめくる側にする
+  var lf = legalOf(st).filter(function (o) { return o.f.t === ui.cat; });
+  if (!lf.length) { toast(lineName(ui.cat) + 'では折れません'); return; }
+  var best = null, bd = 1e9;
+  lf.forEach(function (o) { var d = distToLine(o.f.t, o.f.k, u, v); if (d < bd - 1e-9) { bd = d; best = o.f.k; } });
+  var sd = sideAt(ui.cat, best, u, v), want = sd >= 0 ? 1 : -1;
+  var okWant = lf.some(function (o) { return o.f.k === best && o.f.s === want; });
+  ui.note = '';
+  if (!okWant) { want = -want; ui.note = 'そちら側ははみ出すので、反対側を折ります'; }
+  ui.preview = { t: ui.cat, k: best, s: want };
+  render();
+}, { passive: false });
+$('board').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+function pushMove(m) { P().moves.push(m); save(); }
+$('btnFold').addEventListener('click', function () {
+  if (ui.busy || !ui.preview || ui.mode !== 'fold') return;
+  var f = ui.preview, st = curState();
+  if (!Origami.fold(st, f)) return;
+  ui.preview = null; ui.note = '';
+  animateFold(st, f, function () {
+    pushMove({ f: f });
+    if (foldsOf(P()).length >= PZ().K) ui.mode = 'punch';
+    render();
+  });
+});
+function doPunch(pos) {
+  pushMove({ p: pos });
+  var np = punchesOf(P()).length;
+  render();
+  if (np >= PZ().P) { ui.busy = true; setTimeout(function () { unfoldAndJudge(); }, 380); }
+}
+$('btnUndo').addEventListener('click', function () {
+  if (ui.busy) return; var p = P(); if (!p.moves.length) return;
+  p.moves.pop(); ui.review = null; ui.preview = null; ui.note = '';
+  if (!punchesOf(p).length && foldsOf(p).length < PZ().K && p.moves.length && p.moves[p.moves.length - 1].f) ui.mode = 'fold';
+  if (!p.moves.length) ui.mode = 'fold';
+  save(); render();
+});
+$('btnReset').addEventListener('click', function () {
+  if (ui.busy) return; var p = P(); p.moves = []; ui.review = null; ui.preview = null; ui.note = ''; ui.mode = 'fold';
+  ui.cat = PZ().types[0]; save(); render();
+});
+$('btnHint').addEventListener('click', function () {
+  if (ui.busy) return; var p = P(), first = !p.hint;
+  if (first) {
+    var cur = progressOnPath();
+    p.hint = true; p.hintAt = cur < 0 ? 0 : cur; p.hintOff = cur < 0; save();
+  }
+  var h = hintInfo();
+  if (h && h.fold) { ui.mode = 'fold'; ui.cat = h.fold.t; ui.preview = null; }
+  if (h && h.punch !== undefined) { ui.mode = 'punch'; ui.preview = null; }
+  render();
+  toast(h && h.off ? 'ヒント：正解の道から外れています' : h ? 'ヒントを光らせました' : 'ヒントはこの問題ではもう使いました');
+});
+$('btnBack').addEventListener('click', function () { if (ui.busy) return; if (MODE === 'hard') goStages(); else goHome(); });
+$('btnRules').addEventListener('click', function () { openRules(0); });
+window.addEventListener('resize', function () { render(); });
+
+// ---------- アニメーション ----------
+function canAnimate(e) { return e && typeof e.animate === 'function' && !params.noanim; }
+function animateFold(st, f, done) {
+  ui.busy = true;
+  ['btnFold', 'btnUndo', 'btnReset', 'btnHint'].forEach(function (id) { $(id).disabled = true; });
+  $('msg').textContent = '折っています…';
+  var svg = $('board'), N = st.N;
+  setupSvg(svg, N);
+  var fq = {}; flapQuarters(st, f).forEach(function (a) { fq[a[0] + ',' + a[1] + ',' + a[2]] = 1; });
+  var holes = curHoles();
+  var g1 = el('g', {}, svg); drawPaper(svg, st, holes, function (x, y, q) { return !fq[x + ',' + y + ',' + q]; }, g1);
+  var g2 = el('g', {}, svg); drawPaper(svg, st, holes, function (x, y, q) { return !!fq[x + ',' + y + ',' + q]; }, g2);
+  g2.style.transformOrigin = '0 0'; g2.style.transformBox = 'view-box';
+  var finish = function () { ui.busy = false; done(); };
+  if (!canAnimate(g2)) { finish(); return; }
+  var a = g2.animate([{ transform: lineTransform(f.t, f.k, 1), filter: 'brightness(1)' },
+    { transform: lineTransform(f.t, f.k, 0.02), filter: 'brightness(0.8)' },
+    { transform: lineTransform(f.t, f.k, -1), filter: 'brightness(1)' }], { duration: 480, easing: 'ease-in-out', fill: 'forwards' });
+  var called = false; var once = function () { if (called) return; called = true; finish(); };
+  a.onfinish = once; setTimeout(once, 900);
+}
+function unfoldAndJudge() {
+  ui.busy = true;
+  var pz = PZ(), p = P(), h = history(), punches = punchesOf(p);
+  var holes = Origami.holesOf(h[h.length - 1], punches);
+  var folds = foldsOf(p), svg = $('board'), i = folds.length;
+  function step() {
+    if (i === 0) { judge(holes); return; }
+    var prev = h[i - 1], f = folds[i - 1];
+    setupSvg(svg, pz.n);
+    var fq = {}; flapQuarters(prev, f).forEach(function (a) { fq[a[0] + ',' + a[1] + ',' + a[2]] = 1; });
+    var g1 = el('g', {}, svg); drawPaper(svg, prev, holes, function (x, y, q) { return !fq[x + ',' + y + ',' + q]; }, g1);
+    var g2 = el('g', {}, svg); drawPaper(svg, prev, holes, function (x, y, q) { return !!fq[x + ',' + y + ',' + q]; }, g2);
+    g2.style.transformOrigin = '0 0'; g2.style.transformBox = 'view-box';
+    i--;
+    if (!canAnimate(g2)) { step(); return; }
+    var a = g2.animate([{ transform: lineTransform(f.t, f.k, -1) }, { transform: lineTransform(f.t, f.k, 0.02) }, { transform: lineTransform(f.t, f.k, 1) }],
+      { duration: 420, easing: 'ease-in-out', fill: 'forwards' });
+    var called = false; var once = function () { if (called) return; called = true; setTimeout(step, 90); };
+    a.onfinish = once; setTimeout(once, 800);
+  }
+  $('msg').textContent = '広げています…';
+  step();
+}
+function judge(holes) {
+  var pz = PZ(), p = P();
+  ui.busy = false;
+  if (holes === pz.target) {
+    p.done = true; p.folds = foldsOf(p).length; p.star = p.folds === pz.min;
+    syncTimer(); save();
+    ui.review = null;
+    renderCleared();
+    showClear();
+  } else {
+    ui.review = { holes: holes };
+    render();
+  }
+}
+function renderCleared() { render(); $('msg').textContent = 'クリア！'; }
+function showClear() {
+  if (MODE === 'hard') { showClearHard(); return; }
+  var pz = PZ(), p = P(), last = S.cur === SET.length - 1;
+  var star = p.star ? '★ 最少の' + pz.min + '回で解けた！' : '☆ クリア（★は' + pz.min + '回で）';
+  var sh = $('clearSheet');
+  sh.innerHTML = '<h2>Q' + (S.cur + 1) + ' クリア</h2><div class="clearPat"><svg id="clearThumb" viewBox="0 0 100 100"></svg></div>' +
+    '<p style="text-align:center"><b>' + star + '</b><br>⏱ ' + fmt(p.time) + (p.hint ? '　ヒント使用' : '') + '</p>' +
+    '<div class="btns"><button class="primary" id="btnNext">' + (last ? '結果を見る' : '次の問題へ') + '</button></div>';
+  drawThumb($('clearThumb'), pz.n, pz.target);
+  $('ovClear').classList.add('show');
+  $('btnNext').addEventListener('click', function () {
+    $('ovClear').classList.remove('show');
+    if (last) { showResult(); } else { S.cur++; save(); startPuzzle(); }
+  });
+}
+
+function showClearHard() {
+  var pz = PZ(), p = P(), i = S.cur, nextOk = i + 1 < HARDSET.length && hardUnlocked(i + 1);
+  var star = p.star ? '★ 最少の' + pz.min + '回で解けた！' : '☆ クリア（★は' + pz.min + '回で）';
+  $('clearSheet').innerHTML = '<h2>難問 ' + (i + 1) + ' クリア</h2><div class="clearPat"><svg id="clearThumb" viewBox="0 0 100 100"></svg></div>' +
+    '<p style="text-align:center"><b>' + star + '</b><br>⏱ ' + fmt(p.time) + (p.hint ? '　ヒント使用' : '') + '</p>' +
+    '<div class="btns"><button id="btnToList">一覧へ</button>' + (nextOk ? '<button class="primary" id="btnNext">次の問題へ</button>' : '') + '</div>';
+  drawThumb($('clearThumb'), pz.n, pz.target);
+  $('ovClear').classList.add('show');
+  $('btnToList').addEventListener('click', function () { $('ovClear').classList.remove('show'); goStages(); });
+  if (nextOk) $('btnNext').addEventListener('click', function () { $('ovClear').classList.remove('show'); openStage(i + 1); });
+}
+function openStage(i) {
+  if (MODE !== 'hard') useMode('hard');
+  if (!hardUnlocked(i)) { toast('まだ解放されていません'); return; }
+  var pz = HARDSET[i];
+  if (pz.verified === undefined) { var t0 = Date.now(); pz.verified = verifyPuzzle(pz); pz.verifyMs = Date.now() - t0; }
+  if (!pz.verified) { toast('この問題を確認できませんでした'); return; }
+  S.cur = i; S.started = true; save(); startPuzzle();
+}
+function goStages() {
+  $('ovClear').classList.remove('show');
+  if (MODE !== 'hard') useMode('hard');
+  show('stages'); renderStages();
+}
+function renderStages() {
+  var hs = hardCtx().S, first = hardFirstOpen(), box = $('stList'), st = hardStats();
+  $('stProg').textContent = st.done + '/100 ★' + st.stars;
+  box.innerHTML = '';
+  var grid = null, curTier = -1;
+  HARDSET.forEach(function (pz, i) {
+    if (pz.hardTier !== curTier) {
+      curTier = pz.hardTier;
+      var members = HARDSET.filter(function (q) { return q.hardTier === curTier; });
+      var ns = {}, ms = {}, ps = {}; members.forEach(function (q) { ns[q.n] = 1; ms[q.min] = 1; ps[q.P] = 1; });
+      var h = document.createElement('div'); h.className = 'stHead';
+      h.innerHTML = HARD_TIERS[curTier] + ' ' + members[0].stage + '〜' + members[members.length - 1].stage +
+        '<span>' + Object.keys(ns).map(function (n) { return n + '×' + n; }).join('/') + '・★は折り' + Object.keys(ms).join('〜') + '回・パンチ' + Object.keys(ps).join('〜') + '回</span>';
+      box.appendChild(h);
+      grid = document.createElement('div'); grid.className = 'stGrid'; box.appendChild(grid);
+    }
+    var p = hs.pz[i], b = document.createElement('button'), open = hardUnlocked(i);
+    b.id = 'stage' + (i + 1); b.dataset.stage = i + 1;
+    b.className = p.done ? 'done' : (i === first ? 'next' : (open ? '' : 'lock'));
+    b.innerHTML = (i + 1) + '<small>' + (p.done ? (p.star ? '★' : '☆') : open ? (p.moves.length ? '途中' : '挑戦') : '未解放') + '</small>';
+    b.disabled = !open;
+    b.addEventListener('click', function () { openStage(i); });
+    grid.appendChild(b);
+  });
+  var nb = $('stage' + Math.min(first + 1, 100)); if (nb && nb.scrollIntoView && first > 9) nb.scrollIntoView({ block: 'center' });
+}
+$('btnStHome').addEventListener('click', function () { goHome(); });
+$('btnHard').addEventListener('click', function () { goStages(); });
+
+// ---------- 画面遷移 ----------
+function startPuzzle() {
+  ui.preview = null; ui.review = null; ui.note = ''; ui.busy = false;
+  var p = P(), pz = PZ();
+  ui.cat = pz.types[0];
+  ui.mode = (punchesOf(p).length || foldsOf(p).length >= pz.K) ? 'punch' : 'fold';
+  show('play'); buildTools();
+  if (p.done) { renderCleared(); showClear(); return; }
+  // 保存された手がすべてパンチ済み（不正解のまま）なら、広げた結果を表示
+  if (punchesOf(p).length >= pz.P) {
+    var h = history(), hl = Origami.holesOf(h[h.length - 1], punchesOf(p));
+    // QA修正: 広げる演出の途中で閉じた／再読み込みした正解は、正解として判定する（以前は「ちがう模様」と表示していた）
+    if (hl === pz.target) { judge(hl); return; }
+    ui.review = { holes: hl };
+  }
+  render();
+}
+function goHome() { $('ovClear').classList.remove('show'); if (MODE !== 'daily') useMode('daily'); show('home'); renderHome(); }
+function renderHome() {
+  $('homeDate').textContent = SEED ? '練習セット：' + SEED : DATE;
+  $('btnToday').style.display = SEED ? '' : 'none';
+  var box = $('homeSet'); box.innerHTML = '';
+  SET.forEach(function (pz, i) {
+    var p = S.pz[i], d = document.createElement('div');
+    d.className = 'slot' + (p.done ? ' done' : '');
+    d.innerHTML = '<b>' + (p.done ? (p.star ? '★' : '☆') : (i === S.cur && S.started ? '▶' : '・')) + '</b>Q' + (i + 1) + ' ' + pz.n + '×' + pz.n;
+    box.appendChild(d);
+  });
+  var allDone = S.pz.every(function (p) { return p.done; });
+  var hst = hardStats(); $('btnHard').textContent = '難問100（クリア ' + hst.done + '/100・★' + hst.stars + '）';
+  $('btnStart').textContent = allDone ? '結果を見る' : (S.started ? '続きから（Q' + (S.cur + 1) + '）' : 'はじめる');
+}
+$('btnStart').addEventListener('click', function () {
+  if (S.pz.every(function (p) { return p.done; })) { showResult(); return; }
+  S.started = true; save(); startPuzzle();
+});
+$('btnHowto').addEventListener('click', function () { openRules(0); });
+$('btnPractice').addEventListener('click', function () {
+  var s = Math.random().toString(36).slice(2, 8);
+  location.href = location.pathname + '?seed=' + s;
+});
+$('btnToday').addEventListener('click', function () { location.href = location.pathname; });
+
+// ---------- 遊び方（3枚）: 3枚とも同じ4×4の例（設計書の例題）を順に解いていく ----------
+var RULES = [
+  { t: '1. お題は「広げたときの穴」',
+    b: '<p>お題は、紙を<b>広げたあとの穴の模様</b>です。紙を折ってからパンチすると、重なった全部の層に穴が開きます。お題とぴったり同じ模様を作ればクリア。</p>' +
+       '<p>上の<b>例のお題</b>を、カード2・3で実際に解いてみます。</p>' },
+  { t: '2. 折る（例の1回目）',
+    b: '<ul><li>下のボタンで線（縦・横・斜め＼・斜め／）を選び、点線の近くの<b>折りたい側</b>をタップ →「折る」。</li>' +
+       '<li><b>折りたい側＝めくって、線の反対側に重ねる側</b>（図の斜線の部分）。</li>' +
+       '<li>紙からはみ出す折り方はできません。斜めの線の上のマスは<b>三角に半分折られて、その場に残ります</b>。</li>' +
+       '<li><b>紙の色が濃いほど、重なっている枚数が多い</b>（図の下の見本）。</li></ul>' },
+  { t: '3. パンチして広げる（例の続き）',
+    b: '<ul><li>縦の線でもう1回折り、「パンチ」を選んで見えているマスをタップ。重なった全部の層に穴が開きます。</li>' +
+       '<li>広げると、カード1の<b>お題と同じ</b>になりました。パンチを使い切ると自動で広げて答え合わせ。</li>' +
+       '<li>半分（三角）に折られたマスをパンチすると、広げたとき<b>そのマス全体が穴</b>。</li>' +
+       '<li>最少の折り回数なら★。「ヒント」で次の一手が1つ光ります（1問1回）。</li></ul>' }
+];
+function openRules(i) {
+  var r = RULES[i], sh = $('rulesSheet');
+  sh.innerHTML = '<div class="ruleBody"><div class="ruleCard"><h2>' + r.t + '</h2><svg id="ruleFig"></svg>' + r.b + '</div>' +
+    '<div class="pager">' + (i + 1) + ' / ' + RULES.length + '</div></div>' +
+    '<div class="btns">' + (i > 0 ? '<button id="rPrev">戻る</button>' : '<button id="rClose">閉じる</button>') +
+    '<button class="primary" id="rNext">' + (i < RULES.length - 1 ? '次へ' : 'はじめる') + '</button></div>';
+  drawRuleFig($('ruleFig'), i);
+  $('ovRules').classList.add('show'); syncTimer();
+  if ($('rPrev')) $('rPrev').addEventListener('click', function () { openRules(i - 1); });
+  if ($('rClose')) $('rClose').addEventListener('click', closeRules);
+  $('rNext').addEventListener('click', function () { if (i < RULES.length - 1) openRules(i + 1); else closeRules(); });
+}
+function closeRules() { $('ovRules').classList.remove('show'); lsSet('origami-v1:rulesSeen', 1); syncTimer(); }
+// 複数コマの図: panels = [{draw(g), cap}], 間に矢印。legend=true で濃さの見本
+function ruleFigPanels(svg, panels, legend, fs) {
+  var W = 400, GAP = 120, TOP = fs * 1.6, n = panels.length;
+  var totalW = n * W + (n - 1) * GAP, H = TOP + W + (legend ? fs * 2.6 : 20);
+  svg.setAttribute('viewBox', (-24) + ' ' + (-TOP) + ' ' + (totalW + 48) + ' ' + (H + 10));
+  addDefs(svg);
+  panels.forEach(function (pn, i) {
+    var x = i * (W + GAP);
+    var g = el('g', { transform: 'translate(' + x + ',0)' }, svg);
+    el('rect', { x: 0, y: 0, width: W, height: W, fill: 'none', stroke: 'rgba(255,255,255,.3)', 'stroke-dasharray': '10 10', 'stroke-width': 3 }, g);
+    pn.draw(g);
+    var t = el('text', { x: x + W / 2, y: -fs * 0.45, 'text-anchor': 'middle', 'font-size': fs, fill: '#f7efe0', 'font-weight': 700 }, svg);
+    t.textContent = pn.cap;
+    if (i < n - 1) {
+      var ax = x + W + 14, ay = W / 2;
+      el('path', { d: 'M' + ax + ',' + (ay - 18) + ' L' + (ax + 62) + ',' + (ay - 18) + ' L' + (ax + 62) + ',' + (ay - 40) + ' L' + (ax + 92) + ',' + ay +
+        ' L' + (ax + 62) + ',' + (ay + 40) + ' L' + (ax + 62) + ',' + (ay + 18) + ' L' + ax + ',' + (ay + 18) + ' z', fill: '#e7a91e' }, svg);
+    }
+  });
+  if (legend) {
+    var ly = W + fs * 0.9, lf = fs * 0.8;
+    var lt = el('text', { x: 0, y: ly + lf * 1.05, 'font-size': lf, fill: '#c9cfe8' }, svg); lt.textContent = '重なり:';
+    var items = [[1, '1枚', 150], [2, '2枚', 150], [4, '3〜4枚', 215], [8, '5枚〜', 215]], x = 175;
+    items.forEach(function (it) {
+      el('rect', { x: x, y: ly, width: lf * 1.3, height: lf * 1.3, rx: 4, fill: shade(it[0]), stroke: '#9d8b66', 'stroke-width': 2 }, svg);
+      var t2 = el('text', { x: x + lf * 1.55, y: ly + lf * 1.05, 'font-size': lf, fill: '#f7efe0' }, svg); t2.textContent = it[1];
+      x += it[2];
+    });
+  }
+}
+function drawRuleFig(svg, i) {
+  // 例題（designs_B.md 案1）: ＼の線で右上を折る → 縦の中央線で右を左へ折る → (1,2) をパンチ → 広げる
+  var f1 = { t: 'D', k: 1, s: 1 }, f2 = { t: 'V', k: 2, s: 1 };
+  var h = Origami.replay(4, [f1, f2]), punch = 9, target = Origami.holesOf(h[2], [punch]);
+  if (i === 0) {
+    ruleFigPanels(svg, [{ cap: '例のお題（4×4）', draw: function (g) { drawPaper(g, Origami.init(4), target, null, g); } }], false, 40);
+    svg.style.maxWidth = '200px';
+  } else if (i === 1) {
+    ruleFigPanels(svg, [
+      { cap: '折る前', draw: function (g) { drawPaper(g, h[0], 0n, null, g); drawPreview(g, h[0], f1, 'shu'); } },
+      { cap: '折った後', draw: function (g) { drawPaper(g, h[1], 0n, null, g); } }
+    ], true, 48);
+  } else {
+    ruleFigPanels(svg, [
+      { cap: '縦にもう1回', draw: function (g) { drawPaper(g, h[1], 0n, null, g); drawPreview(g, h[1], f2, 'shu'); } },
+      { cap: 'パンチ', draw: function (g) {
+          drawPaper(g, h[2], target, null, g);
+          el('rect', { x: (punch % 4) * CELL + 4, y: ((punch / 4) | 0) * CELL + 4, width: CELL - 8, height: CELL - 8, rx: 12, fill: 'none', stroke: '#e7a91e', 'stroke-width': 9 }, g);
+        } },
+      { cap: '広げる＝お題', draw: function (g) { drawPaper(g, Origami.init(4), target, null, g); } }
+    ], false, 62);
+  }
+}
+
+// ---------- 結果 ----------
+function totals() {
+  var t = 0, f = 0, st = 0, hi = 0;
+  S.pz.forEach(function (p) { t += p.time; f += p.folds; if (p.star) st++; if (p.hint) hi++; });
+  return { time: t, folds: f, stars: st, hints: hi };
+}
+function shareText() {
+  var T = totals();
+  return '穴あけ折り紙 ' + (SEED ? '練習:' + SEED : DATE) + ' ⏱' + fmt(T.time) + ' 折り' + T.folds + '回 ★' + T.stars + '/' + SET.length + ' ヒント' + T.hints;
+}
+function showResult() {
+  show('result');
+  var tb = $('timesTable'); tb.innerHTML = '';
+  SET.forEach(function (pz, i) {
+    var p = S.pz[i], tr = document.createElement('tr');
+    tr.innerHTML = '<td>Q' + (i + 1) + ' ' + pz.n + '×' + pz.n + (i === SET.length - 1 ? '（山場）' : '') + '</td><td>' + (p.star ? '★' : '☆') + ' 折り' + p.folds + '回' + (p.hint ? '・ヒント' : '') + '</td><td>' + fmt(p.time) + '</td>';
+    tb.appendChild(tr);
+  });
+  var T = totals(), tr2 = document.createElement('tr');
+  tr2.innerHTML = '<td><b>合計</b></td><td>★' + T.stars + '/' + SET.length + '</td><td><b>' + fmt(T.time) + '</b></td>'; tb.appendChild(tr2);
+  $('shareText').textContent = shareText();
+  drawCard();
+}
+function drawCard() {
+  var cv = $('card'), c = cv.getContext('2d'), W = cv.width, H = cv.height, T = totals();
+  c.fillStyle = '#34437e'; c.fillRect(0, 0, W, H);
+  // 枠の市松（和柄の縁取り）
+  for (var i = 0; i < W / 30; i++) { c.fillStyle = i % 2 ? '#2a3768' : '#3d4d8c'; c.fillRect(i * 30, 0, 30, 14); c.fillRect(i * 30, H - 14, 30, 14); }
+  c.fillStyle = '#f7efe0'; c.font = 'bold 40px system-ui, sans-serif'; c.textAlign = 'center';
+  c.fillText('穴あけ折り紙', W / 2, 72);
+  c.font = '24px system-ui, sans-serif'; c.fillText(SEED ? '練習 ' + SEED : DATE, W / 2, 110);
+  var pos = [[60, 140, 260], [400, 140, 260], [60, 430, 260], [400, 430, 260]];
+  SET.forEach(function (pz, i) {
+    var x = pos[i][0], y = pos[i][1], s = pos[i][2], N = pz.n, cs = s / N;
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x + 6, y + 8, s, s);
+    c.fillStyle = '#f7efe0'; c.fillRect(x, y, s, s);
+    c.strokeStyle = '#e6d8bb'; c.lineWidth = 1.5;
+    for (var k = 1; k < N; k++) { c.beginPath(); c.moveTo(x + k * cs, y); c.lineTo(x + k * cs, y + s); c.moveTo(x, y + k * cs); c.lineTo(x + s, y + k * cs); c.stroke(); }
+    for (var p = 0; p < N * N; p++) if ((pz.target >> BigInt(p)) & 1n) {
+      var px = x + (p % N) * cs, py = y + ((p / N) | 0) * cs, m = cs * .16;
+      c.fillStyle = '#232a40'; roundRect(c, px + m, py + m, cs - 2 * m, cs - 2 * m, cs * .14); c.fill();
+    }
+    c.fillStyle = '#f7efe0'; c.font = '20px system-ui, sans-serif'; c.textAlign = 'left';
+    var p2 = S.pz[i];
+    c.fillText('Q' + (i + 1) + ' ' + (p2.done ? (p2.star ? '★' : '☆') : '') + (i === SET.length - 1 ? ' 山場' : ''), x, y + s + 28);
+  });
+  c.textAlign = 'center'; c.font = 'bold 34px system-ui, sans-serif'; c.fillStyle = '#f7efe0';
+  c.fillText('⏱ ' + fmt(T.time) + '   ★' + T.stars + '/' + SET.length + '   ヒント' + T.hints, W / 2, 790);
+  c.font = '20px system-ui, sans-serif'; c.fillStyle = '#c9cfe8';
+  c.fillText('広げたときの穴がお題。折ってパンチして再現しよう', W / 2, 840);
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+$('btnCopy').addEventListener('click', function () {
+  var t = shareText();
+  var fallback = function () {
+    try { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('コピーしました'); }
+    catch (e) { toast('コピーできませんでした。上の文を長押しでコピーしてください'); }
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('コピーしました'); }, fallback); else fallback(); }
+  catch (e) { fallback(); }
+});
+$('btnSaveImg').addEventListener('click', function () {
+  try { var a = document.createElement('a'); a.href = $('card').toDataURL('image/png'); a.download = 'origami-' + (SEED || DATE) + '.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+  catch (e) { toast('画像を保存できませんでした'); }
+});
+$('btnResHome').addEventListener('click', goHome);
+
+// ---------- テスト用フック ----------
+function enc(pz) {
+  return { tier: pz.tier, n: pz.n, types: pz.types, K: pz.K, min: pz.min, P: pz.P, desc: pz.desc,
+    target: pz.target.toString(16), targetCells: cellsOf(pz.n, pz.target), poolIndex: pz.poolIndex, verified: pz.verified,
+    solution: { folds: pz.sol.folds, punches: pz.sol.punches } };
+}
+function cellsOf(N, b) { var o = []; for (var p = 0; p < N * N; p++) if ((b >> BigInt(p)) & 1n) o.push([p % N, (p / N) | 0]); return o; }
+window.__game = {
+  getState: function () {
+    var pz = PZ(), p = P(), st = curState();
+    return { gameMode: MODE, hard: { firstOpen: hardFirstOpen(), unlocked: HARDSET.map(function (q, i) { return hardUnlocked(i); }).reduce(function (a, v, i) { if (v) a.push(i + 1); return a; }, []), done: hardStats().done, stars: hardStats().stars, verifyMs: MODE === 'hard' ? PZ().verifyMs : null },
+      screen: S.screen, setKey: MODE === 'hard' ? 'hard' : SETKEY, date: DATE, seed: SEED, cur: S.cur, total: SET.length, n: pz.n, K: pz.K, min: pz.min, P: pz.P,
+      folds: foldsOf(p), punches: punchesOf(p), phase: S.screen === 'play' ? phase() : null, mode: ui.mode, cat: ui.cat, preview: ui.preview, busy: ui.busy,
+      stateKey: Origami.key(st), visible: Origami.occupied(st), holes: cellsOf(pz.n, curHoles()), review: ui.review ? cellsOf(pz.n, ui.review.holes) : null,
+      overlay: $('ovClear').classList.contains('show') ? 'clear' : $('ovRules').classList.contains('show') ? 'rules' : null,
+      done: S.pz.map(function (q) { return q.done; }), times: S.pz.map(function (q, i) { return elapsed(i); }), stars: S.pz.map(function (q) { return q.star; }),
+      hints: S.pz.map(function (q) { return q.hint; }), shareText: shareText(), verifyMs: verifyMs };
+  },
+  getSolution: function () { var pz = PZ(); return { folds: pz.sol.folds.slice(), punches: pz.sol.punches.slice(), n: pz.n } },
+  getHardSet: function () { return { puzzles: HARDSET.map(function (pz) { var e = enc(pz); e.stage = pz.stage; e.hardTier = pz.hardTier; return e; }) }; },
+  getPuzzleSet: function () { return { setKey: SETKEY, date: DATE, seed: SEED, puzzles: SET.map(enc) }; },
+  // 盤上の連続座標(マス単位)→画面座標。テストでタップ位置を求めるためだけに使う
+  toClient: function (u, v) { var svg = $('board'), pt = svg.createSVGPoint(); pt.x = u * CELL; pt.y = v * CELL; var r = pt.matrixTransform(svg.getScreenCTM()); return { x: r.x, y: r.y }; }
+};
+
+// ---------- 起動 ----------
+var lastMode = lsGet('origami-v1:mode');
+if (lastMode === 'hard') { useMode('hard'); if (S.screen === 'play' && S.started && hardUnlocked(S.cur)) openStage(S.cur); else goStages(); }
+else if (S.screen === 'play' && S.started) startPuzzle();
+else if (S.screen === 'result' && S.pz.every(function (p) { return p.done; })) showResult();
+else { show('home'); renderHome(); }
+if (!lsGet('origami-v1:rulesSeen') && S.screen === 'home') openRules(0);
+})();
+</script>
+</body>
+</html>
