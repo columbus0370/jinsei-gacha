@@ -5,10 +5,9 @@ API が落ちていてもゲームは遊べる（全国ランキングの登録�
 
 ## 設置（エックスサーバー）
 1. サーバーパネル「サブドメイン設定」で `api.atelabo.com` を追加（無料独自SSLを有効に）
-2. 「MySQL設定」でデータベースとユーザーを作り、ユーザーにそのDBの権限を付ける
-3. phpMyAdmin でそのDBを選び `schema.sql` を実行
-4. `config.sample.php` を `config.php` にコピーして、DB名・ユーザー・パスワード・`secret`（長いランダム文字列）を入れる
-5. `aizuchi.php`・`config.php`・`.htaccess` を `atelabo.com/public_html/api/`（＝サブドメインの公開フォルダ）にアップロード
+2. 「MySQL設定」でデータベース `columbus520_atelabo` とユーザー `columbus520_atelabo` を作り、ユーザーにそのDBの権限を付ける
+3. `config.sample.php` を `config.php` にして、DBのパスワードだけ入れる（署名用の秘密鍵は初回アクセス時に `.secret` として自動生成）
+4. `aizuchi.php`・`schema.sql`・`config.php`・`.htaccess` を `atelabo.com/public_html/api.atelabo.com/` にアップロード（テーブルは初回アクセス時に自動作成）
 6. `https://api.atelabo.com/aizuchi.php?action=top&mode=normal` が `{"list":[],...}` を返せば完了
 
 ## 不正対策（ゆるめ）

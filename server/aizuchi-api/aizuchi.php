@@ -8,6 +8,13 @@
  */
 declare(strict_types=1);
 $cfg = require __DIR__ . '/config.php';
+// 署名用の秘密鍵は初回アクセス時にサーバー上で自動生成して .secret に保存する（人の手で扱わない）
+if (empty($cfg['secret'])) {
+  $sf = __DIR__ . '/.secret';
+  if (!is_file($sf)) { @file_put_contents($sf, bin2hex(random_bytes(32)), LOCK_EX); @chmod($sf, 0600); }
+  $cfg['secret'] = trim((string)@file_get_contents($sf));
+  if (strlen($cfg['secret']) < 32) { http_response_code(500); header('Content-Type: application/json'); echo '{"error":"secret"}'; exit; }
+}
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -29,7 +36,14 @@ const ENDLESS_MAX = 2000;
 
 function out(int $code, array $body): void { http_response_code($code); echo json_encode($body, JSON_UNESCAPED_UNICODE); exit; }
 function db(array $cfg): PDO {
-  return new PDO($cfg['db_dsn'], $cfg['db_user'], $cfg['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+  $pdo = new PDO($cfg['db_dsn'], $cfg['db_user'], $cfg['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+  // テーブルがなければ作る（schema.sql と同じ内容。phpMyAdmin を開かずに済むように）
+  if (!is_file(__DIR__ . '/.schema-ok')) {
+    $sql = (string)file_get_contents(__DIR__ . '/schema.sql');
+    foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', $sql)))) as $q) $pdo->exec($q);
+    @touch(__DIR__ . '/.schema-ok');
+  }
+  return $pdo;
 }
 function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
 function ub64u(string $s): string { return (string)base64_decode(strtr($s, '-_', '+/')); }

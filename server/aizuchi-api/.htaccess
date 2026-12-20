@@ -1,6 +1,3 @@
-<Files "config.php">
+<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql|README\.md|\.secret|\.schema-ok)$">
   Require all denied
-</Files>
-<Files "*.sql">
-  Require all denied
-</Files>
+</FilesMatch>
