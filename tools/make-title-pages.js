@@ -37,6 +37,13 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(sc.title)} エンディング・称号一覧と出現率｜アテラボ</title>
 <meta name="description" content="${esc(sc.title)}の全エンディング${endings.length}種類・全称号${titles.length}種類と、自動プレイ${rates.runs}回で調べた出現率の一覧。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アテラボ">
+<meta property="og:title" content="${esc(sc.title)} エンディング・称号一覧と出現率｜アテラボ">
+<meta property="og:description" content="${esc(sc.title)}の全エンディング${endings.length}種類・全称号${titles.length}種類と、自動プレイ${rates.runs}回で調べた出現率の一覧。">
+<meta property="og:url" content="https://atelabo.com/articles/${sc.id}-list.html">
+<meta property="og:image" content="https://atelabo.com/${gamePath.slice(3)}og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../ateru/engine/ateru.css">
 </head>
 <body>
