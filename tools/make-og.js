@@ -1,7 +1,8 @@
 // SNSで共有したときのサムネイル画像（og.png、1200x630）を作る
 // 使い方: node tools/make-og.js          → 全部書き出す
 //         node tools/make-og.js nenshu   → 指定したものだけ
-// 人生ガチャの games/*/og.png は別に作ってあるので、ここではトップ・当てる・ミニゲームを扱う
+// 人生ガチャの games/*/og.png と、トップ・年収当て・穴あけ・相槌の og.png は
+// TAKATOが用意したイラスト版を使っているので、ここでは作らない（上書きしないこと）
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
@@ -11,31 +12,10 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&l
 
 // badge: 上の丸枠 / title: [黒, 色] の2行 / tagline: 一言 / sub: 補足 / art: 右側の絵文字
 const PAGES = {
-  top: {
-    out: 'og.png', accent: '#3d7bff', bg: '#f3f7ff', ink: '#14213d',
-    badge: '無料ブラウザゲーム', title: ['アテ', 'ラボ'], oneLine: true,
-    tagline: '質問に答えるだけで、あなたの「数字」を当てる研究所。', tagSize: 38,
-    chips: ['📱 当てる', '💼 人生ガチャ', '✂️ ミニゲーム'], art: '🔍',
-  },
-  nenshu: {
-    out: 'ateru/nenshu/og.png', accent: '#1f9d6b', bg: '#f1faf5', ink: '#13281f',
-    badge: 'アテラボ｜当てるシリーズ', title: ['あなたの', '年収当て'],
-    tagline: '金額は一度も聞かずに、\n年収を当てます。', sub: '働き方の質問だけ・国税庁の統計で推理・約2分', art: '💴',
-  },
   smartphone: {
     out: 'ateru/smartphone/og.png', accent: '#3d7bff', bg: '#f3f7ff', ink: '#14213d',
     badge: 'アテラボ｜当てるシリーズ', title: ['スマホ', '使用時間当て'],
     tagline: '習慣の質問だけで、\n1日のスマホ時間を当てます。', sub: '使用時間そのものは聞きません・約2分', art: '📱',
-  },
-  anaake: {
-    out: 'mini/anaake/og.png', accent: '#d24a35', bg: '#f7efe0', ink: '#2d2a32',
-    badge: 'アテラボ｜ミニゲーム', title: ['穴あけ折り紙', '逆算パズル'], titleSize: 108,
-    tagline: '広げた穴の模様がお題。\n折って、パンチして、同じ形に。', sub: '毎日4問＋難問100', art: '✂️',
-  },
-  aizuchi: {
-    out: 'mini/aizuchi/og.png', accent: '#d23b2a', bg: '#e3e8df', ink: '#1c2740',
-    badge: 'アテラボ｜ミニゲーム', title: ['相槌', 'タイムカード'],
-    tagline: '上司の長話に、正しい相槌を。\n目指せ、定時退社。', sub: '「なるほど」「さすがです」を選んで押すリズムゲーム', art: '🗣️',
   },
 };
 
