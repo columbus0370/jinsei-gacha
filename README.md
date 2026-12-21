@@ -73,3 +73,17 @@ GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイ�
 | `tools/slot-test.js` | ルール部分のテスト（`node tools/slot-test.js`） |
 
 新しい作品は `slot/owarai` をコピーして `scenario.js`（能力名・段位表・期間・2択・判定・エンディング）と `index.html` の色を書き換え、シミュレーションで確率を見てから `catalog.js` に1行足す。保存キーは `slot:<作品id>:save` / `:records`。
+
+---
+
+# ゲームページの共通の見た目
+
+当てる系と人生ガチャのページは、トップ（`site.css`）と同じ「濃紺フチ＋ステッカー風＋極太丸ゴシック（M PLUS Rounded 1c）」にそろえている。
+
+| パス | 中身 |
+| --- | --- |
+| `assets/atelabo-game.css` | 各エンジンの CSS の後に読み込んで、線・影・ボタン・文字をサイトでそろえる（作品ごとの `theme` の色はそのまま） |
+| `assets/atelabo-game.js` | ヘッダー（ロゴ＋ホームへ）・タイトルの絵（`catalog.js` の `thumb`）・種類と目安時間のチップ・結果画面の「ほかのゲーム」カード・フッター |
+| `assets/atelabo-home.css` | ホームへ戻るボタン（スロット・ミニゲームでも使う） |
+
+読み込む順番は `catalog.js` → `assets/atelabo-game.js` → 各エンジンの `ui.js`。`atelabo-game.js` が読めなかった時は、各エンジンが今までの素朴な見た目で出す。スロットと相槌タイムカードは作品ごとの世界観を優先して、ホームへ戻るボタンだけ共通にしている。

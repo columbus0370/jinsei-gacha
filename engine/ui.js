@@ -36,6 +36,10 @@
   }
 
   const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+  // ヘッダー・フッター・タイトルの絵・ほかのゲームは assets/atelabo-game.js（トップと同じ見た目）。読めなかった時は今までの形で出す
+  const AG = window.AtelaboGame;
+  const ROOT = '../../';
+  const homeHead = () => AG ? AG.head(ROOT, sc.id) : '<div class="atelabo-home-row"><a class="atelabo-home" href="' + ROOT + '?ref=' + esc(sc.id) + '#jinsei">🏠 アテラボ</a></div>';
   const statDef = (k) => sc.stats.find((x) => x.key === k);
   const fmt = (k, v) => { const d = statDef(k); return d && d.fmt ? d.fmt(v) : String(Math.round(v)); };
   const fmtDelta = (k, d) => {
@@ -55,8 +59,9 @@
     // タイトルの2行目（色つき）。既定はシリーズ名（例：会社員／人生ガチャ）
     const parts = sc.titleLines || [sc.title.split(sc.series)[0], sc.series];
     app.innerHTML =
-      '<div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=' + esc(sc.id) + '#jinsei">🏠 アテラボ</a></div>' +
+      homeHead() +
       '<div class="title-screen">' +
+      (AG ? AG.hero(ROOT, sc.id) : '') +
       '<span class="series">' + esc(sc.series) + ' シリーズ</span>' +
       '<div class="capsule">💊</div>' +
       '<h1>' + esc(parts[0]) + '<span class="gacha">' + esc(parts[1]) + '</span></h1>' +
@@ -66,7 +71,7 @@
       (canContinue ? '<button class="btn btn-sub" id="cont">続きから（' + Math.floor(saved.age) + '歳）</button>' : '') +
       '<button class="btn btn-sub" id="book">図鑑（' + Object.keys(book().titles).length + '/' + sc.titles.length + '）</button>' +
       '<p class="footer">1プレイ約5分・自動でセーブされます<br><button class="small-link" id="reset">セーブデータを消す</button></p>' +
-      '</div>';
+      '</div>' + (AG ? AG.foot(ROOT) : '');
     document.getElementById('start').onclick = () => {
       if (canContinue && !window.confirm('今の人生を捨てて、新しい人生を始めますか？')) return;
       state = eng.newGame();
@@ -185,7 +190,7 @@
     const rate = best ? eng.titleRate(best.id) : null;
     const nums = summary(s);
     const others = e.titles.filter((t) => t !== e.bestTitle).map((id) => sc.titles.find((t) => t.id === id).name);
-    app.innerHTML =
+    app.innerHTML = (AG ? homeHead() : '') +
       '<div class="ending">' +
       '<p class="pre">あなたの' + esc(sc.lifeLabel || sc.title.replace(sc.series, '')) + '人生は…</p>' +
       '<h2>' + esc(e.name) + '</h2>' +
@@ -202,10 +207,11 @@
       '<button class="btn btn-sub" id="dl">結果カードを保存</button>' +
       '<button class="btn btn-primary" id="again">もう一度、人生をやり直す</button>' +
       '<button class="btn btn-sub" id="book">図鑑を見る</button>' +
-      '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#jinsei">🏠 アテラボのホームへ</a>' +
+      (AG ? '' : '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#jinsei">🏠 アテラボのホームへ</a>') +
       '<details class="log"><summary>人生の振り返り</summary><ul>' + s.log.map((l) => '<li class="' + (l.rarity || '') + '">' + (l.age != null ? Math.floor(l.age) + '歳：' : '') + esc(l.text) + '</li>').join('') + '</ul></details>' +
       '<p class="footer"><button class="small-link" id="top">タイトルに戻る</button></p>' +
-      '</div>';
+      (AG ? AG.others(ROOT, sc.id, sc.id + '_result') : '') +
+      '</div>' + (AG ? AG.foot(ROOT) : '');
     const dataUrl = drawCard(s, best, rate);
     document.getElementById('card').src = dataUrl;
     document.getElementById('share').onclick = () => {
@@ -277,7 +283,7 @@
       : '<div class="book-item locked">？？？</div>').join('');
     const gods = sc.events.filter((e) => e.rarity === 'god');
     const cnt = (list, got) => list.filter((x) => got[x.id]).length + ' / ' + list.length;
-    app.innerHTML =
+    app.innerHTML = (AG ? homeHead() : '') +
       '<div class="book"><h2>図鑑</h2><p class="count">遊んだ回数：' + b.plays + '回</p>' +
       '<h4>エンディング <span class="count">' + cnt(sc.endings, b.endings) + '</span></h4><div class="book-grid">' + items(sc.endings, b.endings, (x) => x.name) + '</div>' +
       '<h4>称号 <span class="count">' + cnt(sc.titles, b.titles) + '</span></h4><div class="book-grid">' + items(sc.titles, b.titles, (x) => x.name) + '</div>' +

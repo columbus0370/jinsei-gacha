@@ -1,0 +1,152 @@
+/* アテラボ 各ゲームページの見た目（トップの site.css と同じ「濃紺フチ＋ステッカー風＋極太丸ゴシック」）
+ * 当てる（ateru/engine/ateru.css）と人生ガチャ（engine/style.css）の後に読み込んで上書きする。
+ * 作品ごとの色（--accent / --bg など scenario.js の theme）はそのまま生かし、線・影・ボタン・文字だけをサイトでそろえる。
+ * 使い方: <link rel="stylesheet" href="../../assets/atelabo-game.css">（atelabo-home.css も一緒に）
+ */
+:root {
+  --al-ink: #22264B; --al-sun: #FFD93B; --al-sun-hi: #ffe066; --al-cream: #FBF8EE; --al-mint: #BFEFE0;
+  --al-muted: #5E6278; --al-card: #fff;
+  --al-k-ateru: #1A62B8; --al-k-jinsei: #C2410C; --al-k-mini: #237A36; --al-k-slot: #7B2FBE;
+  --al-pop: 0 4px 0 var(--al-ink); --al-pop-s: 0 3px 0 var(--al-ink); --al-press: 0 1px 0 var(--al-ink);
+  --al-font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --radius: 18px;
+}
+body { font-family: var(--al-font); font-weight: 500; overflow-x: hidden; }
+:focus-visible { outline: 3px solid var(--al-k-ateru); outline-offset: 3px; }
+.k-ateru { --al-kd: var(--al-k-ateru); }
+.k-jinsei { --al-kd: var(--al-k-jinsei); }
+.k-mini { --al-kd: var(--al-k-mini); }
+.k-slot { --al-kd: var(--al-k-slot); }
+
+/* ---------- ヘッダー ---------- */
+.al-head { display: flex; align-items: center; justify-content: space-between; height: 52px; margin: -8px 0 8px; }
+.al-logo { display: inline-flex; align-items: center; gap: 7px; font-weight: 900; font-size: 18px; color: var(--al-ink); text-decoration: none; }
+.al-logo svg { width: 26px; height: 26px; }
+.al-head .atelabo-home { height: 36px; }
+
+/* ---------- タイトル画面 ---------- */
+.title-screen { position: relative; padding-top: 4px; }
+.title-screen::before, .title-screen::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+.title-screen::before { width: 150px; height: 150px; right: -80px; top: -30px; background: var(--al-mint); opacity: .7; }
+.title-screen::after { width: 70px; height: 70px; left: -40px; top: 190px; background: var(--al-sun); }
+.al-hero { position: relative; margin: 0 0 14px; border: 3px solid var(--al-ink); border-radius: 22px; box-shadow: 0 5px 0 var(--al-ink); overflow: hidden; background: var(--al-mint); aspect-ratio: 1200 / 630; }
+.al-hero img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.al-hero .al-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 72px; }
+.al-hero:not(.no-img) .al-emoji { visibility: hidden; }
+.al-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 4px; }
+.al-kind, .al-time { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.al-kind { background: var(--al-kd, var(--al-k-ateru)); color: #fff; }
+.al-time { background: #fff; border: 1.5px solid var(--al-ink); color: var(--al-ink); }
+.title-screen h1 { margin: 10px 0 6px; font-size: 32px; line-height: 1.25; font-weight: 900; color: var(--al-ink); letter-spacing: .01em; }
+.title-screen h1 .gacha { color: var(--accent); }
+.tagline { font-weight: 800; color: var(--al-ink); }
+.title-screen .tagline { display: inline; font-size: 16px; background: linear-gradient(transparent 60%, var(--al-sun) 60%); padding: 0 2px; }
+.title-screen .desc { margin: 12px auto 22px; color: var(--al-muted); line-height: 1.75; }
+/* 絵を出すので、もとの絵文字とシリーズ名の飾りはしまう */
+.title-screen .badge, .title-screen .scope, .title-screen .series, .title-screen .capsule { display: none; }
+.title-screen .note, .title-screen .footer { color: var(--al-muted); }
+
+/* ---------- ボタン（トップの CTA と同じ） ---------- */
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 54px; padding: 12px 18px; border-radius: 999px; font-family: var(--al-font); font-weight: 900; font-size: 17px; text-align: center; text-decoration: none; border: 3px solid var(--al-ink); transition: transform .08s, box-shadow .08s, background-color .15s; }
+.btn:active { transform: translateY(3px); }
+.btn-primary { background: var(--al-sun); color: var(--al-ink); box-shadow: var(--al-pop); min-height: 58px; font-size: 18px; }
+.btn-primary:active { box-shadow: var(--al-press); }
+.btn-sub { background: #fff; color: var(--al-ink); border-width: 2.5px; box-shadow: var(--al-pop-s); }
+.btn-sub:active { box-shadow: var(--al-press); }
+.btn-x { background: #000; color: #fff; box-shadow: var(--al-pop-s); }
+.btn-x:active { box-shadow: var(--al-press); }
+select.btn { appearance: auto; font-size: 16px; }
+.atelabo-home.wide { min-height: 50px; border-radius: 999px; border-width: 2.5px; }
+.small-link { color: var(--al-muted); font-family: var(--al-font); }
+
+/* ---------- プレイ画面 ---------- */
+.choice, .opt { border: 2.5px solid var(--al-ink); border-radius: 18px; box-shadow: var(--al-pop-s); color: var(--al-ink); transition: transform .08s, box-shadow .08s, background-color .15s; font-family: var(--al-font); line-height: 1.5; }
+.choice:active, .opt:active { transform: translateY(2px); box-shadow: var(--al-press); border-color: var(--al-ink); background: var(--al-cream); }
+.choice .tag { border: 1.5px solid currentColor; }
+.question { color: var(--al-ink); font-size: 16px; font-weight: 900; }
+.qno { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 13px; }
+.qtext { color: var(--al-ink); font-size: 22px; }
+.skip { color: var(--al-muted); font-family: var(--al-font); min-height: 44px; }
+.meter { color: var(--al-ink); }
+.meter .bar, .progress { height: 12px; background: #fff; border: 2px solid var(--al-ink); border-radius: 99px; }
+.meter .bar > div, .progress > div { border-radius: 99px; }
+.topbar { align-items: center; }
+.stage-name { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 900; }
+.age { color: var(--al-ink); }
+.stat { border: 2px solid var(--al-ink); border-radius: 14px; box-shadow: 0 2px 0 var(--al-ink); }
+.stat .k { color: var(--al-muted); }
+.stat .v { color: var(--al-ink); }
+.stat .bar { height: 6px; background: #eee9dc; }
+.trait { background: var(--al-ink); border-radius: 14px; }
+.trait.unknown { background: repeating-linear-gradient(45deg, #2e3360, #2e3360 6px, #3a4078 6px, #3a4078 12px); }
+.fire-btn { border: 3px solid var(--al-ink); border-radius: 999px; box-shadow: var(--al-pop); font-family: var(--al-font); }
+.thinking { color: var(--al-ink); }
+
+/* 1年ごとの結果シート */
+.sheet-bg { background: rgba(34, 38, 75, .55); }
+.sheet { background: var(--al-cream); border: 3px solid var(--al-ink); border-bottom: 0; border-radius: 26px 26px 0 0; }
+.sheet h3 { color: var(--al-muted); }
+.outcome { color: var(--al-ink); }
+.chip { border: 1.5px solid var(--al-ink); background: #fff; }
+.event { border: 2.5px solid var(--al-ink); border-radius: 18px; box-shadow: var(--al-pop-s); }
+.event.worst { border-color: var(--al-ink); }
+.notice { border: 2px solid var(--al-ink); border-radius: 14px; background: #eaf4ff; }
+.reveal .face { border: 2.5px solid var(--al-ink); }
+
+/* ---------- 結果・エンディング ---------- */
+.ending h2, .answer { letter-spacing: .01em; }
+.ending h2, .range, .position { color: var(--al-ink); }
+.answer { font-size: 50px; text-shadow: 3px 3px 0 var(--al-sun); }
+.panel, .numbers div, .best-title, .book-item, details.log, .title-list span { border: 2px solid var(--al-ink); }
+.panel { border-radius: 20px; box-shadow: var(--al-pop-s); padding: 16px 18px; }
+.panel h3 { color: var(--al-ink); font-size: 15px; font-weight: 900; }
+.numbers div { border-radius: 14px; box-shadow: 0 2px 0 var(--al-ink); }
+.numbers .v { color: var(--al-ink); }
+.best-title { background: var(--al-ink); border-radius: 18px; box-shadow: 0 4px 0 rgba(34, 38, 75, .35); }
+.title-list span { background: #fff; color: var(--al-ink); }
+.card-preview { border: 2px solid var(--al-ink); border-radius: 16px; }
+.fb button { border: 2px solid var(--al-ink); background: #fff; color: var(--al-ink); box-shadow: 0 2px 0 var(--al-ink); font-family: var(--al-font); min-height: 46px; }
+.fb button.on { border-color: var(--al-ink); background: var(--accent); color: #fff; }
+.pr { border: 2px dashed var(--al-muted); box-shadow: none; }
+details.log { border-radius: 16px; }
+.book-item { border-radius: 14px; }
+.book-item.locked { background: #2e3360; color: #8f95c2; }
+.book h2 { color: var(--al-ink); }
+
+/* ---------- ほかのゲーム ---------- */
+.al-others { margin: 36px 0 0; text-align: left; }
+.al-sec { margin: 0 0 14px; font-size: 22px; font-weight: 900; color: var(--al-sun); letter-spacing: .02em; line-height: 1.25;
+  text-shadow: 2px 0 var(--al-ink), -2px 0 var(--al-ink), 0 2px var(--al-ink), 0 -2px var(--al-ink),
+    1.5px 1.5px var(--al-ink), -1.5px 1.5px var(--al-ink), 1.5px -1.5px var(--al-ink), -1.5px -1.5px var(--al-ink), 0 4px 0 var(--al-ink); }
+.al-sec span { color: #fff; }
+.al-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.al-card { display: flex; flex-direction: column; background: #fff; border: 2.5px solid var(--al-ink); border-radius: 16px; box-shadow: var(--al-pop-s); overflow: hidden; text-decoration: none; color: var(--al-ink); transition: transform .15s ease-out, box-shadow .15s ease-out; }
+.al-card:active { transform: translateY(2px); box-shadow: var(--al-press); }
+.al-thumb { position: relative; display: block; aspect-ratio: 1200 / 630; background: var(--al-mint); border-bottom: 2.5px solid var(--al-ink); overflow: hidden; }
+.al-thumb img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.al-thumb .al-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; }
+.al-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px 10px 10px; }
+.al-card-body .al-kind { height: 20px; padding: 0 8px; font-size: 10px; }
+.al-card-body b { font-size: 14px; font-weight: 900; line-height: 1.35; }
+.al-all { margin-top: 16px; }
+
+/* ---------- フッター ---------- */
+.al-foot { position: relative; margin: 56px calc(50% - 50vw) -40px; padding: 16px 16px 28px; background: var(--al-mint); color: var(--al-ink); text-align: center; }
+.al-wave { position: absolute; left: 0; right: 0; top: -23px; width: 100%; height: 24px; display: block; }
+.al-foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; max-width: 480px; margin: 0 auto; }
+.al-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--al-ink); text-decoration: none; }
+.al-foot small { display: block; margin-top: 4px; font-size: 12px; color: var(--al-muted); }
+
+@media (hover: hover) {
+  .btn-primary:hover { background: var(--al-sun-hi); }
+  .btn-sub:hover, .choice:hover, .opt:hover { background: var(--al-cream); }
+  .al-card:hover { transform: translateY(-3px); box-shadow: 0 6px 0 var(--al-ink); }
+}
+@media (min-width: 600px) {
+  .title-screen h1 { font-size: 38px; }
+  .al-grid { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-card, .btn, .choice, .opt { transition: none; }
+  .al-card:hover, .al-card:active { transform: none; }
+}
