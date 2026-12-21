@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=20261221b">
 </head>
 <body>
 <div class="wrap">
@@ -62,7 +62,7 @@
   <small>© アテラボ</small>
 </footer>
 
-<script src="catalog.js"></script>
+<script src="catalog.js?v=20261221b"></script>
 <script>
   (function () {
     var esc = function (t) { return String(t).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
@@ -74,9 +74,15 @@
     var kindKey = function (kind) { var k = kinds.filter(function (x) { return x.kind === kind; })[0]; return k ? k.key : 'ateru'; };
     var link = function (g, ref) { return g.path + (g.path.indexOf('?') < 0 ? '?' : '&') + 'ref=' + ref; };
 
+    // 画像が読めないときは絵文字のカードにする
+    window.thumbFail = function (img) {
+      var e = document.createElement('span'); e.className = 'thumb-emoji'; e.textContent = img.getAttribute('data-emoji') || '🎮';
+      if (img.parentNode) img.parentNode.replaceChild(e, img);
+    };
     function card(g, ref, eager) {
       return '<a class="game-card k-' + kindKey(g.kind) + '" href="' + link(g, ref) + '">' +
-        '<span class="thumb"><img src="' + esc(g.thumb) + '" width="960" height="504" alt=""' + (eager ? '' : ' loading="lazy"') + '>' +
+        // サムネイルが無いとき（古い catalog.js がキャッシュに残っている場合など）は絵文字で代用する
+        '<span class="thumb">' + (g.thumb ? '<img src="' + esc(g.thumb) + '" width="960" height="504" alt="" data-emoji="' + esc(g.emoji || '🎮') + '" onerror="thumbFail(this)"' + (eager ? '' : ' loading="lazy"') + '>' : '<span class="thumb-emoji">' + esc(g.emoji || '🎮') + '</span>') +
         (g.badge === 'new' ? '<span class="mark mark-new">NEW</span>' : '') + '</span>' +
         '<span class="body">' +
         '<span class="chips"><span class="kind">' + esc(g.kind) + '</span>' + (g.time ? '<span class="time">⏱ 約' + g.time + '分</span>' : '') + '</span>' +
