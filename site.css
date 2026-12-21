@@ -67,6 +67,7 @@ button { font: inherit; cursor: pointer; }
 .game-card { position: relative; display: flex; flex-direction: column; background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--r-card); box-shadow: var(--shadow-pop); overflow: hidden; text-decoration: none; color: var(--text); transition: transform .2s ease-out, box-shadow .2s ease-out; }
 .game-card:active { transform: translateY(4px); box-shadow: var(--shadow-press); transition-duration: .08s; }
 .thumb { position: relative; overflow: hidden; border-bottom: var(--line) solid var(--ink); background: var(--bg-mint); }
+.thumb-emoji { display: grid; place-items: center; width: 100%; aspect-ratio: 1200 / 630; font-size: 72px; line-height: 1; }
 .thumb img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; transition: transform .2s ease-out; }
 .body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; flex: 1; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
