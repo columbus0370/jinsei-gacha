@@ -55,6 +55,7 @@
     // タイトルの2行目（色つき）。既定はシリーズ名（例：会社員／人生ガチャ）
     const parts = sc.titleLines || [sc.title.split(sc.series)[0], sc.series];
     app.innerHTML =
+      '<div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=' + esc(sc.id) + '#jinsei">🏠 アテラボ</a></div>' +
       '<div class="title-screen">' +
       '<span class="series">' + esc(sc.series) + ' シリーズ</span>' +
       '<div class="capsule">💊</div>' +
@@ -201,6 +202,7 @@
       '<button class="btn btn-sub" id="dl">結果カードを保存</button>' +
       '<button class="btn btn-primary" id="again">もう一度、人生をやり直す</button>' +
       '<button class="btn btn-sub" id="book">図鑑を見る</button>' +
+      '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#jinsei">🏠 アテラボのホームへ</a>' +
       '<details class="log"><summary>人生の振り返り</summary><ul>' + s.log.map((l) => '<li class="' + (l.rarity || '') + '">' + (l.age != null ? Math.floor(l.age) + '歳：' : '') + esc(l.text) + '</li>').join('') + '</ul></details>' +
       '<p class="footer"><button class="small-link" id="top">タイトルに戻る</button></p>' +
       '</div>';

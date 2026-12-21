@@ -21,7 +21,7 @@
   }
 
   const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
-  const head = '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site).replace('ラボ', '<span>ラボ</span>') + '</a><a href="' + ROOT + '#games" class="note">ほかのゲーム</a></header>';
+  const head = '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site).replace('ラボ', '<span>ラボ</span>') + '</a><a href="' + ROOT + '?ref=' + esc(def.id) + '_head#games" class="atelabo-home">🏠 ホームへ</a></header>';
   const foot = '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><a href="' + ROOT + 'articles/">読みもの</a><br>© ' + esc(def.site) + '</footer>';
   // 数値の見せ方はゲームごとに questions.js の format / formatShift / words で変えられる（既定は時間）
   const hm = (h) => { const m = Math.round(h * 6) * 10; return Math.floor(m / 60) + '時間' + (m % 60 ? (m % 60) + '分' : ''); };
