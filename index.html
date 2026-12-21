@@ -12,31 +12,87 @@
 <meta property="og:url" content="https://atelabo.com/">
 <meta property="og:image" content="https://atelabo.com/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="ateru/engine/ateru.css">
+<meta name="theme-color" content="#FBF8EE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main class="app">
+<div class="wrap">
+  <header class="site-header">
+    <a class="logo" href="./" aria-label="アテラボ トップ">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 26 L15 5 L25 26" fill="none" stroke="#2DA866" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="21" r="4.2" fill="#FFD93B"/></svg>
+      アテラボ
+    </a>
+  </header>
+
   <section class="hero">
-    <div class="scope">🔍</div>
-    <h1>アテ<span>ラボ</span></h1>
-    <p>質問に答えるだけで、あなたの「数字」を当てる研究所。<br>当てた理由と、全国の中でのあなたの位置まで見せます。</p>
+    <img class="hero-img" src="img/thumbs/top.jpg" width="960" height="504" alt="アテラボ　気軽に遊べる、楽しいWebゲーム" fetchpriority="high">
+    <div class="hero-copy">
+      <h1>質問に答えるだけ。<br><em>サクッと遊べる</em>無料ゲーム</h1>
+      <p>登録不要・スマホでそのまま。あなたの数字を当てたり、5分で人生を生きたり。</p>
+      <a class="cta cta-main" href="#" data-random>🎲 ランダムで1本あそぶ</a>
+      <a class="cta cta-sub" href="#games">ゲームをえらぶ ↓</a>
+    </div>
   </section>
-  <div class="ad-slot" id="ad-top"></div>
-  <h2 id="games" style="font-size:16px;margin:24px 0 0">ゲーム一覧</h2>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <div class="game-list" id="list" role="tabpanel"></div>
-  <footer class="site-foot">
-    <a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="guidelines.html">配信・動画での利用</a><a href="articles/">読みもの</a><br>© アテラボ
-  </footer>
-</main>
+
+  <section class="pickup" aria-labelledby="pickup-title">
+    <h2 class="sec-title outline" id="pickup-title"><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="#FFD93B" stroke-width="4" stroke-linecap="round"><path d="M4 14 L10 16"/><path d="M8 4 L12 11"/><path d="M19 2 L17 9"/></g></svg><span>まずはコレ<span class="w">！</span></span></h2>
+    <div id="pickup"></div>
+  </section>
+
+  <section aria-labelledby="games-title">
+    <h2 class="sec-title outline" id="games"><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="#FFD93B" stroke-width="4" stroke-linecap="round"><path d="M4 14 L10 16"/><path d="M8 4 L12 11"/><path d="M19 2 L17 9"/></g></svg><span id="games-title">ゲームを<span class="w">えらぶ</span></span></h2>
+    <div class="tabs-bar"><div class="tabs" role="tablist" id="tabs"></div></div>
+    <div class="game-list" id="list" role="tabpanel"></div>
+  </section>
+
+  <div class="more">
+    <p>迷ったら、おまかせで1本。</p>
+    <a class="cta cta-main" href="#" data-random>🎲 ランダムで1本あそぶ</a>
+  </div>
+
+  <div class="ad-slot" id="ad-list"></div>
+</div>
+
+<footer class="site-foot">
+  <svg class="wave" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 V12 Q75 0 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 Z" fill="#BFEFE0"/></svg>
+  <nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="guidelines.html">配信・動画での利用</a><a href="articles/">読みもの</a></nav>
+  <small>© アテラボ</small>
+</footer>
+
 <script src="catalog.js"></script>
 <script>
   (function () {
     var esc = function (t) { return String(t).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
     var games = window.ATERU_OTHERS;
-    var tabs = [{ key: 'all', label: 'すべて' }].concat(window.ATERU_KINDS.filter(function (k) {
+    var kinds = window.ATERU_KINDS;
+    var tabs = [{ key: 'all', label: 'すべて' }].concat(kinds.filter(function (k) {
       return games.some(function (g) { return g.kind === k.kind; });
     }));
+    var kindKey = function (kind) { var k = kinds.filter(function (x) { return x.kind === kind; })[0]; return k ? k.key : 'ateru'; };
+    var link = function (g, ref) { return g.path + (g.path.indexOf('?') < 0 ? '?' : '&') + 'ref=' + ref; };
+
+    function card(g, ref, eager) {
+      return '<a class="game-card k-' + kindKey(g.kind) + '" href="' + link(g, ref) + '">' +
+        '<span class="thumb"><img src="' + esc(g.thumb) + '" width="960" height="504" alt=""' + (eager ? '' : ' loading="lazy"') + '>' +
+        (g.badge === 'new' ? '<span class="mark mark-new">NEW</span>' : '') + '</span>' +
+        '<span class="body">' +
+        '<span class="chips"><span class="kind">' + esc(g.kind) + '</span>' + (g.time ? '<span class="time">⏱ 約' + g.time + '分</span>' : '') + '</span>' +
+        '<h3>' + esc(g.title) + '</h3>' +
+        '<p class="desc">' + esc(g.desc) + '</p>' +
+        '<span class="play" aria-hidden="true">あそぶ ▶</span>' +
+        '</span></a>';
+    }
+
+    var pick = games.filter(function (g) { return g.pickup; })[0];
+    if (pick) {
+      document.getElementById('pickup').innerHTML = card(pick, 'top_pickup', true).replace('<a class="game-card', '<span class="ribbon">おすすめ！</span><a class="game-card');
+    } else {
+      document.querySelector('.pickup').hidden = true;
+    }
+
     function render(key) {
       document.getElementById('tabs').innerHTML = tabs.map(function (t) {
         var on = t.key === key;
@@ -44,11 +100,9 @@
       }).join('');
       var tab = tabs.filter(function (t) { return t.key === key; })[0];
       document.getElementById('list').innerHTML = games.filter(function (g) {
-        return key === 'all' || g.kind === tab.kind;
-      }).map(function (g) {
-        var href = g.path + (g.path.indexOf('?') < 0 ? '?' : '&') + 'ref=top';
-        return '<a class="game-card" href="' + href + '"><span class="em">' + g.emoji + '</span><span><b>' + esc(g.title) + '<span class="kind">' + esc(g.kind) + '</span></b><small>' + esc(g.desc) + '</small></span></a>';
-      }).join('');
+        // 「すべて」では、上のおすすめ枠に出した1本は重ねて出さない
+        return key === 'all' ? !(pick && g.id === pick.id) : g.kind === tab.kind;
+      }).map(function (g) { return card(g, 'top'); }).join('');
     }
     function fromHash() {
       var key = location.hash.slice(1);
@@ -60,7 +114,14 @@
       history.replaceState(null, '', b.dataset.key === 'all' ? location.pathname : '#' + b.dataset.key);
       render(b.dataset.key);
     });
-    window.addEventListener('hashchange', function () { render(fromHash()); });
+    window.addEventListener('hashchange', function () { if (location.hash !== '#games') render(fromHash()); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-random]'), function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var g = games[Math.floor(Math.random() * games.length)];
+        location.href = link(g, 'top_random');
+      });
+    });
     render(fromHash());
   })();
 </script>

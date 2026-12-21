@@ -89,7 +89,7 @@
   // ---------- 画面の骨組み ----------
   document.title = sc.title + '｜アテラボ';
   document.body.innerHTML =
-    '<header class="top"><a class="brand" href="./"><b>' + esc(U.logo) + '</b>' + esc(U.brand) + '</a>' +
+    '<header class="top"><div class="top-left"><a class="atelabo-home" href="../../?ref=' + esc(sc.id) + '_head">🏠 アテラボ</a><span class="brand"><b>' + esc(U.logo) + '</b><em>' + esc(U.brand) + '</em></span></div>' +
     '<nav><button id="help">遊び方</button><button id="records">記録</button><button id="effects" aria-pressed="true">動き 通常</button><button id="sound" aria-pressed="true">音 ON</button></nav></header>' +
     '<main id="app"></main>' +
     '<dialog id="modal"><button class="close" aria-label="閉じる">×</button><div id="modal-content"></div></dialog>' +
@@ -143,7 +143,7 @@
       (state && state.ended ? '<button class="ghost" id="last">前の結果を見る</button>' : '') +
       '<p class="rule">' + U.rule + '</p>' +
       '<div class="ad-slot" id="ad-home"></div>' +
-      '<a class="sitehome" href="../../?ref=' + esc(sc.id) + '#slot">← アテラボのほかのゲーム</a>' +
+      '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '#slot">🏠 アテラボのホームへ</a>' +
       '<p class="disclaimer">' + esc(U.disclaimer) + '</p></section>';
     $('start').onclick = () => { if (cont) showGame(); else newGame(); };
     if ($('fresh')) $('fresh').onclick = () => { if (window.confirm('今のプレイを捨てて、最初から始めますか？')) newGame(); };
@@ -399,7 +399,7 @@
       '<a class="cta share" id="share" href="' + esc(share) + '" target="_blank" rel="noopener noreferrer">Xで結果をポスト</a>' +
       '<button class="ghost" id="again">もう一度遊ぶ</button>' +
       '<div class="ad-slot" id="ad-result"></div>' +
-      '<a class="sitehome" href="../../?ref=' + esc(sc.id) + '_result#slot">← アテラボのほかのゲーム</a>', 'result');
+      '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#slot">🏠 アテラボのホームへ</a>', 'result');
     $('share').onclick = () => track('share', { ending: r.key });
     $('again').onclick = () => { $('modal').close(); newGame(); };
   }
