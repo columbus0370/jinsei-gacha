@@ -105,13 +105,35 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .hintGlow{animation:pulse 1s ease-in-out infinite}
 .sitehome{display:block;text-align:center;font-size:13px;color:var(--muted);padding:4px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
+<style>
+/* ホーム画面だけアテラボのトップと同じ見た目にそろえる（濃紺フチ・ステッカー風・丸ゴシック）。プレイ画面は和紙と藍のまま */
+#home{--al-ink:#22264B;overflow-y:auto;gap:12px;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif}
+#home .atelabo-home-row{margin:0}
+.al-mini-hero{display:block;width:100%;aspect-ratio:1200/630;max-height:30vh;object-fit:cover;border:3px solid var(--al-ink);border-radius:20px;box-shadow:0 4px 0 var(--al-ink);background:#BFEFE0}
+#home .title{margin:4px 0 4px;font-size:30px;font-weight:900;color:var(--al-ink);letter-spacing:.04em}
+#home .sub{color:#5E6278}
+#home .dateTag{background:#fff;border:1.5px solid var(--al-ink);color:var(--al-ink);font-weight:800}
+#home .homeSet .slot{background:#fff;border:2px solid var(--al-ink);border-radius:14px;box-shadow:0 2px 0 var(--al-ink);color:#5E6278}
+#home .homeSet .slot.done{background:#eef0fa}
+#home .homeSet .slot b{color:var(--al-ink)}
+#home .homeBtns button{background:#fff;color:var(--al-ink);border:2.5px solid var(--al-ink);border-radius:999px;box-shadow:0 3px 0 var(--al-ink);font-weight:800;transition:transform .08s,box-shadow .08s}
+#home .homeBtns button.primary{min-height:58px;background:#FFD93B;border-width:3px;box-shadow:0 4px 0 var(--al-ink);font-size:18px;font-weight:900}
+#home .homeBtns button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--al-ink)}
+#home .atelabo-home.wide{min-height:50px;border-radius:999px;border-width:2.5px;margin:2px 0 4px}
+@media (hover:hover){#home .homeBtns button:hover{background:#FBF8EE}#home .homeBtns button.primary:hover{background:#ffe066}}
+@media (prefers-reduced-motion:reduce){#home .homeBtns button{transition:none}}
+</style>
 </head>
 <body>
 <div id="app">
   <!-- ホーム -->
   <section id="home" class="screen">
     <div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=anaake_head#mini">🏠 アテラボ</a></div>
+    <img class="al-mini-hero" src="../../img/thumbs/anaake.jpg" width="960" height="504" alt="穴あけ折り紙・逆算" onerror="this.remove()">
     <div>
       <div class="title">穴あけ折り紙<span style="font-size:18px;margin-left:6px;color:var(--ai)">逆算</span></div>
       <div class="sub">広げたあとの穴の模様がお題。紙を折って、パンチして、同じ模様を作ろう。</div>

@@ -21,8 +21,10 @@
   }
 
   const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
-  const head = '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site).replace('ラボ', '<span>ラボ</span>') + '</a><a href="' + ROOT + '?ref=' + esc(def.id) + '_head#games" class="atelabo-home">🏠 ホームへ</a></header>';
-  const foot = '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><a href="' + ROOT + 'articles/">読みもの</a><br>© ' + esc(def.site) + '</footer>';
+  // ヘッダー・フッター・タイトルの絵・ほかのゲームは assets/atelabo-game.js（トップと同じ見た目）。読めなかった時は素朴な形で出す
+  const AG = window.AtelaboGame;
+  const head = AG ? AG.head(ROOT, def.id) : '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site) + '</a><a href="' + ROOT + '?ref=' + esc(def.id) + '_head#games" class="atelabo-home">🏠 ホームへ</a></header>';
+  const foot = AG ? AG.foot(ROOT) : '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><a href="' + ROOT + 'articles/">読みもの</a><br>© ' + esc(def.site) + '</footer>';
   // 数値の見せ方はゲームごとに questions.js の format / formatShift / words で変えられる（既定は時間）
   const hm = (h) => { const m = Math.round(h * 6) * 10; return Math.floor(m / 60) + '時間' + (m % 60 ? (m % 60) + '分' : ''); };
   const fmt = def.format || hm;
@@ -35,6 +37,7 @@
   function showTitle() {
     app.innerHTML = head +
       '<div class="title-screen">' +
+      (AG ? AG.hero(ROOT, def.id) : '') +
       '<span class="badge">' + esc(def.site) + '</span>' +
       '<div class="scope">🔍</div>' +
       '<h1>' + esc(def.title) + '</h1>' +
@@ -120,7 +123,8 @@
       (pr ? '<div class="panel pr"><span class="pr-label">PR</span><a href="' + esc(pr.url) + '" target="_blank" rel="sponsored noopener" id="pr-link">' + esc(pr.text) + '</a></div>' : '') +
       '<div class="ad-gap"></div>' +
       '<button class="btn btn-primary" id="again">もう一度やる</button>' +
-      (others.length ? '<div class="panel others"><h3>ほかのゲーム</h3>' + others.map((g) => '<a href="' + ROOT + g.path + '?ref=ateru_' + def.id + '">' + esc(g.emoji + ' ' + g.title) + '</a>').join('') + '</div>' : '') +
+      (AG ? AG.others(ROOT, def.id, 'ateru_' + def.id) : '') +
+      (!AG && others.length ? '<div class="panel others"><h3>ほかのゲーム</h3>' + others.map((g) => '<a href="' + ROOT + g.path + '?ref=ateru_' + def.id + '">' + esc(g.emoji + ' ' + g.title) + '</a>').join('') + '</div>' : '') +
       '</div>' + foot;
 
     app.querySelectorAll('[data-fb]').forEach((btn) => {
