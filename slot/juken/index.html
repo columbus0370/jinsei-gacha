@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>合格スロット｜アテラボ</title>
+<meta name="description" content="高1の春から高3の冬まで、テストごとにスロットを回して偏差値を上げ、第一志望の合格を目指す育成スロット。最初に5つの架空の大学から志望校を選び、毎ターン模試の判定（A〜E）が出る。文理選択や塾・部活の2択、合格発表、落ちたら浪人編。登録不要・無料。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="アテラボ">
+<meta property="og:title" content="合格スロット">
+<meta property="og:description" content="回せ、偏差値。E判定から逆転して、第一志望に合格できるか。">
+<meta property="og:url" content="https://atelabo.com/slot/juken/">
+<meta property="og:image" content="https://atelabo.com/slot/juken/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1630">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/style.css">
+<style>
+/* 方針: 夜の勉強机。紺の地に、蛍光ペンと赤ペン。カードは方眼ノート。 */
+:root {
+  --bg: #0b1630; --bg2: #16264a;
+  --panel: #16264a; --panel2: #0f1c38;
+  --gold: #ffe14a; --gold2: #ffa53d;
+  --accent: #ff6fae; --accent2: #9ad8ff;
+  --up: #7dffb0; --text: #f4f7ff; --muted: #aebbd8;
+  --line: rgba(255, 225, 74, .45);
+  --cta1: #ffe14a; --cta2: #ffa53d; --cta3: #ff5f6d;
+  --f-num: "Klee One", "Dela Gothic One", sans-serif;
+  --f-stamp: "Klee One", serif;
+  --card-face: repeating-linear-gradient(0deg, transparent 0 13px, rgba(154,216,255,.08) 13px 14px), repeating-linear-gradient(90deg, transparent 0 13px, rgba(154,216,255,.08) 13px 14px);
+}
+body::before { background: repeating-linear-gradient(0deg, transparent 0 26px, rgba(154,216,255,.25) 26px 27px); transform: none; height: 100vh; opacity: .18; }
+.value { font-weight: 600; font-style: normal; }
+.count { font-style: normal; font-weight: 600; }
+.hero::after { content: '✏️'; position: absolute; right: 14px; top: 12px; font-size: 28px; transform: rotate(-10deg); }
+.hero-ja span { color: var(--accent); }
+.stamp { font-weight: 600; }
+</style>
+</head>
+<body>
+<p style="text-align:center;padding-top:40vh">読み込み中…</p>
+<noscript>このゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
+<script src="../engine/core.js"></script>
+<script src="scenario.js"></script>
+<script src="../engine/ui.js"></script>
+</body>
+</html>

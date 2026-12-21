@@ -12,6 +12,16 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&l
 
 // badge: 上の丸枠 / title: [黒, 色] の2行 / tagline: 一言 / sub: 補足 / art: 右側の絵文字
 const PAGES = {
+  owarai: {
+    out: 'slot/owarai/og.png', accent: '#d91f3a', bg: '#fff4ec', ink: '#2a0710',
+    badge: 'アテラボ｜育成スロット', title: ['売れたい!!', '芸人スロット'],
+    tagline: '半年を回せ。\nスベっても、ウケるまで。', sub: '芸歴10年で漫才大会の決勝へ・約5分', art: '🎤',
+  },
+  juken: {
+    out: 'slot/juken/og.png', accent: '#2f6bff', bg: '#f3f7ff', ink: '#0b1630',
+    badge: 'アテラボ｜育成スロット', title: ['回せ、偏差値。', '合格スロット'],
+    tagline: 'E判定から逆転して、\n第一志望に受かれるか。', sub: '高1から高3まで・落ちたら浪人編・約5分', art: '🌸',
+  },
   smartphone: {
     out: 'ateru/smartphone/og.png', accent: '#3d7bff', bg: '#f3f7ff', ink: '#14213d',
     badge: 'アテラボ｜当てるシリーズ', title: ['スマホ', '使用時間当て'],

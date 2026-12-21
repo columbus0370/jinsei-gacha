@@ -55,3 +55,21 @@ GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイ�
 新しいゲームは `ateru/smartphone` をコピーして `questions.js` を書き換え、`node tools/ateru-sim.js ateru/<ゲーム> 3000` で精度を見てから `catalog.js` に追加する。
 
 広告枠は `.ad-slot`（スタート画面の下・結果画面）だけ。プレイ中の画面には置かない。アドセンス審査に通ったら中にタグを入れる。
+
+---
+
+# 育成スロット（1ボタンで期間を回して育てるシリーズ）
+
+スロットを1回まわすと一定の期間が進み、6つの能力と1本の「段位」が伸びる。節目に2択、最後に判定、受かれば後半へ。PRO GAMER SLOT の構造を参考にした共通エンジンと、作品ごとのシナリオに分かれている。
+
+| パス | 中身 |
+| --- | --- |
+| `slot/engine/core.js` | 進行・段位・能力の伸び・2択・最終判定・後半ステージ（画面に依存しない。Nodeでも動く） |
+| `slot/engine/ui.js` | 画面・回転演出・カットイン・合格発表・効果音（Web Audioで合成）・保存・記録・X投稿・計測フック |
+| `slot/engine/style.css` | 共通の見た目（色とフォントは各作品の index.html の `:root` で上書き） |
+| `slot/owarai/` | 売れたい!! 芸人スロット（芸歴10年→漫才大会の決勝→ブレイク編） |
+| `slot/juken/` | 合格スロット（志望校を選ぶ→高1〜高3→合格発表→浪人編） |
+| `tools/slot-sim.js` | 自動プレイでバランス確認（`node tools/slot-sim.js slot/owarai 5000`） |
+| `tools/slot-test.js` | ルール部分のテスト（`node tools/slot-test.js`） |
+
+新しい作品は `slot/owarai` をコピーして `scenario.js`（能力名・段位表・期間・2択・判定・エンディング）と `index.html` の色を書き換え、シミュレーションで確率を見てから `catalog.js` に1行足す。保存キーは `slot:<作品id>:save` / `:records`。
