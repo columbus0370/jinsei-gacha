@@ -89,6 +89,9 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .share{background:#fffaf1;border:1.5px dashed #cfc5b3;border-radius:10px;padding:8px 10px;font-size:14px;user-select:text;-webkit-user-select:text}
 .resBtns{display:flex;flex-direction:column;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .resBtns .row{display:flex;gap:8px}.resBtns .row button{flex:1}
+#ovSave h2,#ovSave p{text-align:center}
+/* 長押しメニュー（写真に追加）を出すため、全体で切っている touch-callout をこの画像だけ戻す */
+#saveImg{display:block;margin:10px auto 0;max-width:100%;max-height:56vh;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto}
 .toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:.92}
 #stages{min-height:0}
@@ -196,6 +199,9 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   </section>
   <div class="overlay" id="ovRules"><div class="sheet" id="rulesSheet"></div></div>
   <div class="overlay" id="ovClear"><div class="sheet" id="clearSheet"></div></div>
+  <div class="overlay" id="ovSave"><div class="sheet"><h2>画像を長押しして保存</h2>
+    <p>メニューの「写真に追加」や「画像をダウンロード」を選んでください。<br>メニューが出ないときは、SafariやChromeで開き直してください。</p>
+    <img id="saveImg" alt="今日の作品"><div class="btns"><button id="saveClose">閉じる</button></div></div></div>
   <div class="toast" id="toast"></div>
 </div>
 <script>
@@ -1261,10 +1267,38 @@ $('btnCopy').addEventListener('click', function () {
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('コピーしました'); }, fallback); else fallback(); }
   catch (e) { fallback(); }
 });
+// 画像の保存。iPhone は <a download> だと写真に入らず、アプリ内ブラウザでは無反応になるため、端末ごとに方法を変える
+//   iPhone/iPad: 共有シート（「画像を保存」で写真に入る） / PC・Android: ダウンロード / どちらも使えない所: 画像を出して長押し
+function cardFile() {
+  // 共有シートはタップ直後しか開けないので、非同期の toBlob ではなく同期で作る
+  var bin = atob($('card').toDataURL('image/png').split(',')[1]), buf = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return new File([buf], 'origami-' + (SEED || DATE) + '.png', { type: 'image/png' });
+}
+function saveNote(t) {
+  var b = $('btnSaveImg'); b.textContent = t; clearTimeout(saveNote._t);
+  saveNote._t = setTimeout(function () { b.textContent = '画像を保存'; }, 2000);
+}
+function openSaveSheet() { $('saveImg').src = $('card').toDataURL('image/png'); $('ovSave').classList.add('show'); }
+function saveCard() {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /; wv\)|Line\/|Twitter|Instagram|FBAN|FBAV/i.test(ua);
+  var file = cardFile();
+  if (ios && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(function (e) { if (e.name !== 'AbortError') openSaveSheet(); });
+    return;
+  }
+  if (ios || inApp) { openSaveSheet(); return; }
+  var url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  saveNote('ダウンロードしました');
+}
 $('btnSaveImg').addEventListener('click', function () {
-  try { var a = document.createElement('a'); a.href = $('card').toDataURL('image/png'); a.download = 'origami-' + (SEED || DATE) + '.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
-  catch (e) { toast('画像を保存できませんでした'); }
+  try { saveCard(); } catch (e) { try { openSaveSheet(); } catch (e2) { saveNote('保存できませんでした'); } }
 });
+$('saveClose').addEventListener('click', function () { $('ovSave').classList.remove('show'); });
 $('btnResHome').addEventListener('click', goHome);
 
 // ---------- テスト用フック ----------
