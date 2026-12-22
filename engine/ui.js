@@ -38,6 +38,8 @@
   const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
   // ヘッダー・フッター・タイトルの絵・ほかのゲームは assets/atelabo-game.js（トップと同じ見た目）。読めなかった時は今までの形で出す
   const AG = window.AtelaboGame;
+  // 結果のシェアと画像の保存は assets/atelabo-share.js（当てる系・人生ガチャ共通）
+  const SH = window.AtelaboShare;
   const ROOT = '../../';
   const homeHead = () => AG ? AG.head(ROOT, sc.id) : '<div class="atelabo-home-row"><a class="atelabo-home" href="' + ROOT + '?ref=' + esc(sc.id) + '#jinsei">🏠 アテラボ</a></div>';
   const statDef = (k) => sc.stats.find((x) => x.key === k);
@@ -202,9 +204,8 @@
       (others.length ? '<div class="title-list">' + others.map((n) => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
       '<div class="traits">' + s.traits.map((id) => { const t = eng.trait(id); return '<div class="trait"><b>' + esc(t.name) + '</b>' + esc(t.desc) + '</div>'; }).join('') + '</div>' +
       '<img class="card-preview" id="card" alt="結果カード">' +
-      '<p class="hint">画像を保存して、投稿に添付してください</p>' +
-      '<button class="btn btn-x" id="share">𝕏 で結果をポストする</button>' +
-      '<button class="btn btn-sub" id="dl">結果カードを保存</button>' +
+      '<button class="btn btn-share" id="share">' + (SH ? SH.icon : '') + '結果をシェア！</button>' +
+      '<button class="btn btn-sub" id="dl">画像を保存</button>' +
       '<button class="btn btn-primary" id="again">もう一度、人生をやり直す</button>' +
       '<button class="btn btn-sub" id="book">図鑑を見る</button>' +
       (AG ? '' : '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#jinsei">🏠 アテラボのホームへ</a>') +
@@ -214,17 +215,18 @@
       '</div>' + (AG ? AG.foot(ROOT) : '');
     const dataUrl = drawCard(s, best, rate);
     document.getElementById('card').src = dataUrl;
-    document.getElementById('share').onclick = () => {
-      const url = location.origin + location.pathname + '?ref=x_share';
-      const text = sc.shareText(s, eng);
-      track('share', { ending: e.id });
-      window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
-    };
-    document.getElementById('dl').onclick = () => {
-      const a = document.createElement('a');
-      a.href = dataUrl; a.download = sc.id + '-result.png'; a.click();
-      track('download');
-    };
+    const shareText = sc.shareText(s, eng);
+    const shareUrl = location.origin + location.pathname + '?ref=x_share';
+    const onShare = () => track('share', { ending: e.id });
+    if (SH) {
+      SH.bind({
+        share: document.getElementById('share'), save: document.getElementById('dl'), dataUrl: dataUrl, fileName: sc.id + '-result.png',
+        text: shareText, url: shareUrl, onShare: onShare, onSave: () => track('download'),
+      });
+    } else { // atelabo-share.js が読めなかった時は、Xの投稿画面だけ開く（画像は長押しで保存できる）
+      document.getElementById('dl').remove();
+      document.getElementById('share').onclick = () => { onShare(); window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText + '\n' + shareUrl), '_blank', 'noopener'); };
+    }
     document.getElementById('again').onclick = () => { state = eng.newGame(); save(SAVE, state); track('start', { replay: 1 }); showPlay(); };
     document.getElementById('book').onclick = showBook;
     document.getElementById('top').onclick = showTitle;
