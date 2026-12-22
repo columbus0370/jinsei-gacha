@@ -91,3 +91,14 @@ GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイ�
 読み込む順番は `catalog.js` → `assets/atelabo-game.js` → 各エンジンの `ui.js`。`atelabo-game.js` が読めなかった時は、各エンジンが今までの素朴な見た目で出す。スロットと相槌タイムカードは作品ごとの世界観を優先して、ホームへ戻るボタンだけ共通にしている。
 
 育成スロットに「毎ターンの行動」を足すときは、`scenario.js` に `actions`（出すカード）・`act`（効果）・`gauge`（体力など）を書く。最終判定の前に選ばせるときは `beforeJudge` と `submit`。どちらも書かなければ従来どおり1ボタンで動く（例：`slot/juken/`）。`node tools/slot-sim.js slot/juken 3000` で遊び方ごとの合格率が出る。`slot/engine/` や `scenario.js` を変えたら、各 `index.html` の `?v=` の日付も変える（古い版との混在防止）。
+
+## ミニゲーム「フリーハンド都道府県」（`mini/freehand/`）
+
+| パス | 中身 |
+| --- | --- |
+| `index.html` | 画面・結果画像・シェア（スマホは共有メニューに画像と文を渡す） |
+| `logic.js` | 採点（甘さは `BASE`・`EASY`・`CURVE`・`FULL`。変えたら `node tools/freehand-sim.js` で点数の分布を見る） |
+| `titles.js` | 地方と称号の一覧（称号はここに足す） |
+| `prefs.js` | 県の形。Natural Earth（パブリックドメイン・商用可）から `tools/freehand-prefs.js` で生成 |
+
+記録は端末の中（localStorage の `freehand-pref-v1`）だけに残る。県の番号や点数の基準を変えると、遊んだ人の称号が変わるので注意。

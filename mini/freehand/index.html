@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>フリーハンド都道府県｜アテラボ</title>
+<meta name="description" content="ランダムで出た都道府県の形を、記憶だけで30秒で描くミニゲーム。県ごとの最高%を記録して、「九州の豪族」などの称号を集めよう。">
+<meta property="og:title" content="フリーハンド都道府県">
+<meta property="og:site_name" content="アテラボ">
+<meta property="og:type" content="website">
+<meta property="og:description" content="ランダムで出た都道府県の形を、記憶だけで30秒で描くミニゲーム。県ごとの最高%を記録して、「九州の豪族」などの称号を集めよう。">
+<meta property="og:url" content="https://atelabo.com/mini/freehand/">
+<meta property="og:image" content="https://atelabo.com/mini/freehand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2E86DE">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="../../assets/atelabo-home.css">
+<style>
+/* アテラボ共通の「濃紺フチ＋ステッカー風＋極太丸ゴシック」に、海の青を足した1つの配色（明暗テーマ共通） */
+:root{color-scheme:light;--ink:#22264B;--sun:#FFD93B;--cream:#FBF8EE;--sea:#2E86DE;--deep:#1F6FC2;--red:#E5402F;--muted:#5E6278;
+  --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 16px/1.6 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+main{max-width:480px;min-height:100dvh;margin:0 auto;padding:14px 16px 18px;display:flex;flex-direction:column}
+button,.btn{font:900 17px/1.3 var(--font);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:999px;min-height:50px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{background:#C9DDF3;color:#5B6C93;box-shadow:0 4px 0 var(--ink);cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:var(--sun);min-height:64px;font-size:21px}
+.x{background:#000;color:#fff}.shr{background:#C8321F;color:#fff}.line{background:#06C755}
+.row .go{font-size:19px;padding:8px 6px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+
+/* ホーム */
+#home{gap:10px}#home .atelabo-home-row{margin:0}.atelabo-home.wide{min-height:50px;border-radius:999px;border-width:3px;margin:0;box-shadow:0 4px 0 var(--ink)}
+#home h1{color:#fff;font-size:clamp(34px,10.4vw,50px);line-height:1.08;font-weight:900;paint-order:stroke;-webkit-text-stroke:9px var(--ink);text-align:center}
+#home .lead{color:#fff;font-weight:800;text-align:center}
+#map{flex:1 1 300px;min-height:240px;width:100%;display:block}
+#home .tally{color:#fff;font-weight:800;font-size:15px;text-align:center}
+
+
+/* お絵描き */
+#play{gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}
+.head h2{font-size:38px;line-height:1.1;font-weight:900}
+.head p{font-weight:800;font-size:14px;line-height:1.4}
+#sec{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.4em;text-align:right}
+.bar{height:16px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
+.hurry .bar i{background:var(--red)}
+.paper{position:relative;width:min(100%,calc(100dvh - 262px));min-width:min(100%,260px);aspect-ratio:1;margin:0 auto;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pad{touch-action:none;cursor:crosshair}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--sun);text-align:center}
+#cover b{font-size:clamp(44px,14vw,64px);line-height:1.15;font-weight:900}
+#cover span{font-weight:800}
+#hint{position:absolute;left:0;right:0;top:46%;text-align:center;color:var(--muted);font-weight:800;pointer-events:none}
+.tip{color:#fff;font-size:14px;font-weight:800;text-align:center}
+
+/* 結果 */
+#result{gap:12px}
+#result .paper{width:min(100%,calc(100dvh - 372px));min-width:min(100%,262px)}
+.score{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:#fff}
+.score p{font-weight:800;line-height:1.35}
+.score h2{font-size:22px;line-height:1.25;font-weight:900}
+.score output{flex:none;padding-right:3px;font-size:76px;line-height:.9;font-weight:900;color:var(--sun);-webkit-text-stroke:10px var(--ink);paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score small{font-size:34px}.score .full{font-size:60px}
+.key{position:absolute;left:12px;bottom:8px;right:12px;display:flex;justify-content:space-between;font-size:14px;font-weight:800}
+.key .me{color:var(--red)}.key .real{color:var(--deep)}
+.near{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;font-weight:800;font-size:15px;line-height:1.4}
+#near{display:flex;align-items:center;gap:10px}#near svg{width:40px;height:40px;flex:none}
+#prog{border-top:2px dashed #C9DDF3;margin-top:7px;padding-top:7px}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{flex:1;height:10px;border:2px solid var(--ink);border-radius:9px;background:#fff}.pips i.on{background:#6FD3A8}.pips i.gold{background:var(--sun)}
+/* 記録と称号 */
+#book{gap:14px;max-width:760px}
+#book .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#book h2{color:#fff;font-size:30px;line-height:1.1;font-weight:900}
+#book .top button{flex:none}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));color:#fff;font-weight:800;font-size:14px;text-align:center}
+.sum b{display:block;font-size:34px;line-height:1.1;font-weight:900;color:var(--sun);paint-order:stroke;-webkit-text-stroke:7px var(--ink)}
+.area{background:var(--cream);border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);padding:12px}
+.area h3{margin:0;font-size:20px;line-height:1.3;font-weight:900;display:flex;justify-content:space-between;align-items:baseline}
+.area h3 span{font-size:14px;font-weight:800;color:var(--muted)}
+.prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0}
+.prefs button{flex-direction:column;border-radius:14px;border-width:2px;box-shadow:0 2px 0 var(--ink);padding:6px 2px;font-size:14px;font-weight:800;min-height:98px;gap:1px}
+.prefs button svg,.prefs button em{width:38px;height:38px;font:900 28px/38px var(--font);color:#9AA6BF}
+.prefs b{font-size:18px;line-height:1.1;font-weight:900}
+.ttl{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:2px dashed #D9D4C2;font-weight:800;line-height:1.35}
+.ttl div{flex:1}.ttl b{display:block;font-size:17px;font-weight:900}.ttl small{font-size:13px;color:var(--muted)}
+.ttl.no b{color:var(--muted)}
+.ttl>span{flex:none;font-size:14px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;background:#fff}.ttl.yes>span{background:var(--sun)}
+#got{text-align:center;background:var(--sun)}#got h2{font-size:18px;font-weight:900}#gotlist b{display:block;font-size:34px;line-height:1.2;font-weight:900;margin-top:10px}#gotlist small{font-size:14px;font-weight:800}
+#got .row{margin-top:18px}
+dialog{border:3px solid var(--ink);border-radius:24px;background:var(--cream);color:var(--ink);padding:16px;width:min(420px,calc(100vw - 28px));font:inherit}
+dialog::backdrop{background:rgba(34,38,75,.65)}
+dialog img{display:block;max-width:100%;max-height:min(46vh,420px);margin-inline:auto;border-radius:14px;border:2px solid var(--ink);margin-bottom:12px}
+dialog p{font-size:14px;font-weight:800;text-align:center;margin-bottom:12px}
+dialog .row{margin-top:10px}
+@media(min-width:760px){
+  #home{max-width:1080px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:40px;padding:24px}
+  #home>*{grid-column:2}#home .atelabo-home-row{grid-row:1;justify-content:flex-end}#home h1{grid-row:2}#home .lead{grid-row:3}#tally{grid-row:4}#start{grid-row:5}#tobook{grid-row:6}#map{grid-column:1;grid-row:1/8;height:calc(100dvh - 48px)}
+}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=freehand_head#mini">🏠 アテラボ</a></div>
+  <h1>フリーハンド<br>都道府県</h1>
+  <p class="lead">出た県の形を、記憶だけで30秒で描く。</p>
+  <svg id="map" role="img" aria-label="描いた県から色がつく日本地図"></svg>
+  <p class="tally" id="tally"></p>
+  <button class="go" id="start">ランダムで県を出す</button>
+  <button id="tobook">記録と称号・県をえらぶ</button>
+</main>
+
+<main id="play" hidden>
+  <div class="head"><div><p id="pnote"></p><h2 id="pname"></h2></div><div id="sec" aria-label="残り秒数">30</div></div>
+  <div class="bar"><i id="left"></i></div>
+  <div class="paper"><canvas id="pad" aria-label="ここに県の形を描く"></canvas><p id="hint">ここに輪郭を描く</p>
+    <div id="cover"><span id="covtop">お題は</span><b id="roll"></b><span id="covend"></span></div></div>
+  <p class="tip">分けて描いてOK。すき間は自動でつなぐ</p>
+  <div class="row"><button id="undo">1つ戻す</button><button id="clear">全部消す</button></div>
+  <button class="go" id="done">できた！</button>
+</main>
+
+<main id="result" hidden>
+  <div class="score"><div><p id="rname"></p><h2 id="rtitle"></h2></div><output id="rscore"></output></div>
+  <div class="paper"><canvas id="view"></canvas><div class="key"><span class="me">赤：あなたの絵</span><span class="real">青：本物</span></div></div>
+  <div class="near"><div id="near"></div><div id="prog"></div></div>
+  <div class="row"><button class="go shr" id="share">結果をシェア！</button><button class="go" id="next">次の県を描く</button></div>
+  <div class="row"><button id="again">もう一度描く</button><button id="rbook">記録と称号</button></div>
+  <button id="back">日本地図にもどる</button>
+  <a class="atelabo-home wide" href="../../?ref=freehand#mini">🏠 アテラボのホームへ</a>
+</main>
+
+<main id="book" hidden>
+  <div class="top"><h2>記録と称号</h2><button id="bback">もどる</button></div>
+  <div class="sum" id="sum"></div>
+  <div class="row"><button class="go shr" id="bshare">日本地図をシェア！</button></div>
+  <div id="areas" style="display:grid;gap:14px"></div>
+</main>
+
+<dialog id="got" aria-label="称号を手に入れた">
+  <h2>称号を手に入れた！</h2><div id="gotlist"></div>
+  <div class="row"><button id="gshare" class="shr">シェア！</button><button id="gok">つづける</button></div>
+</dialog>
+
+<dialog id="dlg" aria-label="シェア">
+  <img id="card" alt="シェア用の画像">
+  <p id="dnote"></p>
+  <div class="row"><button id="save">① 画像を保存</button><a class="btn x" id="tweet" target="_blank" rel="noopener">② Xで投稿</a></div>
+  <div class="row"><a class="btn line" id="toline" target="_blank" rel="noopener">LINEで送る</a><button id="copy">文をコピー</button></div>
+  <div class="row"><button id="close">とじる</button></div>
+</dialog>
+
+<script src="prefs.js"></script>
+<script src="logic.js"></script>
+<script src="titles.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const LIMIT = 30, INK = '#22264B', RED = '#E5402F', KEY = 'freehand-pref-v1';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RANKS = [[98, '伊能忠敬の生まれ変わり'], [90, '国土地理院の関係者'], [80, '歩く地図帳'], [70, '地元の人も納得'], [55, 'だいたい合ってる'], [35, '雰囲気だけは県'], [18, '県境あらそい中'], [1, '未知の島を発見'], [0, '県、消滅']];
+const titleOf = (s) => RANKS.find((t) => s >= t[0])[1];
+const colorOf = (s) => s >= GOLD ? '#FFD93B' : s >= PASS ? '#6FD3A8' : '#F7A8B8';
+
+// 記録（この端末の中だけ）
+let mem = { best: {}, bag: [] };
+try { const m = JSON.parse(localStorage.getItem(KEY)); if (m && m.best) mem = { best: m.best, bag: m.bag || [], low: !!m.low }; } catch (e) {}
+const owned = () => TITLES.filter((t) => t.has(mem));
+const passed = () => Object.values(mem.best).filter((v) => v >= PASS).length;
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+
+// 山札が一巡するまで同じ県を出さない。47県を描き終えたら、70%未満（なければ90%未満）の県だけを出す
+function draw47() {
+  if (!mem.bag.length) {
+    const all = PREFS.map((p) => p.id), left = (n) => all.filter((i) => !(mem.best[i] >= n));
+    mem.bag = left(PASS).length ? left(PASS) : left(GOLD).length ? left(GOLD) : all;
+    if (all.some((i) => mem.best[i] == null)) mem.bag = all;
+    for (let i = mem.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mem.bag[i], mem.bag[j]] = [mem.bag[j], mem.bag[i]]; }
+  }
+  const id = mem.bag.pop(); keep();
+  return PREFS.find((p) => p.id === id);
+}
+
+function show(id) { ['home', 'play', 'result', 'book'].forEach((s) => { $(s).hidden = s !== id; }); scrollTo(0, 0); }
+
+/* ---------- ホーム ---------- */
+const KX = Math.cos(37 * Math.PI / 180);
+function pathOf(p) {
+  // 沖縄だけ、左上の空いた海へ移す
+  const c = p.id === 47 ? [130.6, 41.6] : p.c;
+  return p.p.map((a) => { let s = ''; for (let i = 0; i < a.length; i += 2) s += (i ? 'L' : 'M') + ((c[0] + a[i] / 1000) * KX * 100).toFixed(1) + ' ' + (-(c[1] + a[i + 1] / 1000) * 100).toFixed(1); return s + 'Z'; }).join('');
+}
+function home() {
+  // 描いていない県の境目は見せない（答えが見えてしまうため）
+  const ds = PREFS.map((p) => [pathOf(p), mem.best[p.id]]), all = ds.map((d) => d[0]).join('');
+  $('map').innerHTML = '<path d="' + all + '" transform="translate(0 9)" fill="#22264B" stroke="#22264B" stroke-width="13" stroke-linejoin="round"/>' +
+    '<path d="' + all + '" fill="#22264B" stroke="#22264B" stroke-width="13" stroke-linejoin="round"/><path d="' + all + '" fill="#FBF8EE" stroke="#FBF8EE" stroke-width="3"/>' +
+    ds.filter((d) => d[1] != null).map((d) => '<path d="' + d[0] + '" fill="' + colorOf(d[1]) + '" stroke="#22264B" stroke-width="4" stroke-linejoin="round"/>').join('') +
+    '<path d="M10340 -4095 H10520 V-4225" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/>';
+  $('tally').textContent = Object.keys(mem.best).length ? '70%以上 ' + passed() + '/47県　称号 ' + owned().length + '/' + TITLES.length + '個' : '地方をぜんぶ70%以上にすると、称号がもらえる。';
+  show('home');
+  const b = $('map').getBBox();
+  $('map').setAttribute('viewBox', [b.x - 12, b.y - 12, b.width + 24, b.height + 30].join(' '));
+}
+
+/* ---------- お絵描き ---------- */
+let pref, strokes = [], cur = null, end = 0, raf = 0, wait = 0, live = false, last = null;
+const pad = $('pad'), pc = pad.getContext('2d');
+function fit(cv) { const d = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth; cv.width = cv.height = Math.round(w * d); cv.getContext('2d').setTransform(d, 0, 0, d, 0, 0); return w; }
+function grid(c, w) { c.clearRect(0, 0, w, w); c.strokeStyle = '#E3EDF7'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 10; i++) { const q = Math.round(w * i / 10) + .5; c.moveTo(q, 0); c.lineTo(q, w); c.moveTo(0, q); c.lineTo(w, q); } c.stroke(); }
+function line(c, s, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); s.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
+// 線は紙の幅を1とした座標で持つ（画面の大きさが変わっても絵がずれない）
+let W = 0;
+function paint() { grid(pc, W); strokes.forEach((s) => line(pc, s.map((p) => [p[0] * W, p[1] * W]), 5, RED)); $('hint').hidden = strokes.length > 0; $('undo').disabled = $('clear').disabled = !strokes.length; }
+const at = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+pad.addEventListener('pointerdown', (e) => { if (!live || cur || e.button) return; e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) {} cur = { id: e.pointerId, s: [at(e)] }; strokes.push(cur.s); paint(); });
+pad.addEventListener('pointermove', (e) => {
+  if (!cur || e.pointerId !== cur.id) return;
+  const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  (ev.length ? ev : [e]).forEach((q) => { const p = at(q), l = cur.s[cur.s.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .004) { cur.s.push(p); line(pc, [l, p].map((v) => [v[0] * W, v[1] * W]), 5, RED); } });
+});
+const lift = (e) => { if (cur && e.pointerId === cur.id) { if (cur.s.length < 2) strokes.pop(); cur = null; paint(); } };
+pad.addEventListener('pointerup', lift); pad.addEventListener('pointercancel', lift);
+$('undo').addEventListener('click', () => { if (live && !cur) { strokes.pop(); paint(); } });
+$('clear').addEventListener('click', () => { if (live && !cur) { strokes = []; paint(); } });
+$('done').addEventListener('click', () => finish());
+
+function begin(p, spin) {
+  pref = p; strokes = []; cur = null; live = false; clearTimeout(wait); cancelAnimationFrame(raf);
+  show('play'); W = fit(pad); paint();
+  $('play').classList.remove('hurry'); $('left').style.transform = 'none'; $('sec').textContent = LIMIT;
+  $('pname').textContent = '？？？'; $('pnote').textContent = 'お題'; $('done').disabled = true;
+  $('cover').hidden = false; $('covend').textContent = '';
+  let n = spin && !calm ? 14 : 0;
+  const tick = () => {
+    if (n > 0) { $('roll').textContent = PREFS[Math.floor(Math.random() * 47)].name; wait = setTimeout(tick, 50 + (14 - n) * 9); n--; return; }
+    $('roll').textContent = $('pname').textContent = p.name;
+    $('pnote').textContent = p.note || 'この県の形は？'; $('covend').textContent = p.note || '';
+    wait = setTimeout(go, p.note ? 1700 : 1200);
+  };
+  tick();
+}
+function go() { $('cover').hidden = true; $('done').disabled = false; live = true; end = performance.now() + LIMIT * 1000; raf = requestAnimationFrame(clock); }
+function clock(t) {
+  const l = Math.max(0, end - t) / 1000, s = Math.ceil(l);
+  if ($('sec').textContent !== String(s)) $('sec').textContent = s;
+  $('left').style.transform = 'scaleX(' + Math.min(1, l / LIMIT) + ')';
+  $('play').classList.toggle('hurry', l <= 7);
+  if (l <= 0) finish(); else raf = requestAnimationFrame(clock);
+}
+
+/* ---------- 結果 ---------- */
+function finish() {
+  if (!live) return;
+  live = false; cur = null; cancelAnimationFrame(raf);
+  const used = strokes.filter((s) => s.length > 1), r = Logic.judge(used, pref, PREFS), score = r ? r.score : 0;
+  last = { pref: pref, strokes: used, r: r, score: score, title: titleOf(score) };
+  const had = owned(), old = mem.best[pref.id], rec = old == null || old < score;
+  if (rec) mem.best[pref.id] = score;
+  if (score < 10) mem.low = true;
+  keep();
+  const fresh = owned().filter((t) => !had.includes(t));
+  $('rname').textContent = pref.name + (old == null ? '　初記録！' : rec ? '　自己ベスト更新！（前は' + old + '%）' : '　自己ベスト' + old + '%'); $('rtitle').textContent = last.title;
+  $('near').innerHTML = r ? icon(r.near) + '<span></span>' : '<span></span>';
+  $('near').querySelector('span').textContent = nearText(last);
+  progress(pref); $('rscore').className = score > 99 ? 'full' : '';
+  prep(() => card(last), shareText(last), 'freehand-' + pref.id + '-' + score);
+  show('result');
+  const w = fit($('view')), c = $('view').getContext('2d'), t0 = performance.now(), T = calm ? 1 : 1300;
+  const step = (t) => {
+    if (last.r !== r || $('result').hidden) return;
+    const k = Math.min(1, Math.max(0, (t - t0) / T)), e = 1 - Math.pow(1 - k, 3);
+    grid(c, w); overlay(c, 0, 0, w, last, e);
+    $('rscore').innerHTML = Math.round(score * e) + '<small>%</small>';
+    if (k < 1) requestAnimationFrame(step); else if (fresh.length) got(fresh);
+  };
+  requestAnimationFrame(step);
+}
+// いま描いた県の地方が、称号まであと何県か
+function progress(p) {
+  const g = REGIONS.find((x) => x.ids.includes(p.id)), n = (v) => g.ids.filter((i) => mem.best[i] >= v).length, a = n(PASS), b = n(GOLD), all = g.ids.length;
+  $('prog').innerHTML = (a < all ? g.name + '：あと' + (all - a) + '県を70%以上で「' + g.t70 + '」' : b < all ? g.name + '：あと' + (all - b) + '県を90%以上で「' + g.t90 + '」' : g.name + '：完全制覇「' + g.t90 + '」') +
+    '<div class="pips">' + g.ids.map((i) => '<i class="' + (mem.best[i] >= GOLD ? 'on gold' : mem.best[i] >= PASS ? 'on' : '') + '"></i>').join('') + '</div>';
+}
+function got(list) {
+  $('gotlist').innerHTML = list.map((t) => '<b>' + t.name + '</b><small>' + t.how + '</small>').join('');
+  const n = list[0].name;
+  got.kit = kit(() => mapCard(n), '称号「' + n + '」を手に入れた！\n' + '（条件：' + list[0].how + '）\n' + mapText(), 'freehand-title');
+  $('got').showModal();
+}
+
+/* ---------- 記録と称号 ---------- */
+let from = 'home';
+function book() {
+  const row = (t) => { const y = t.has(mem); return '<div class="ttl ' + (y ? 'yes' : 'no') + '"><div><b>' + t.name + '</b><small>' + t.how + '</small></div><span>' + (y ? '獲得' : t.now(mem) + '/' + t.max) + '</span></div>'; };
+  const chip = (i) => { const p = PREFS[i - 1], v = mem.best[i]; return '<button data-p="' + i + '" aria-label="' + p.name + 'を描く"' + (v == null ? '' : ' style="background:' + colorOf(v) + '"') + '>' + (v == null ? '<em>？</em>' : icon(p, '#fff')) + p.name + '<b>' + (v == null ? '－' : v + '%') + '</b></button>'; };
+  const v = Object.values(mem.best);
+  $('sum').innerHTML = '<div><b>' + passed() + '/47</b>70%以上の県</div><div><b>' + owned().length + '/' + TITLES.length + '</b>称号</div><div><b>' + (v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + '%' : '－') + '</b>描いた県の平均</div>';
+  $('areas').innerHTML = REGIONS.map((g) => '<section class="area"><h3>' + g.name + '<span>県を押すと描ける</span></h3><div class="prefs">' + g.ids.map(chip).join('') + '</div>' + TITLES.filter((t) => t.ids === g.ids).map(row).join('') + '</section>').join('') +
+    ['全国の称号', 'テーマの称号', 'おまけの称号'].map((k) => '<section class="area"><h3>' + k + '</h3>' + TITLES.filter((t) => t.group === k).map(row).join('') + '</section>').join('');
+  book.kit = kit(() => mapCard(), mapText(), 'freehand-map');
+  show('book');
+}
+$('areas').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) begin(PREFS[b.dataset.p - 1], false); });
+$('tobook').addEventListener('click', () => { from = 'home'; book(); });
+$('rbook').addEventListener('click', () => { from = 'result'; book(); });
+$('bback').addEventListener('click', () => { if (from === 'result') show('result'); else home(); });
+$('gok').addEventListener('click', () => $('got').close());
+
+function nearText(l) {
+  if (!l.r) return '白紙でした。線を1周ぶん描くと採点できます。';
+  return l.r.near === l.pref ? '47都道府県の中で、ちゃんと' + l.pref.name + 'にいちばん似ています。' : l.score >= 70 ? l.pref.name + 'にかなり近い形です。ただ、' + l.r.near.name + 'にも似ています。' : l.pref.name + 'のつもりが、いちばん似ているのは' + l.r.near.name + 'でした。';
+}
+function icon(p, col) {
+  const s = Logic.prefShape(p), q = s.polys.flat(), xs = q.map((v) => v[0]), ys = q.map((v) => v[1]);
+  const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y, m = Math.max(w, h), o = m * .06;
+  return '<svg aria-hidden="true" viewBox="' + [x - (m - w) / 2 - o, y - (m - h) / 2 - o, m + 2 * o, m + 2 * o].join(' ') + '"><path fill="' + (col || '#FFD93B') + '" stroke="#22264B" stroke-width="' + m * .045 + '" stroke-linejoin="round" d="' + s.polys.map((r) => 'M' + r.map((v) => v[0].toFixed(0) + ' ' + v[1].toFixed(0)).join('L') + 'Z').join('') + '"/></svg>';
+}
+// 描いた絵と本物を、同じ場所に重ねて描く。e=本物が現れる度合い
+function overlay(c, X, Y, w, l, e) {
+  const sh = Logic.prefShape(l.pref), pl = l.r && l.r.place;
+  const co = pl ? Math.cos(pl.a) * pl.s : 1, si = pl ? Math.sin(pl.a) * pl.s : 0;
+  const put = (p) => { if (!pl) return p; const x = p[0] - pl.ox, y = p[1] - pl.oy; return [x * co - y * si + pl.x, x * si + y * co + pl.y]; };
+  const real = sh.polys.map((r) => r.map(put)), pts = real.flat().concat(l.r ? l.strokes.flat() : []);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min(w * .86 / (x1 - x0), w * .78 / (y1 - y0)), dx = X + w / 2 - (x0 + x1) / 2 * k, dy = Y + w * .47 - (y0 + y1) / 2 * k;
+  const to = (p) => [p[0] * k + dx, p[1] * k + dy];
+  const area = (rs) => { c.beginPath(); rs.forEach((r) => { r.map(to).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }); };
+  c.save(); c.globalAlpha = e; c.lineJoin = 'round';
+  area(real); c.fillStyle = '#9CCBF7'; c.fill(); c.strokeStyle = '#1F6FC2'; c.lineWidth = w * .009; c.stroke();
+  if (sh.lake) { area([sh.lake.map(put)]); c.fillStyle = '#fff'; c.fill(); c.lineWidth = w * .004; c.stroke(); }
+  c.restore();
+  if (!l.r) return;
+  area(l.r.polys); c.save(); c.globalAlpha = .16; c.fillStyle = RED; c.fill(); c.restore();
+  l.strokes.forEach((s) => line(c, s.map(to), w * .015, RED));
+}
+$('next').addEventListener('click', () => begin(draw47(), true));
+$('start').addEventListener('click', () => begin(draw47(), true));
+$('again').addEventListener('click', () => begin(last.pref, false));
+$('back').addEventListener('click', home);
+
+/* ---------- シェア ---------- */
+const TAG = '#フリーハンド都道府県\n' + location.origin + location.pathname + '?ref=share';
+const mapText = () => '47都道府県のうち' + passed() + '県を、記憶だけで70%以上の形に描けた。\n称号は' + owned().length + '個。\n' + TAG;
+const shareText = (l) => l.pref.name + 'を記憶だけで描いたら、一致率' + l.score + '%だった。\n' + (l.r && l.r.near !== l.pref ? (l.score >= 70 ? 'でも' + l.r.near.name + 'にも似ている。\n' : 'いちばん似ているのは' + l.r.near.name + '。\n') : '') + '称号「' + l.title + '」\n' + TAG;
+function card(l) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily; cv.width = 1080; cv.height = 1350;
+  const txt = (s, x, y, px, col, al, max) => { c.font = '900 ' + px + 'px ' + F; c.textAlign = al || 'left'; c.lineJoin = 'round'; if (col === '#FFD93B') { c.strokeStyle = INK; c.lineWidth = px * .14; c.strokeText(s, x, y, max); } c.fillStyle = col; c.fillText(s, x, y, max); };
+  c.fillStyle = '#2E86DE'; c.fillRect(0, 0, 1080, 1350);
+  txt(l.pref.name + 'を記憶だけで描いた', 60, 108, 52, '#fff', 'left', 960);
+  txt(l.title, 60, 216, 56, '#fff', 'left', 560);
+  txt(l.score + '%', 1020, 262, 170, '#FFD93B', 'right');
+  c.fillStyle = INK; c.beginPath(); c.roundRect(60, 312, 960, 852, 44); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(68, 312, 944, 836, 38); c.fill();
+  c.save(); c.clip(); overlay(c, 122, 318, 836, l, 1); c.restore();
+  txt('赤：描いた絵', 104, 1120, 32, RED); txt('青：本物', 976, 1120, 32, '#1F6FC2', 'right');
+  txt(l.r ? (l.r.near === l.pref ? 'ちゃんと' + l.pref.name + 'にいちばん似ている' : l.score >= 70 ? l.r.near.name + 'にも似ている' : 'いちばん似ているのは ' + l.r.near.name) : '白紙で提出', 540, 1234, 46, '#fff', 'center', 960);
+  txt('フリーハンド都道府県｜atelabo.com', 540, 1304, 34, '#fff', 'center');
+  return cv;
+}
+// 記録の日本地図の画像。name=手に入れた称号
+function mapCard(name) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily; cv.width = 1080; cv.height = 1350;
+  const txt = (s, x, y, px, col, al, max) => { c.font = '900 ' + px + 'px ' + F; c.textAlign = al || 'center'; c.lineJoin = 'round'; if (col !== '#fff') { c.strokeStyle = INK; c.lineWidth = px * .16; c.strokeText(s, x, y, max); } c.fillStyle = col; c.fillText(s, x, y, max); };
+  const top = owned().slice().reverse().find((t) => t.group === '地方の称号') || owned().slice(-1)[0], t = name || (top && top.name);
+  c.fillStyle = '#2E86DE'; c.fillRect(0, 0, 1080, 1350);
+  txt(name ? '称号を手に入れた！' : '記憶だけで描いた日本', 540, 100, 48, '#fff');
+  txt(t || 'まだ無名の旅人', 540, 222, 104, '#FFD93B', 'center', 980);
+  // 地図（ホームの地図と同じ座標）を、幅と高さに収める
+  const ds = PREFS.map((p) => [new Path2D(pathOf(p)), mem.best[p.id]]), b = [10275, -4555, 1405, 1460], k = Math.min(960 / b[2], 860 / b[3]);
+  c.save(); c.translate(540 - (b[0] + b[2] / 2) * k, 700 - (b[1] + b[3] / 2) * k); c.scale(k, k); c.lineJoin = 'round';
+  c.strokeStyle = c.fillStyle = INK; c.lineWidth = 14; ds.forEach((d) => { c.stroke(d[0]); });
+  c.strokeStyle = c.fillStyle = '#FBF8EE'; c.lineWidth = 3; ds.forEach((d) => { c.fill(d[0]); c.stroke(d[0]); });
+  c.strokeStyle = INK; c.lineWidth = 4; ds.forEach((d) => { if (d[1] != null) { c.fillStyle = colorOf(d[1]); c.fill(d[0]); c.stroke(d[0]); } });
+  c.restore();
+  txt(passed() + '/47県', 290, 1215, 76, '#FFD93B'); txt('70%以上', 290, 1262, 32, '#fff');
+  txt(owned().length + '/' + TITLES.length + '個', 790, 1215, 76, '#FFD93B'); txt('称号', 790, 1262, 32, '#fff');
+  txt('フリーハンド都道府県｜atelabo.com', 540, 1320, 32, '#fff');
+  return cv;
+}
+
+// 共有メニューはボタンを押した直後しか開けないので、画像は先に作っておく
+const GLYPHS = [...new Set(PREFS.map((p) => p.name).join('') + TITLES.map((t) => t.name).join('') + RANKS.map((t) => t[1]).join('') + 'ちゃんとにいちばん似ている白紙で提出赤青描いた絵本物：｜アテラボを記憶だけで%0123456789/個称号手入れ！以上日本まだ無名の旅人フリーハンド都道府県atelo.cm')].join('');
+let fonts = null;
+const ready = () => fonts || (fonts = Promise.race([document.fonts.load('900 40px "M PLUS Rounded 1c"', GLYPHS).catch(() => {}), new Promise((f) => setTimeout(f, 3000))]));
+function kit(make, text, name) {
+  const k = { text: text, file: null };
+  k.done = ready().then(() => new Promise((f) => { const cv = make(); k.src = cv.toDataURL('image/png'); cv.toBlob((b) => { k.blob = b; k.file = new File([b], name + '.png', { type: 'image/png' }); f(); }, 'image/png'); }));
+  return k;
+}
+const prep = (make, text, name) => { last.kit = kit(make, text, name); };
+let now = null;
+const phone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const canShare = (d) => !!(navigator.share && navigator.canShare && navigator.canShare(d));
+// スマホは共有メニューに画像と文（リンク入り）をまとめて渡す。リンクを url で別に渡すと画像か文が落ちるアプリがある。
+// 使えない所（PC・アプリ内ブラウザ）では、画像を保存して投稿する画面を出す（穴あけ折り紙と同じ）
+async function send(k) {
+  if (!k.file) await k.done;
+  const data = { files: [k.file], text: k.text };
+  if (phone && canShare(data)) {
+    try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  now = k; $('card').src = k.src; $('copy').textContent = '文をコピー';
+  $('tweet').href = 'https://x.com/intent/post?text=' + encodeURIComponent(k.text);
+  $('toline').href = 'https://line.me/R/share?text=' + encodeURIComponent(k.text);
+  $('dnote').textContent = phone ? '画像は長押しで保存できます。' : '保存した画像を、投稿画面に追加してください。';
+  if ($('got').open) $('got').close();
+  if (!$('dlg').open) $('dlg').showModal();
+}
+$('share').addEventListener('click', () => send(last.kit));
+$('bshare').addEventListener('click', () => send(book.kit));
+$('gshare').addEventListener('click', () => send(got.kit));
+$('close').addEventListener('click', () => $('dlg').close());
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(now.text); $('copy').textContent = 'コピーした'; } catch (e) { $('copy').textContent = 'コピー不可'; } });
+// 画像の保存。iPhone は共有シートから写真に入れる。アプリ内ブラウザは長押し。PC・Android はダウンロード
+$('save').addEventListener('click', async () => {
+  const ua = navigator.userAgent, ios = phone && !/Android/.test(ua), d = { files: [now.file] };
+  if (ios && canShare(d)) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (ios || /; wv\)|Line\/|Twitter|Instagram|FBAN|FBAV/i.test(ua)) { $('dnote').textContent = '上の画像を長押しして保存してください。'; return; }
+  const u = URL.createObjectURL(now.blob), a = document.createElement('a');
+  a.href = u; a.download = now.file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  $('dnote').textContent = '保存しました。投稿画面に画像を追加してください。';
+});
+
+addEventListener('resize', () => { if (!$('play').hidden) { W = fit(pad); paint(); } else if (!$('result').hidden && last) { const w = fit($('view')), c = $('view').getContext('2d'); grid(c, w); overlay(c, 0, 0, w, last, 1); } });
+home();
+}
+</script>
+</body>
+</html>
