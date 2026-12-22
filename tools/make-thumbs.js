@@ -19,6 +19,7 @@ const THUMBS = {
   nenshu: { from: 'ateru/nenshu/og.png' },
   anaake: { from: 'mini/anaake/og.png' },
   aizuchi: { from: 'mini/aizuchi/og.png' },
+  hanbun: { from: 'mini/hanbun/og.png' }, // og.png は tools/make-hanbun-og.js で作る
   mebunryo: { from: 'mini/mebunryo/og.png' }, // もとは tools/make-mebunryo-og.js で作る
   smartphone: {
     bg: '#34C3B5', title: [[['スマホ', 'w']], [['時間', 'y'], ['当て', 'w']]],
