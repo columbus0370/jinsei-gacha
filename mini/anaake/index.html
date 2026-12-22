@@ -99,6 +99,41 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .stGrid button.done{background:#E6EAF8}
 .stGrid button.next{background:var(--al-sun)}
 .stGrid button.lock{border-style:dashed;border-color:#A9A28F;color:#7A7468;background:transparent;box-shadow:none;cursor:default}
+/* 遊び方を開くと時計が止まるので、その間は問題を隠す（止めたまま考えられると、タイムの競争が不公平になる） */
+body:has(#ovRules.show) #play{visibility:hidden}
+/* 全国ランキング（部品の見た目は相槌タイムカードとそろえる） */
+.online{text-align:left}
+.online .in{display:grid;grid-template-columns:1fr auto;gap:8px}
+.online input{font:inherit;font-weight:700;font-size:16px;border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff;-webkit-user-select:text;user-select:text}
+.online .in .btn{width:auto;min-height:48px;margin:0;padding:6px 18px;font-size:15px}
+.online .msg{display:block;height:auto;overflow:visible;padding:0;margin:8px 0 0;font-size:13px;font-weight:900;text-align:left;color:var(--muted)}
+.online .msg.ok{color:var(--good)}.online .msg.ng{color:var(--bad)}
+.online h3+.msg{margin-top:0}
+.online>.btn{min-height:44px;margin:10px 0 0;padding:6px 14px;font-size:14px}
+.sheet .online{margin:12px 0}
+@media (max-height:640px){#clearSheet:has(.online) .clearPat svg{width:96px;height:96px}}
+.rkEntry .btn{min-height:46px;margin:12px 0 0;font-size:15px}
+.rkEntry .note{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tabs button{min-height:44px;padding:6px 4px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:14px;line-height:1.3}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.rknav{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin:14px 0 10px;text-align:center}
+.rknav button{min-height:44px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:20px;line-height:1}
+.rknav button:active{transform:translateY(2px);box-shadow:none}
+.rknav button:disabled{opacity:.35;cursor:default}
+.rknav b{font-size:18px;font-weight:900}
+.rknav select{width:100%;min-height:44px;padding:4px 10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-weight:900;font-size:17px;text-align:center;text-align-last:center}
+.rkme{margin:0;min-height:1.6em;font-weight:900;text-align:center;font-size:14px;color:var(--bad)}
+.rklist{list-style:none;margin:10px 0 14px;padding:0;overflow:hidden}
+.rklist li{display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-bottom:1.5px dashed var(--line)}
+.rklist li:last-child{border-bottom:0}
+.rklist li.me{background:#fff0b8}
+.rklist .no{font-weight:900;font-size:18px;text-align:center}
+.rklist li:first-child .no{color:var(--bad)}
+.rklist .sc{font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.rklist .nm{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rklist .nm small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.rklist li.empty{display:block;text-align:center;padding:28px 8px;color:var(--muted);font-weight:700}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .hintGlow{animation:pulse 1s ease-in-out infinite}
 </style>
@@ -120,6 +155,8 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     <div class="panel today"><h3>今日のセット<span class="dateTag" id="homeDate"></span></h3>
       <div class="homeSet" id="homeSet"></div>
       <p class="note">4問・約4〜5分。毎日ちがう問題が出ます。</p>
+      <div class="rkEntry" id="rkHome" hidden><button class="btn btn-sub" id="btnRankDaily">今日のランキング</button>
+        <p class="note">4問の合計タイムで競います。ヒントを使うと対象外です。</p></div>
     </div>
   </div>
   <div data-al="foot"></div>
@@ -129,8 +166,23 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   <div data-al="head"><a class="atelabo-home" href="../../?ref=anaake_head#mini">🏠 アテラボ</a></div>
   <div class="m-page">
     <div class="m-top"><h2>難問100</h2><button class="btn btn-sub" id="btnStHome">もどる</button></div>
-    <div class="panel"><h3 id="stProg"></h3>順番に解放（次の問題＋2問先まで遊べます）。★＝最少の折り回数でクリア。</div>
+    <div class="panel"><h3 id="stProg"></h3>順番に解放（次の問題＋2問先まで遊べます）。★＝最少の折り回数でクリア。
+      <div class="rkEntry" id="rkStages" hidden><button class="btn btn-sub" id="btnRankHard">難問ランキング</button>
+        <p class="note">問題ごとに、最初に解いたタイムで競います。ヒントを使うと対象外です。</p></div></div>
     <div id="stList"></div>
+  </div>
+  <div data-al="foot"></div>
+</main>
+<!-- 全国ランキング -->
+<main class="app screen" id="rank">
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=anaake_head#mini">🏠 アテラボ</a></div>
+  <div class="m-page">
+    <div class="m-top"><div><h2>ランキング</h2><small>全国の上位50件</small></div><button class="btn btn-sub" id="btnRkBack">もどる</button></div>
+    <div class="tabs" role="tablist"><button id="rkTabD" role="tab" aria-controls="rkList">毎日のセット</button><button id="rkTabH" role="tab" aria-controls="rkList">難問100</button></div>
+    <div class="rknav"><button id="rkPrev">‹</button><div><b id="rkDay"></b><select id="rkStage" aria-label="難問の番号"></select></div><button id="rkNext">›</button></div>
+    <p class="rkme" id="rkMe" aria-live="polite"></p>
+    <ol class="panel rklist" id="rkList"></ol>
+    <p class="m-tip">登録できるのは、最初に解いた1回のタイムだけです。<br>ヒントを使った記録と練習は対象外です。</p>
   </div>
   <div data-al="foot"></div>
 </main>
@@ -169,6 +221,7 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     <canvas class="card-preview" id="card" width="720" height="900"></canvas>
     <button class="btn btn-share" id="btnShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg><span><b id="shareLabel">結果をシェア！</b><small id="shareSub"></small></span></button>
     <button class="btn btn-sub" id="btnSaveImg">画像を保存</button>
+    <div id="rkResult"></div>
     <button class="btn btn-primary" id="btnMore">別の問題をやる</button>
     <div class="m-row"><button class="btn btn-sub" id="btnResHard">難問100</button><button class="btn btn-sub" id="btnResHome">タイトルへ</button></div>
     <div class="panel"><h3>クリア時間</h3><table class="times" id="timesTable"></table></div>
@@ -553,7 +606,7 @@ function toast(t) {
   }
   var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { e.classList.remove('show'); }, 1800); }
 function show(screen) {
-  ['home', 'play', 'result', 'stages'].forEach(function (s) { $(s).classList.toggle('active', s === screen); });
+  ['home', 'play', 'result', 'stages', 'rank'].forEach(function (s) { $(s).classList.toggle('active', s === screen); });
   document.documentElement.classList.toggle('is-playing', screen === 'play'); window.scrollTo(0, 0);
   S.screen = screen; save(); syncTimer();
 }
@@ -1025,9 +1078,11 @@ function showClearHard() {
   var star = p.star ? '★ 最少の' + pz.min + '回で解けた！' : '☆ クリア（★は' + pz.min + '回で）';
   $('clearSheet').innerHTML = '<h2>難問 ' + (i + 1) + ' クリア</h2><div class="clearPat"><svg id="clearThumb" viewBox="0 0 100 100"></svg></div>' +
     '<p style="text-align:center"><b>' + star + '</b><br>⏱ ' + fmt(p.time) + (p.hint ? '　ヒント使用' : '') + '</p>' +
+    '<div id="rkClear"></div>' +
     '<div class="m-row"><button class="btn btn-sub" id="btnToList">一覧へ</button>' + (nextOk ? '<button class="btn btn-primary" id="btnNext">次の問題へ</button>' : '') + '</div>';
   drawThumb($('clearThumb'), pz.n, pz.target);
   $('ovClear').classList.add('show');
+  rkPanel($('rkClear'), 'hard:' + (i + 1), p.time, p.hint);
   $('btnToList').addEventListener('click', function () { $('ovClear').classList.remove('show'); goStages(); });
   if (nextOk) $('btnNext').addEventListener('click', function () { $('ovClear').classList.remove('show'); openStage(i + 1); });
 }
@@ -1080,7 +1135,7 @@ function startPuzzle() {
   var p = P(), pz = PZ();
   ui.cat = pz.types[0];
   ui.mode = (punchesOf(p).length || foldsOf(p).length >= pz.K) ? 'punch' : 'fold';
-  show('play'); buildTools();
+  show('play'); buildTools(); rkBegin();
   if (p.done) { renderCleared(); showClear(); return; }
   // 保存された手がすべてパンチ済み（不正解のまま）なら、広げた結果を表示
   if (punchesOf(p).length >= pz.P) {
@@ -1136,7 +1191,8 @@ var RULES = [
 ];
 function openRules(i) {
   var r = RULES[i], sh = $('rulesSheet');
-  sh.innerHTML = '<div class="ruleBody"><div class="ruleCard"><h2>' + r.t + '</h2><svg id="ruleFig"></svg>' + r.b + '</div>' +
+  var rk = i === RULES.length - 1 && RK.ok ? '<ul><li>最初に解いたタイムは全国ランキングに登録できます。<b>ヒントを使うと対象外</b>です。</li></ul>' : '';
+  sh.innerHTML = '<div class="ruleBody"><div class="ruleCard"><h2>' + r.t + '</h2><svg id="ruleFig"></svg>' + r.b + rk + '</div>' +
     '<div class="pager">' + (i + 1) + ' / ' + RULES.length + '</div></div>' +
     '<div class="m-row">' + (i > 0 ? '<button class="btn btn-sub" id="rPrev">戻る</button>' : '<button class="btn btn-sub" id="rClose">閉じる</button>') +
     '<button class="btn btn-primary" id="rNext">' + (i < RULES.length - 1 ? '次へ' : 'はじめる') + '</button></div>';
@@ -1224,6 +1280,7 @@ function showResult() {
   });
   var T = totals(), tr2 = document.createElement('tr');
   tr2.innerHTML = '<td><b>合計</b></td><td>★' + T.stars + '/' + SET.length + '</td><td><b>' + fmt(T.time) + '</b></td>'; tb.appendChild(tr2);
+  if (RK_DAILY) rkPanel($('rkResult'), 'daily:' + DATE, Math.round(T.time), S.pz.some(function (p) { return p.hint; }));
   $('shareText').textContent = shareMessage(); $('shareSub').textContent = fmt(T.time) + ' のタイムを自慢しよう';
   drawCard();
 }
@@ -1343,6 +1400,195 @@ $('btnSaveImg').addEventListener('click', function () {
 $('saveClose').addEventListener('click', function () { $('ovSave').classList.remove('show'); });
 $('btnResHome').addEventListener('click', goHome);
 
+// ---------- 全国ランキング（server/aizuchi-api/origami.php） ----------
+// つながらない・まだ設置されていないときは、入口も登録欄も出さない（ゲームはそのまま遊べる）。
+// 開始トークンは「まだ手を付けていない問題を最初に開いたとき」だけ取り、端末に保存する。
+// 進行の保存（origami-v1:…）とは別のキーに持つ。名前と端末IDは相槌タイムカードと共用。
+var RK_API = (function () {
+  if (params.api && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return params.api;
+  return 'https://api.atelabo.com/origami.php';
+})();
+var RK_KEY = 'origami-rank-v1', RK_NAME = 'aizuchi-name-v1', RK_PLAYER = 'aizuchi-player-v1', DAYMS = 86400000;
+var RK_DAILY = !SEED && !validDate(params.date); // 練習と、日付を指定したページは対象外
+var RK = { ok: false, cache: {}, wait: {}, panel: null, view: null, from: 'home', mem: null, player: null };
+function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function rawSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function jstDay(shift) { return new Date(Date.now() + 9 * 3600000 + (shift || 0) * DAYMS).toISOString().slice(0, 10); }
+function fmt1(ms) { var d = Math.floor(ms / 100), s = Math.floor(d / 10) % 60; return Math.floor(d / 600) + ':' + ('0' + s).slice(-2) + '.' + d % 10; }
+function rkPlayer() {
+  var id = RK.player || rawGet(RK_PLAYER);
+  if (!/^[0-9a-f]{32}$/.test(id || '')) {
+    var b = new Uint8Array(16);
+    try { crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.random() * 256 | 0; }
+    id = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    rawSet(RK_PLAYER, id);
+  }
+  return RK.player = id;
+}
+// 端末に残すもの: { 盤: { token, at: 取った時刻, player, sent: 登録済みか } }
+function rkLoad() {
+  var o = lsGet(RK_KEY) || RK.mem;
+  return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+}
+function rkSet(board, rec) {
+  var o = rkLoad(); o[board] = rec;
+  Object.keys(o).forEach(function (b) { var r = o[b]; if (!r || (!r.sent && !rkAlive(b, r)) || (/^daily/.test(b) && !rkAlive(b, r))) delete o[b]; });
+  RK.mem = o; lsSet(RK_KEY, o);
+}
+// 登録の期限: 毎日のセットは翌日の終わりまで、難問は30日
+function rkAlive(board, r) {
+  return /^daily/.test(board) ? Date.now() < Date.parse(board.slice(6) + 'T00:00:00+09:00') + 2 * DAYMS : Date.now() - r.at < 30 * DAYMS;
+}
+function rkRec(board) { var r = rkLoad()[board]; return r && typeof r === 'object' ? r : null; }
+function rkCall(q, body) {
+  if (typeof fetch !== 'function') return Promise.reject(new Error('fetch'));
+  var opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = 0;
+  if (ctl) { opt.signal = ctl.signal; tm = setTimeout(function () { ctl.abort(); }, 8000); }
+  return fetch(RK_API + '?' + new URLSearchParams(q).toString(), opt).then(function (r) {
+    return r.json().then(function (j) {
+      clearTimeout(tm);
+      if (!r.ok) { var e = new Error('api'); e.code = j && j.error; throw e; }
+      return j;
+    });
+  });
+}
+function rkUp() {
+  RK.ok = true;
+  $('rkHome').hidden = !RK_DAILY; $('rkStages').hidden = false;
+  rkDrawPanel();
+}
+function rkTop(board, withMe) {
+  return rkCall(withMe ? { action: 'top', board: board, player: rkPlayer() } : { action: 'top', board: board }).then(function (j) {
+    if (!j || !Array.isArray(j.list)) throw new Error('shape');
+    if (withMe) RK.cache[board] = j;
+    return j;
+  });
+}
+// プレイの開始。待たせないよう裏で取り、失敗しても何も言わない
+function rkBegin() {
+  if (params.noanim || P().done) return; // 演出を切ると時間が短くなるので対象外
+  var board = MODE === 'hard' ? 'hard:' + (S.cur + 1) : 'daily:' + DATE;
+  if (MODE !== 'hard' && (!RK_DAILY || DATE !== jstDay())) return;
+  if (rkRec(board) || RK.wait[board]) return;
+  var list = MODE === 'hard' ? [P()] : S.pz;
+  if (list.some(function (p) { return p.done || p.hint || p.moves.length || p.time > 1000; })) return; // 途中から取ったトークンでは登録できない
+  RK.wait[board] = true;
+  rkCall({ action: 'start', board: board, player: rkPlayer() }).then(function (j) {
+    RK.wait[board] = false;
+    if (!j || typeof j.token !== 'string') return;
+    rkSet(board, { token: j.token, at: Date.now(), player: rkPlayer() }); rkUp();
+  }).catch(function () { RK.wait[board] = false; });
+}
+// ---- 登録欄（毎日のセットは結果画面、難問はクリア画面） ----
+function rkPanel(host, board, ms, hinted) {
+  RK.panel = { host: host, board: board, ms: Math.round(ms), hinted: hinted, state: '' };
+  host.innerHTML = ''; rkDrawPanel();
+}
+function rkMsg(p, cls, t) { var m = p.host.querySelector('.msg'); if (m) { m.className = 'msg ' + cls; m.textContent = t; } }
+function rkMine(j) { return '全国 ' + j.me.rank + '位 / ' + j.total + '人（' + fmt1(j.me.ms) + '）'; }
+function rkDrawPanel() {
+  var p = RK.panel; if (!p || !RK.ok || !p.host.isConnected) return;
+  var r = rkRec(p.board), hard = /^hard/.test(p.board);
+  var st = r && r.sent ? 'sent' : p.hinted ? 'hint' : r && r.token && rkAlive(p.board, r) ? 'open' : 'none';
+  if (p.state === st) return; // 入力中の名前を消さない
+  p.state = st;
+  var name = rawGet(RK_NAME) || '';
+  p.host.innerHTML = '<div class="panel online"><h3>全国ランキング</h3>' +
+    (st === 'open' ? '<div class="in"><input class="rkName" maxlength="10" placeholder="名前(10文字まで)" aria-label="ランキングに出す名前" autocomplete="nickname" enterkeyhint="send"><button class="btn btn-sub rkSend" type="button">登録</button></div>' : '') +
+    (st === 'none' ? '' : '<p class="msg" aria-live="polite"></p>') +
+    '<button class="btn btn-sub rkSee" type="button">' + (hard ? 'この問題のランキングを見る' : 'ランキングを見る') + '</button></div>';
+  p.host.querySelector('.rkSee').addEventListener('click', function () { openRank(p.board, hard ? 'clear' : 'result'); });
+  if (st === 'hint') rkMsg(p, '', 'ヒントを使ったので、この記録は登録できません');
+  if (st === 'sent') {
+    rkMsg(p, 'ok', RK.cache[p.board] && RK.cache[p.board].me ? '登録済み：' + rkMine(RK.cache[p.board]) : '登録済みです');
+    rkTop(p.board, true).then(function (j) { if (RK.panel === p && p.state === 'sent' && j.me) rkMsg(p, 'ok', '登録済み：' + rkMine(j)); }).catch(function () {});
+  }
+  if (st === 'open') {
+    var inp = p.host.querySelector('.rkName'); inp.value = name;
+    rkMsg(p, '', fmt1(p.ms) + ' を登録できます（最初の1回だけ）');
+    p.host.querySelector('.rkSend').addEventListener('click', function () { rkSend(p); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); rkSend(p); } });
+  }
+}
+var RK_ERR = { name: 'その名前は使えません(10文字まで、URL・悪い言葉は不可)', rate: '登録が多すぎます。少し時間をおいてください',
+  used: 'もう登録済みです（登録は最初の1回だけ）', score: 'この記録は登録できませんでした', expired: '登録の期限が過ぎました', token: 'この記録は登録できませんでした' };
+function rkSend(p) {
+  var btn = p.host.querySelector('.rkSend'), name = p.host.querySelector('.rkName').value.trim(), r = rkRec(p.board);
+  if (btn.disabled) return;
+  if (!name) { rkMsg(p, 'ng', '名前を入れてください'); return; }
+  if (!r) return;
+  btn.disabled = true; rkMsg(p, '', '登録中…'); rawSet(RK_NAME, name);
+  rkCall({ action: 'submit' }, { token: r.token, board: p.board, player: r.player, ms: p.ms, name: name }).then(function (j) {
+    RK.cache[p.board] = j; r.sent = true; rkSet(p.board, r); rkDrawPanel();
+  }).catch(function (e) {
+    if (e.code === 'used') { r.sent = true; rkSet(p.board, r); }
+    btn.disabled = !!RK_ERR[e.code] && e.code !== 'name' && e.code !== 'rate';
+    rkMsg(p, 'ng', RK_ERR[e.code] || '通信できませんでした。もう一度押してください');
+  });
+}
+// ---- ランキング画面。進行の保存（S.screen）は変えないので、閉じれば元の画面に戻る ----
+function openRank(board, from) {
+  RK.from = from; RK.view = board; $('ovClear').classList.remove('show');
+  ['home', 'play', 'result', 'stages'].forEach(function (s) { $(s).classList.remove('active'); });
+  $('rank').classList.add('active'); document.documentElement.classList.remove('is-playing'); window.scrollTo(0, 0);
+  rkDraw();
+}
+function rkShift(board, d) { // 前後の盤。なければ null（毎日は今日から30日前まで）
+  if (/^hard/.test(board)) { var n = +board.slice(5) + d; return n >= 1 && n <= 100 ? 'hard:' + n : null; }
+  var day = new Date(Date.parse(board.slice(6) + 'T00:00:00Z') + d * DAYMS).toISOString().slice(0, 10);
+  return day > jstDay() || day < jstDay(-30) ? null : 'daily:' + day;
+}
+function rkDayText(day) {
+  var d = new Date(day + 'T00:00:00Z');
+  return (day === jstDay() ? '今日 ' : day === jstDay(-1) ? '昨日 ' : '') + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + '日月火水木金土'.charAt(d.getUTCDay()) + '）';
+}
+function rkDraw() {
+  var b = RK.view, hard = /^hard/.test(b), sel = $('rkStage');
+  $('rkTabD').setAttribute('aria-selected', String(!hard)); $('rkTabH').setAttribute('aria-selected', String(hard));
+  $('rkDay').hidden = hard; sel.hidden = !hard;
+  if (hard) {
+    if (!sel.options.length) for (var i = 1; i <= 100; i++) sel.add(new Option('難問 ' + i, i));
+    sel.value = b.slice(5);
+  } else $('rkDay').textContent = rkDayText(b.slice(6));
+  $('rkPrev').disabled = !rkShift(b, -1); $('rkNext').disabled = !rkShift(b, 1);
+  $('rkPrev').setAttribute('aria-label', hard ? '前の問題' : '前の日'); $('rkNext').setAttribute('aria-label', hard ? '次の問題' : '次の日');
+  rkRows(RK.cache[b] || null, '読み込み中…');
+  rkTop(b, true).then(function (j) { if (RK.view === b) rkRows(j); }).catch(function () {
+    if (RK.view === b && !RK.cache[b]) rkRows(null, '全国ランキングに接続できませんでした');
+  });
+}
+function rkRows(j, note) {
+  var ol = $('rkList'); ol.textContent = '';
+  $('rkMe').textContent = j && j.me ? 'あなた(' + j.me.name + ')は ' + j.me.rank + '位 / ' + j.total + '人' : j && j.total ? j.total + '人が登録' : '';
+  if (!j || !j.list.length) {
+    var e = document.createElement('li'); e.className = 'empty'; e.textContent = j ? 'まだ記録がありません。一番乗りのチャンス' : note; ol.appendChild(e); return;
+  }
+  j.list.forEach(function (x, i) {
+    var li = document.createElement('li'); if (x.me) li.className = 'me';
+    var nm = document.createElement('span'), dt = document.createElement('small');
+    nm.className = 'nm'; nm.textContent = x.name; dt.textContent = x.d + (x.me ? ' あなた' : ''); nm.appendChild(dt);
+    [['no', i + 1], nm, ['sc', fmt1(x.ms)]].forEach(function (c) {
+      if (c === nm) { li.appendChild(nm); return; }
+      var sp = document.createElement('span'); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
+    });
+    ol.appendChild(li);
+  });
+}
+function rkGo(b) { if (b) { RK.view = b; rkDraw(); } }
+function rkHardBoard() { return 'hard:' + (hardCtx().S.cur + 1); } // 最後に開いた難問
+$('rkPrev').addEventListener('click', function () { rkGo(rkShift(RK.view, -1)); });
+$('rkNext').addEventListener('click', function () { rkGo(rkShift(RK.view, 1)); });
+$('rkStage').addEventListener('change', function () { rkGo('hard:' + this.value); });
+$('rkTabD').addEventListener('click', function () { rkGo('daily:' + jstDay()); });
+$('rkTabH').addEventListener('click', function () { rkGo(rkHardBoard()); });
+$('btnRankDaily').addEventListener('click', function () { openRank('daily:' + (DATE < jstDay() ? DATE : jstDay()), 'home'); });
+$('btnRankHard').addEventListener('click', function () { openRank(rkHardBoard(), 'stages'); });
+$('btnRkBack').addEventListener('click', function () {
+  RK.view = null; $('rank').classList.remove('active');
+  if (RK.from === 'clear') startPuzzle(); else if (RK.from === 'result') showResult(); else if (RK.from === 'stages') goStages(); else goHome();
+});
+
 // ---------- テスト用フック ----------
 function enc(pz) {
   return { tier: pz.tier, n: pz.n, types: pz.types, K: pz.K, min: pz.min, P: pz.P, desc: pz.desc,
@@ -1375,6 +1621,7 @@ else if (S.screen === 'play' && S.started) startPuzzle();
 else if (S.screen === 'result' && S.pz.every(function (p) { return p.done; })) showResult();
 else { show('home'); renderHome(); }
 if (!lsGet('origami-v1:rulesSeen') && S.screen === 'home') openRules(0);
+rkTop('daily:' + jstDay(), false).then(rkUp).catch(function () {}); // ランキングが使えるか。使えるときだけ入口を出す
 })();
 </script>
 </body>

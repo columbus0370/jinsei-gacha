@@ -121,3 +121,9 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 | `prefs.js` | 県の形。Natural Earth（パブリックドメイン・商用可）から `tools/freehand-prefs.js` で生成 |
 
 記録は端末の中（localStorage の `freehand-pref-v1`）だけに残る。県の番号や点数の基準を変えると、遊んだ人の称号が変わるので注意。
+
+## ミニゲーム「穴あけ折り紙」の全国ランキング（`mini/anaake/`）
+
+毎日のセット（4問の合計タイム）と難問100（1問ごと）の、最初の1回のタイムを競う。サーバーは `server/aizuchi-api/origami.php`（設置手順は同じフォルダの README）。つながらないときは入口が出ないだけで、ゲームは普通に遊べる。
+
+端末の保存は進行が `origami-v1:…`、ランキング用（開始トークンと登録済みの印）が `origami-rank-v1`。名前と端末IDは相槌タイムカードの `aizuchi-name-v1`・`aizuchi-player-v1` を共用する。ヒントを使った記録・練習（`?seed=`）・日付指定（`?date=`）・`?noanim` は対象外。
