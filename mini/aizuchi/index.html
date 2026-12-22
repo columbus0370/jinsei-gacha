@@ -13,84 +13,51 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="上司の長話に正しい相槌を返して定時退社を目指す、スマホ向けのリズム系クソゲー。話の切れ目で「なるほど」「さすがです」などを選んで押す。15本の通常モードと、3回ミスするまで続きだんだん速くなるエンドレスモードがあり、端末内ランキングに記録が残る。夕方の事務所とタイムカード風のデザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=DotGothic16&display=swap">
+<link rel="stylesheet" href="../../assets/atelabo-home.css">
+<link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
 <style>
-/* 方針: 夕方の事務所。打刻機とタイムカードの世界。画面は 上=時計 / 中=上司と吹き出し / 下=相槌ボタン の3段。単一テーマ。 */
+/* 方針: 夕方の事務所。打刻機とタイムカードの世界。プレイ画面は 上=時計 / 中=上司と吹き出し / 下=相槌ボタン の3段。
+   部品の見た目は atelabo-mini.css と atelabo-game.css。時計の数字だけドット文字のまま */
 :root{
-  color-scheme: light;
-  --paper:#e3e8df;      /* 事務用紙の灰緑 */
-  --card:#f6f4ea;       /* タイムカードの生成り */
-  --ink:#1c2740;        /* 紺のインク */
-  --ink-soft:#5b657a;
-  --stamp:#d23b2a;      /* 判子の朱 */
-  --marker:#f0be28;     /* 蛍光マーカー */
-  --ok:#1f8a5b;
-  --line:#b9c2b4;
-  --f-display:"Dela Gothic One","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-  --f-clock:"DotGothic16","Courier New",monospace;
-  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --accent:#C8321F; --bg:#EFF4EC;
+  --marker:#FFD93B; --ok:#1F8A5B; --f-clock:"DotGothic16","Courier New",monospace;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-html{touch-action:manipulation}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-weight:500;
-  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
-  background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(28,39,64,.05) 27px 28px)}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-button:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
-#app{height:100%;max-width:480px;margin:0 auto;position:relative}
-.screen{display:none;height:100%;padding:16px;flex-direction:column;gap:14px}
-.screen.is-on{display:flex}
-
 /* ---------- タイトル ---------- */
-#scr-title{overflow-y:auto}
-.brand{display:flex;flex-direction:column;gap:6px;padding-top:8px}
-.brand small{font-family:var(--f-clock);color:var(--ink-soft);letter-spacing:.12em;font-size:13px}
-.brand h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,10.5vw,48px);line-height:1.12;text-wrap:balance}
-.brand h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--marker) 62%)}
-.lead{font-size:15px;line-height:1.7;color:var(--ink)}
-.lead b{color:var(--stamp);font-weight:900}
-.manual{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 var(--ink)}
-.manual h2{font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--ink-soft)}
-.manual ul{list-style:none;display:grid;gap:6px}
-.manual li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:6px}
-.manual li:last-child{border-bottom:0;padding-bottom:0}
-.manual li span:last-child{font-weight:900;background:var(--ink);color:var(--card);padding:3px 9px;border-radius:4px;font-size:13px;white-space:nowrap}
-.caution{font-size:13px;line-height:1.6;color:var(--ink-soft)}
-.caution b{color:var(--stamp)}
-.btn-main{margin-top:auto;background:var(--stamp);color:#fff;font-family:var(--f-display);font-size:22px;padding:16px;border-radius:8px;box-shadow:0 5px 0 #8f2418;letter-spacing:.06em}
-.btn-main:active{transform:translateY(4px);box-shadow:0 1px 0 #8f2418}
-.btn-sub{background:var(--card);border:2px solid var(--ink);font-weight:900;font-size:15px;padding:12px;border-radius:8px}
-.btn-sub.danger{background:var(--stamp);color:#fff;border-color:#8f2418}
-.best{font-family:var(--f-clock);font-size:14px;color:var(--ink-soft);text-align:right;min-height:1.2em;white-space:pre-line;line-height:1.5}
-.starts{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn-main small,.btn-sub small{display:block;font-family:var(--f-body);font-weight:700;font-size:11px;letter-spacing:0;margin-top:3px;opacity:.85}
+.manual{margin:22px 0 14px}
+.manual ul{list-style:none;margin:0;padding:0}
+.manual li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:7px 0;border-top:1.5px dashed var(--line);font-size:14px;font-weight:700}
+.manual li:first-child{border-top:0;padding-top:0}
+.manual li span:last-child{padding:3px 12px;border-radius:99px;background:var(--ink);color:#fff;font-weight:900;font-size:13px;white-space:nowrap}
+.manual p{margin:10px 0 0;padding-top:12px;border-top:1.5px dashed var(--line);font-size:13px;line-height:1.75}
+.manual p b{color:var(--bad)}
 
-/* ---------- ゲーム ---------- */
-#scr-game{gap:10px;padding-bottom:12px}
+/* ---------- ゲーム（画面の高さちょうど） ---------- */
+#scr-game{position:relative;height:100%;max-width:480px;margin:0 auto;padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px}
 .hud{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:stretch}
-.clock{background:var(--ink);color:#d7f5c8;border-radius:6px;padding:8px 12px;display:flex;align-items:baseline;gap:10px;font-family:var(--f-clock)}
-.clock .lbl{font-size:12px;color:#9fb0c9;letter-spacing:.1em}
+.clock{background:var(--ink);color:#d7f5c8;border-radius:14px;padding:8px 12px;display:flex;align-items:baseline;gap:10px;font-family:var(--f-clock)}
+.clock .lbl{font-size:12px;color:#b4bfdb;letter-spacing:.1em}
 .clock .now{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .clock .now.is-late{color:#ffb4a8}
 .clock .lives{font-size:16px;letter-spacing:.12em;color:#d7f5c8;line-height:1.2}
 .clock .lives.low{color:#ffb4a8}
-.clock .teiji{margin-left:auto;font-size:12px;color:#9fb0c9;text-align:right;line-height:1.3}
+.clock .teiji{margin-left:auto;font-size:12px;color:#b4bfdb;text-align:right;line-height:1.3}
 .clock.bump{animation:bump .35s}
 @keyframes bump{30%{transform:scale(1.04)}}
-.snd,.homebtn{border:2px solid var(--ink);border-radius:6px;background:var(--card);font-size:12px;font-weight:900;padding:0 9px;min-width:54px;white-space:nowrap}
+.snd,.homebtn{border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 2px 0 var(--ink);font-size:12px;font-weight:900;padding:0 9px;min-width:54px;white-space:nowrap}
 .snd:active,.homebtn:active{background:var(--marker)}
 .prog{display:flex;gap:3px}
-.prog i{flex:1;height:6px;background:var(--line);border-radius:2px}
+.prog i{flex:1;height:8px;background:#fff;border:1.5px solid var(--ink);border-radius:99px}
 .prog i.done{background:var(--ink)}
-.prog i.bad{background:var(--stamp)}
+.prog i.bad{background:var(--bad)}
 .prog i.now{background:var(--marker)}
 
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;position:relative}
-.bubble{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px 14px;min-height:92px;font-size:clamp(18px,5.4vw,22px);font-weight:700;line-height:1.5;position:relative}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-12px;width:20px;height:20px;background:var(--card);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
-.bubble.angry{background:#ffe3de;color:var(--stamp)}
+.bubble{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px 14px;min-height:92px;font-size:clamp(18px,5.4vw,22px);font-weight:800;line-height:1.5;position:relative}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-13px;width:20px;height:20px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.bubble.angry{background:#ffe3de;color:var(--bad)}
 .bubble.angry::after{background:#ffe3de}
 .boss-wrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;position:relative}
 .boss{height:100%;max-height:250px;width:auto;aspect-ratio:1}
@@ -104,138 +71,114 @@ button:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
 .boss.is-talking .mouth{display:none}
 @keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 #scr-game.is-paused .boss .talk{animation-play-state:paused}
-.judge{position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;font-family:var(--f-display);font-size:34px;opacity:0}
+.judge{position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;font-weight:900;font-size:34px;line-height:1.3;opacity:0;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff}
 .judge.show{animation:pop .8s forwards}
-.judge[data-k="perfect"]{color:var(--ok)}
+.judge[data-k="perfect"]{color:var(--good)}
 .judge[data-k="good"]{color:var(--ink)}
-.judge[data-k="bad"]{color:var(--stamp)}
-.judge small{display:block;font-family:var(--f-body);font-weight:900;font-size:15px;margin-top:2px}
+.judge[data-k="bad"]{color:var(--bad)}
+.judge small{display:block;font-weight:900;font-size:15px;margin-top:2px}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.1)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-.ma{height:22px;border:2px solid var(--ink);border-radius:4px;background:var(--card);position:relative;overflow:hidden}
+.ma{flex:none;height:24px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;position:relative;overflow:hidden}
 .ma .fill{position:absolute;inset:0;transform-origin:left;background:var(--ink);transform:scaleX(0)}
-.ma .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--ink-soft);mix-blend-mode:multiply}
+.ma .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--muted);mix-blend-mode:multiply}
 .ma.open .txt{color:#fff;mix-blend-mode:normal;text-shadow:0 1px 2px rgba(0,0,0,.65)}
 .pad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pad button{background:var(--card);border:2px solid var(--ink);border-radius:10px;min-height:66px;font-weight:900;font-size:clamp(15px,4.6vw,19px);box-shadow:0 5px 0 var(--ink);padding:6px;line-height:1.25;word-break:keep-all}
-.pad button:active,.pad button.down{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);background:var(--marker)}
+.pad button{background:#fff;border:3px solid var(--ink);border-radius:18px;min-height:66px;font-weight:900;font-size:clamp(15px,4.6vw,19px);box-shadow:0 4px 0 var(--ink);padding:6px;line-height:1.25;word-break:keep-all}
+.pad button:active,.pad button.down{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);background:var(--marker)}
 .pad button.right{background:#c9efd9}
 .pad button.wrong{background:#ffd3cc}
 .pad button kbd{display:none}
-.pad button small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:2px}
-@media (hover:hover) and (pointer:fine){.pad button kbd{display:inline-block;font:700 11px var(--f-clock);color:var(--ink-soft);margin-right:6px;border:1px solid var(--line);border-radius:3px;padding:0 4px}}
+.pad button small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+@media (hover:hover) and (pointer:fine){.pad button kbd{display:inline-block;font:700 11px var(--f-clock);color:var(--muted);margin-right:6px;border:1px solid var(--line);border-radius:5px;padding:0 4px}}
 .shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 
-/* ---------- ホームに戻る確認 ---------- */
-.dlg{position:absolute;inset:0;z-index:20;background:rgba(28,39,64,.62);display:flex;align-items:center;justify-content:center;padding:24px}
-.dlg[hidden]{display:none}
-.dlg .box{width:100%;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:18px 16px 16px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:12px}
-.dlg h2{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.3}
-.dlg p{font-size:14px;line-height:1.6;color:var(--ink-soft)}
-.dlg .row{margin-top:4px}
 @media (max-width:360px){.hud{gap:6px}.clock{gap:6px;padding:8px 9px}.clock .lbl{display:none}.clock .now{font-size:30px}}
+@media (max-height:620px){.bubble{min-height:74px;padding:8px 12px}.pad button{min-height:54px}.clock .now{font-size:28px}}
+
+/* ---------- 結果（タイムカード） ---------- */
+.tcard h3{padding-bottom:8px;border-bottom:2px solid var(--ink);letter-spacing:.12em}
+.punch{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 10px;font-family:var(--f-clock);align-items:baseline}
+.punch dt{font-size:14px;color:var(--muted)}
+.punch dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums}
+.punch dd.out{font-size:clamp(36px,13vw,46px);line-height:1;color:var(--bad)}
+.punch dd small{font-family:var(--al-font);font-size:12px;font-weight:900;color:var(--muted);margin-left:8px}
+.rankrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stampmark{flex:none;width:88px;height:88px;border:4px solid var(--bad);border-radius:50%;color:var(--bad);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);text-align:center;line-height:1.1}
+.stampmark b{font-size:36px;font-weight:900}
+.stampmark span{font-size:9px;font-weight:900}
+.rank-title{margin:0;font-weight:900;font-size:26px;line-height:1.25;text-wrap:balance}
+.rank-cmt{margin:8px 0;font-size:14px;line-height:1.7}
+#note{margin:0 0 12px;font-size:13px;color:var(--bad);font-weight:900;white-space:pre-line;line-height:1.6}
+.tally{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.tally div{border:2px solid var(--ink);border-radius:12px;padding:6px 1px;background:var(--al-cream)}
+.tally b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums}
+.tally span{display:block;font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+.rankpos{margin:14px 0 0;font-weight:900;font-size:15px;color:var(--muted)}
+.rankpos.in{color:var(--bad)}
+#bestResult{margin:2px 0 14px}
+.copied{margin:0;font-size:13px;color:var(--good);font-weight:900}.copied:empty{display:none}
+#shareBox{display:none;width:100%;margin:10px 0;padding:10px 12px;border:2px dashed var(--muted);border-radius:16px;background:#fff;font:inherit;font-size:14px;resize:none}
+.online .in{display:grid;grid-template-columns:1fr auto;gap:8px}
+.online input{font:inherit;font-weight:700;font-size:16px;border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
+.online .btn{width:auto;min-height:48px;margin:0;padding:6px 18px;font-size:15px}
+.online .msg{margin:8px 0 0;font-size:13px;font-weight:900;color:var(--muted);min-height:1.2em}
+.online .msg.ok{color:var(--good)}.online .msg.ng{color:var(--bad)}
 
 /* ---------- ランキング ---------- */
-#scr-rank{overflow-y:auto}
-.rk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.rk-head h2{font-family:var(--f-display);font-weight:400;font-size:28px}
-.rk-head small{color:var(--ink-soft);font-size:13px;font-weight:700}
-.tabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:8px;overflow:hidden;flex:none}
-.tabs button{padding:10px 4px;font-weight:900;font-size:14px;background:var(--card);line-height:1.3}
-.tabs button small{display:block;font-size:11px;font-weight:700;opacity:.8}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--card)}
-.rklist{list-style:none;background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);padding:2px 12px;flex:none}
-.rklist li{display:grid;grid-template-columns:2em 1fr auto 3.4em;gap:10px;align-items:center;padding:8px 12px;margin:0 -12px;border-bottom:1px dashed var(--line)}
+.m-top small{font-size:13px;font-weight:800;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tabs button{min-height:44px;padding:6px 4px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:14px;line-height:1.3}
+.tabs button small{display:block;font-size:11px;font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.tabs.scope button[aria-selected="true"]{background:var(--marker);color:var(--ink)}
+.rkme{margin:0;font-weight:900;text-align:center;font-size:14px;color:var(--bad)}
+.rklist{list-style:none;margin:14px 0;padding:0;overflow:hidden}
+.rklist li{display:grid;grid-template-columns:2em 1fr auto 3.4em;gap:10px;align-items:center;padding:9px 14px;border-bottom:1.5px dashed var(--line)}
 .rklist li:last-child{border-bottom:0}
 .rklist li.me{background:#fff0b8}
-.rklist .no{font-family:var(--f-display);font-size:18px;text-align:center}
-.rklist li:first-child .no{color:var(--stamp)}
-.rklist .sc{font-family:var(--f-clock);font-size:22px;font-variant-numeric:tabular-nums}
-.rklist .gr{font-family:var(--f-display);color:var(--stamp);font-size:15px;border:2px solid var(--stamp);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
-.rklist .dt{font-size:12px;color:var(--ink-soft);font-weight:700;text-align:right}
-.rklist li.empty{display:block;text-align:center;padding:28px 0;color:var(--ink-soft);font-weight:700}
-#btnRankBack{margin-top:auto;flex:none}
-.scope{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
-.scope button{border:2px solid var(--ink);border-radius:99px;padding:6px;font-weight:900;font-size:13px;background:var(--card)}
-.scope button[aria-selected="true"]{background:var(--marker)}
+.rklist .no{font-weight:900;font-size:18px;text-align:center}
+.rklist li:first-child .no{color:var(--bad)}
+.rklist .sc{font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.rklist .gr{font-weight:900;color:var(--bad);font-size:15px;border:2px solid var(--bad);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.rklist .dt{font-size:12px;color:var(--muted);font-weight:700;text-align:right}
+.rklist li.empty{display:block;text-align:center;padding:28px 8px;color:var(--muted);font-weight:700}
 .rklist li.g{grid-template-columns:2em 1fr auto 30px}
-.rklist .nm{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.rklist .nm small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft)}
-.rkme{font-weight:900;text-align:center;font-size:14px;color:var(--stamp);min-height:1.2em;flex:none}
-.online{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.online[hidden]{display:none}
-.online h3{font-size:14px;font-weight:900}
-.online .in{display:grid;grid-template-columns:1fr auto;gap:8px}
-.online input{font:inherit;font-weight:700;font-size:16px;border:2px solid var(--ink);border-radius:6px;padding:8px;min-width:0;background:#fff;-webkit-user-select:text;user-select:text}
-.online .btn-sub{padding:8px 14px}
-.online .msg{font-size:13px;font-weight:900;color:var(--ink-soft);min-height:1.2em}
-.online .msg.ok{color:var(--ok)}.online .msg.ng{color:var(--stamp)}
-.rankpos{font-weight:900;text-align:center;font-size:15px;min-height:1.2em;color:var(--ink-soft)}
-.rankpos.in{color:var(--stamp)}
-
-/* ---------- 結果 ---------- */
-#scr-result{overflow-y:auto}
-.tcard{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:16px;position:relative;display:flex;flex-direction:column;gap:12px;box-shadow:4px 4px 0 var(--ink)}
-.tcard h2{font-size:13px;letter-spacing:.2em;color:var(--ink-soft);font-weight:900;border-bottom:2px solid var(--ink);padding-bottom:8px}
-.punch{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-family:var(--f-clock);align-items:baseline}
-.punch dt{font-size:14px;color:var(--ink-soft)}
-.punch dd{font-size:22px;font-variant-numeric:tabular-nums}
-.punch dd.out{font-size:clamp(36px,13vw,46px);line-height:1;color:var(--stamp)}
-.punch dd small{font-family:var(--f-body);font-size:12px;font-weight:900;color:var(--ink-soft);margin-left:8px}
-.rankrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.stampmark{flex:none;width:88px;height:88px;border:4px solid var(--stamp);border-radius:50%;color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);font-family:var(--f-display);opacity:.9;text-align:center;line-height:1.1}
-.stampmark b{font-size:34px;font-weight:400}
-.stampmark span{font-size:9px;font-family:var(--f-body);font-weight:900}
-.rank-title{font-family:var(--f-display);font-size:28px;line-height:1.2;text-wrap:balance}
-.rank-cmt{font-size:14px;line-height:1.7}
-.note{font-size:13px;color:var(--stamp);font-weight:900;white-space:pre-line;line-height:1.6}
-.tally{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
-.tally div{border:1px solid var(--line);border-radius:4px;padding:6px 2px;background:#fff8}
-.tally b{display:block;font-family:var(--f-clock);font-size:20px;font-variant-numeric:tabular-nums}
-.tally span{font-size:10px;font-weight:700;color:var(--ink-soft)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
-.copied{font-size:13px;text-align:center;min-height:1.3em;color:var(--ok);font-weight:900}
-#shareBox{-webkit-user-select:text;user-select:text;width:100%;font:inherit;font-size:13px;border:2px solid var(--ink);border-radius:6px;padding:8px;background:#fff;display:none;resize:none}
-@media (max-height:640px){#scr-title{gap:9px}.brand{padding-top:0}.brand h1{font-size:30px}.lead{font-size:14px;line-height:1.5}.manual{padding:8px 12px;gap:5px}.manual ul{gap:4px}.manual li{font-size:13px;padding-bottom:4px}.caution{font-size:12px;line-height:1.5}.starts{position:sticky;bottom:0;background:var(--paper);padding-top:6px;gap:8px}.starts .btn-sub{padding:8px}#btnStart{padding:10px;font-size:19px}}
-@media (max-height:620px){.bubble{min-height:74px;padding:8px 12px}.pad button{min-height:54px}.clock .now{font-size:28px}}
+.rklist .nm{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rklist .nm small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.judge.show{animation:none!important;opacity:1}.boss.is-talking .talk{animation:none!important}}
-.sitehome{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft);padding:4px}
 </style>
-<link rel="stylesheet" href="../../assets/atelabo-home.css">
 <script src="../../assets/analytics.js"></script>
 </head>
 <body>
-<main id="app">
-
-  <section id="scr-title" class="screen is-on">
-    <div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=aizuchi_head#mini">🏠 アテラボ</a></div>
-    <div class="brand">
-      <small>17:30 会議室B / 定時 18:00</small>
-      <h1>上司の話に<br><em>相槌</em>を打つ</h1>
+<main class="app" id="scr-title">
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=aizuchi_head#mini">🏠 アテラボ</a></div>
+  <div class="title-screen">
+    <div data-al="hero"></div>
+    <h1>相槌<span class="gacha">タイムカード</span></h1>
+    <p class="tagline">上司の話に相槌を打って、定時に帰れ。</p>
+    <p class="desc">17:30、会議室B。上司の話が始まった。正しい相槌を、話の切れ目で返そう。間違えると話が延びる。</p>
+    <button class="btn btn-primary" id="btnStart" type="button">会議室に入る<small>15本で終わる通常モード</small></button>
+    <div class="m-row">
+      <button class="btn btn-sub" id="btnEndless" type="button">エンドレス<small>3ミスまで・加速</small></button>
+      <button class="btn btn-sub" id="btnRankT" type="button">ランキング<small>全国・この端末</small></button>
     </div>
-    <p class="lead">上司の話が始まった。正しい相槌を、話の切れ目で返そう。<b>間違えると話が延びる。</b>定時に帰れるかはあなたの相槌しだい。</p>
-    <div class="manual">
-      <h2>相槌マニュアル</h2>
+    <p class="m-best" id="bestTitle"></p>
+    <div class="panel manual">
+      <h3>相槌マニュアル</h3>
       <ul>
         <li><span>うんちく・持論</span><span>なるほど</span></li>
         <li><span>自慢話</span><span>さすがです</span></li>
         <li><span>自虐・謙遜</span><span>そんなことないです</span></li>
         <li><span>確認・質問</span><span>はい!</span></li>
       </ul>
+      <p>話し終わるとゲージが出る。<b>緑のうちに返すと PERFECT</b>。話の途中で押すと「遮るな」と怒られて <b>+5分</b>。無反応は <b>+20分</b>。ミスを重ねるほど延長は重くなる。<b>話は最後まで聞くこと</b>(途中で話の向きが変わることがある)。音が出ます。</p>
     </div>
-    <p class="caution">話し終わるとゲージが出る。<b>緑のうちに返すと PERFECT</b>。話の途中で押すと「遮るな」と怒られて <b>+5分</b>。無反応は <b>+20分</b>。ミスを重ねるほど延長は重くなる。<b>話は最後まで聞くこと</b>(途中で話の向きが変わることがある)。音が出ます。</p>
-    <p class="best" id="bestTitle"></p>
-    <div class="starts">
-      <button class="btn-main" id="btnStart" type="button">会議室に入る<small>15本で終わる通常モード</small></button>
-      <div class="row2">
-        <button class="btn-sub" id="btnEndless" type="button">エンドレス<small>3ミスまで・加速</small></button>
-        <button class="btn-sub" id="btnRankT" type="button">ランキング<small>この端末の記録</small></button>
-      </div>
-      <a class="atelabo-home wide" href="../../?ref=aizuchi#mini">🏠 アテラボのホームへ</a>
-    </div>
-  </section>
+  </div>
+  <div data-al="foot"></div>
+</main>
 
-  <section id="scr-game" class="screen" aria-live="off">
+<main id="scr-game" aria-live="off" hidden>
     <div class="hud">
       <div class="clock" id="clock">
         <span class="lbl" id="lbl">現在</span>
@@ -271,40 +214,56 @@ button:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
       <div class="ma" id="ma"><div class="fill" id="fill"></div><div class="txt" id="maTxt">話の途中</div></div>
     </div>
     <div class="pad" id="pad"></div>
-  </section>
+  <div class="m-cover" id="dlgHome" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" hidden>
+    <div class="m-dialog">
+      <h2 id="dlgTitle">ホームに戻る?</h2>
+      <p>ここまでの記録は残りません。最初からやり直しになります。</p>
+      <button class="btn btn-primary" id="btnStay" type="button">続ける</button>
+      <button class="btn btn-sub" id="btnLeave" type="button">ホームへ</button>
+    </div>
+  </div>
+</main>
 
-  <section id="scr-result" class="screen">
-    <div class="tcard">
-      <h2>タイムカード</h2>
+<main class="app" id="scr-result" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=aizuchi_head#mini">🏠 アテラボ</a></div>
+  <div class="result">
+    <p class="pre">おつかれさまでした</p>
+    <div class="panel tcard">
+      <h3>タイムカード</h3>
       <dl class="punch" id="punch"></dl>
       <div class="rankrow">
         <p class="rank-title" id="rankTitle"></p>
         <div class="stampmark"><b id="grade">A</b><span id="stampTxt">聞き上手認定</span></div>
       </div>
       <p class="rank-cmt" id="rankCmt"></p>
-      <p class="note" id="note"></p>
+      <p id="note"></p>
       <div class="tally" id="tally"></div>
     </div>
-    <div class="online" id="online" hidden>
+    <p class="rankpos" id="rankPos"></p>
+    <p class="m-best" id="bestResult"></p>
+    <button class="btn btn-share" id="btnCopy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>結果をコピー</button>
+    <p class="copied" id="copied" role="status"></p>
+    <textarea id="shareBox" rows="5" readonly aria-label="結果テキスト"></textarea>
+    <div class="panel online" id="online" hidden>
       <h3>全国ランキングに登録</h3>
-      <div class="in"><input id="olName" maxlength="10" placeholder="名前(10文字まで)" autocomplete="nickname" enterkeyhint="send"><button class="btn-sub" id="olSend" type="button">登録</button></div>
+      <div class="in"><input id="olName" maxlength="10" placeholder="名前(10文字まで)" autocomplete="nickname" enterkeyhint="send"><button class="btn btn-sub" id="olSend" type="button">登録</button></div>
       <p class="msg" id="olMsg" role="status"></p>
     </div>
-    <p class="rankpos" id="rankPos"></p>
-    <p class="best" id="bestResult"></p>
-    <textarea id="shareBox" rows="5" readonly aria-label="結果テキスト"></textarea>
-    <p class="copied" id="copied" role="status"></p>
-    <div class="row">
-      <button class="btn-sub" id="btnCopy">結果をコピー</button>
-      <button class="btn-main" id="btnRetry" style="font-size:18px;padding:12px">もう一度</button>
-      <button class="btn-sub" id="btnRankR" type="button">ランキング</button>
-      <button class="btn-sub" id="btnHome2" type="button">ホームに戻る</button>
+    <button class="btn btn-primary" id="btnRetry" type="button">もう一度</button>
+    <div class="m-row">
+      <button class="btn btn-sub" id="btnRankR" type="button">ランキング</button>
+      <button class="btn btn-sub" id="btnHome2" type="button">タイトルへ</button>
     </div>
-  </section>
+    <div data-al="others"></div>
+  </div>
+  <div data-al="foot"></div>
+</main>
 
-  <section id="scr-rank" class="screen">
-    <div class="rk-head"><h2>ランキング</h2><small id="rkSub">全国の上位50件</small></div>
-    <div class="scope" role="tablist">
+<main class="app" id="scr-rank" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=aizuchi_head#mini">🏠 アテラボ</a></div>
+  <div class="m-page">
+    <div class="m-top"><div><h2>ランキング</h2><small id="rkSub">全国の上位50件</small></div><button class="btn btn-sub" id="btnRankBack" type="button">もどる</button></div>
+    <div class="tabs scope" role="tablist">
       <button type="button" role="tab" id="scG" aria-selected="true">全国</button>
       <button type="button" role="tab" id="scL" aria-selected="false">この端末</button>
     </div>
@@ -313,22 +272,13 @@ button:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
       <button type="button" role="tab" id="tabE" aria-selected="false">エンドレス<small>聞いた本数順</small></button>
     </div>
     <p class="rkme" id="rkMe"></p>
-    <ol class="rklist" id="rkList"></ol>
-    <button class="btn-sub" id="btnRankBack" type="button">戻る</button>
-  </section>
-
-  <div class="dlg" id="dlgHome" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" hidden>
-    <div class="box">
-      <h2 id="dlgTitle">ホームに戻る?</h2>
-      <p>ここまでの記録は残りません。最初からやり直しになります。</p>
-      <div class="row">
-        <button class="btn-sub" id="btnStay" type="button">続ける</button>
-        <button class="btn-sub danger" id="btnLeave" type="button">ホームへ</button>
-      </div>
-    </div>
+    <ol class="panel rklist" id="rkList"></ol>
   </div>
+  <div data-al="foot"></div>
 </main>
 
+<script src="../../catalog.js?v=20261221b"></script>
+<script src="../../assets/atelabo-game.js?v=20261222e"></script>
 <script id="logic">
 /* ===== 純粋ロジック(DOM に触らない。tests/logic.test.js から読み込む) ===== */
 const Aizuchi = (() => {
@@ -739,6 +689,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
 (() => {
   const A = Aizuchi, R = A.RULES, EN = A.ENDLESS;
   const $ = id => document.getElementById(id);
+  if (window.AtelaboGame) AtelaboGame.fill('../../', 'aizuchi'); /* ヘッダー・絵・ほかのゲーム・フッター(assets/atelabo-game.js) */
   const screens = { title: $('scr-title'), game: $('scr-game'), result: $('scr-result'), rank: $('scr-rank') };
   const el = { now: $('now'), clock: $('clock'), prog: $('prog'), bubble: $('bubble'), boss: $('boss'), mouth: $('mouth'),
     judge: $('judge'), ma: $('ma'), fill: $('fill'), teiji: $('teiji'), lbl: $('lbl'), maTxt: $('maTxt'), pad: $('pad'), stage: $('stage') };
@@ -804,7 +755,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
       .catch(e => { $('olSend').disabled = !!(e.code && e.code !== 'name'); m.className = 'msg ng'; m.textContent = OL_ERR[e.code] || '通信できませんでした。もう一度押してください'; });
   }
 
-  function show(name) { Object.keys(screens).forEach(k => screens[k].classList.toggle('is-on', k === name)); }
+  function show(name) { Object.keys(screens).forEach(k => { screens[k].hidden = k !== name; }); document.documentElement.classList.toggle('is-playing', name === 'game'); scrollTo(0, 0); }
   /* 保存が使えない環境では、開いている間だけメモリに持つ */
   function loadBest() { try { const v = parseInt(localStorage.getItem(BEST_KEY), 10); if (isFinite(v)) return v; } catch (e) {} return memBest; }
   function saveBest(v) { memBest = v; try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {} }
@@ -915,7 +866,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
     el.pad.appendChild(b); btns[t] = b;
   });
   document.addEventListener('keydown', e => {
-    if (!screens.game.classList.contains('is-on') || e.repeat) return;
+    if (screens.game.hidden || e.repeat) return;
     const i = ['1', '2', '3', '4'].indexOf(e.key);
     if (i >= 0) press(A.ORDER[i]);
   });
@@ -1149,8 +1100,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
     $('shareBox').value = endless ? A.endlessShareText(G.E, G.saturday) : A.shareText(st, G.saturday);
     olShow(endless ? G.E.heard : st.clock, st.maxCombo);
     G = null; show('result');
-    /* 相槌ボタンと同じ位置なので、勢いで押してしまわないよう少し待つ */
-    $('btnRetry').disabled = true; setTimeout(() => { $('btnRetry').disabled = false; }, 700);
+    /* 相槌ボタンと同じ位置に来ることがあるので、勢いで押してしまわないよう少し待つ */
+    ['btnRetry', 'btnCopy'].forEach(id => { $(id).disabled = true; setTimeout(() => { $(id).disabled = false; }, 700); });
   }
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (G) G.last = 0; wakeAudio(); } });
@@ -1201,7 +1152,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
     api({ action: 'top', mode: tab, player: playerId() }).then(r => {
       const same = JSON.stringify(r) === JSON.stringify(olCache[tab]);
       olCache[tab] = r;
-      if (!same && rankScope === 'global' && rankTab === tab && screens.rank.classList.contains('is-on')) drawGlobal();
+      if (!same && rankScope === 'global' && rankTab === tab && !screens.rank.hidden) drawGlobal();
     }).catch(() => { if (!olCache[tab] && rankTab === tab && rankScope === 'global') { ol.textContent = ''; emptyRow('全国ランキングに接続できませんでした'); } });
   }
   function drawRank() {

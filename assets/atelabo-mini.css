@@ -1,0 +1,72 @@
+/* アテラボ ミニゲーム（mini/）の共通の土台。人生ガチャの engine/style.css、当てるの ateru.css にあたるもの
+ * 読み込む順番: atelabo-home.css → atelabo-mini.css → atelabo-game.css → そのゲームの <style>
+ * 線・影・ボタンの見た目は atelabo-game.css（全ページ共通）が決める。ここは並びと、ミニゲームだけの部品を持つ。
+ * ゲームごとの色は、そのゲームの <style> で :root の --accent と --bg を変える。作り方は README.md の「ミニゲームの作り方」
+ */
+:root {
+  color-scheme: light;
+  --accent: #1A62B8; --accent2: #FFD93B; --bg: #FBF8EE; --ink: #22264B; --card: #fff;
+  --muted: #5E6278; --line: #DDD8C8; --good: #1F7A4D; --bad: #C8321F;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; -webkit-tap-highlight-color: transparent; min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+[hidden] { display: none !important; }
+
+/* ---------- ページ（タイトル・結果・記録）。普通に縦へスクロールする ---------- */
+.app { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; min-height: 100vh; }
+.title-screen { text-align: center; }
+.title-screen h1 .gacha { display: block; }
+.title-screen .desc { font-size: 14px; max-width: 360px; text-wrap: balance; }
+.title-screen .note, .m-tip { margin: 12px 0; font-size: 12px; color: var(--muted); text-align: center; }
+.m-best { margin: 14px 0; font-size: 14px; font-weight: 800; text-align: center; white-space: pre-line; }
+.m-best:empty { display: none; }
+
+/* ---------- プレイ中（<html> に is-playing を付ける）。高さは画面ちょうど ---------- */
+.is-playing, .is-playing body { height: 100%; }
+.is-playing body { min-height: 0; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- ボタン ---------- */
+.btn { width: 100%; margin: 10px 0; line-height: 1.3; } /* 同じ指定がある時は atelabo-game.css の .btn が勝つ */
+.btn:disabled { opacity: .45; cursor: default; }
+.btn > small { display: block; font-size: 12px; font-weight: 800; }
+.btn:has(> small) { flex-direction: column; gap: 0; }
+.btn.btn-share { min-height: 76px; margin: 14px 0; gap: 12px; font-size: 24px; background: #C8321F; color: #fff; box-shadow: var(--al-pop); }
+.btn.btn-share:active { box-shadow: var(--al-press); }
+.btn-share svg { width: 30px; height: 30px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn-line { background: #06C755; color: #0b2a16; box-shadow: var(--al-pop-s); }
+.m-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.m-row > .btn { margin: 0; padding-inline: 8px; font-size: 16px; }
+
+/* ---------- 結果・記録 ---------- */
+.result, .m-page { padding-top: 8px; }
+.result { text-align: center; }
+.result .pre { margin: 0; color: var(--muted); font-weight: 700; }
+.result > h2, .m-page h2 { margin: 2px 0 4px; font-size: 30px; line-height: 1.25; font-weight: 900; text-wrap: balance; word-break: auto-phrase; }
+.result .answer { margin: 2px 0 4px; font-weight: 900; line-height: 1.2; color: var(--accent); }
+.result .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.panel { background: var(--card); margin: 14px 0; text-align: left; }
+.panel h3 { margin: 0 0 10px; }
+.card-preview { display: block; width: 100%; height: auto; margin: 14px 0; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+/* シェアする文 */
+.m-text { margin: 14px 0; padding: 12px 14px; border: 2px dashed var(--muted); border-radius: 16px; background: #fff; font-size: 14px; font-weight: 700; text-align: left; white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.m-text:empty { display: none; }
+
+/* ---------- ダイアログ（<dialog class="m-dialog"> か、.m-cover の中の .m-dialog） ---------- */
+.m-dialog { width: min(420px, calc(100vw - 28px)); max-height: calc(100vh - 28px); overflow-y: auto; padding: 18px 16px 10px; border: 3px solid var(--al-ink); border-radius: 24px; background: var(--al-cream); color: var(--al-ink); font: inherit; text-align: center; }
+.m-dialog::backdrop { background: rgba(34, 38, 75, .65); }
+.m-dialog h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.35; font-weight: 900; }
+.m-dialog p { margin: 0 0 12px; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.m-dialog img { display: block; max-width: 100%; max-height: min(46vh, 420px); margin: 0 auto 12px; border: 2px solid var(--al-ink); border-radius: 14px; -webkit-touch-callout: default; }
+.m-cover { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(34, 38, 75, .65); }
+/* 下から出るシート（人生ガチャの .sheet と同じ。.show を付けると出る） */
+.sheet-bg { position: fixed; inset: 0; z-index: 10; display: none; align-items: flex-end; justify-content: center; }
+.sheet-bg.show { display: flex; }
+.sheet { width: 100%; max-width: 480px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); }
+.sheet h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.35; font-weight: 900; }
+.sheet p { margin: 6px 0; font-size: 14px; line-height: 1.65; }
+/* 記録などのページの見出し行（右に小さい「もどる」） */
+.m-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.m-top h2 { margin: 0; font-size: 26px; }
+.m-top .btn { width: auto; flex: none; min-height: 44px; margin: 0; padding: 6px 18px; font-size: 15px; }

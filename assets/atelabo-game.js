@@ -1,5 +1,6 @@
 /* アテラボ 各ゲームページの共通パーツ（トップと同じ見た目のヘッダー・タイトルの絵・ほかのゲーム・フッター）
  * 使い方: catalog.js → atelabo-game.js → 各エンジンの ui.js の順に読み込み、ui.js から window.AtelaboGame を呼ぶ。
+ * ミニゲームは HTML に置き場所を書いて AtelaboGame.fill() で入れる。
  * 見た目は assets/atelabo-game.css。catalog.js が無いページでも壊れないように、見つからない時は空で返す。
  */
 (function () {
@@ -22,10 +23,11 @@
   }
 
   // タイトル画面の上に出す、トップのカードと同じ絵と、種類・目安時間のチップ
-  function hero(root, id) {
+  // art: サムネイルの代わりに出す絵のHTML（動く絵の canvas など）。省略するとサムネイル
+  function hero(root, id, art) {
     const g = find(id);
     if (!g) return '';
-    const img = g.thumb
+    const img = art ? art : g.thumb
       ? '<img src="' + root + esc(g.thumb) + '" width="960" height="504" alt="" fetchpriority="high" onerror="this.parentNode.classList.add(\'no-img\');this.remove()">'
       : '';
     return '<figure class="al-hero k-' + kindKey(g.kind) + (img ? '' : ' no-img') + '"><span class="al-emoji" aria-hidden="true">' + esc(g.emoji || '🎮') + '</span>' + img + '</figure>' +
@@ -77,5 +79,16 @@
       '<small>© アテラボ</small></footer>';
   }
 
-  window.AtelaboGame = { head: head, hero: hero, others: others, foot: foot, find: find };
+  // HTML に書いた置き場所 <div data-al="head|hero|others|foot"></div> を、まとめて上の部品に差し替える（ミニゲーム用）。
+  // hero の置き場所に canvas を書いておくと、サムネイルの代わりにそれを枠に入れる。
+  // 出せない時（catalog.js に無いなど）は、置き場所の中に書いてある物をそのまま残す
+  function fill(root, id) {
+    const parts = { head: () => head(root, id), hero: (el) => hero(root, id, el.innerHTML.trim()), others: () => others(root, id, id + '_result'), foot: () => foot(root) };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), (el) => {
+      const html = parts[el.dataset.al] ? parts[el.dataset.al](el) : '';
+      if (html) el.outerHTML = html;
+    });
+  }
+
+  window.AtelaboGame = { head: head, hero: hero, others: others, foot: foot, find: find, fill: fill };
 })();

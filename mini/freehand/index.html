@@ -13,109 +13,89 @@
 <meta property="og:image" content="https://atelabo.com/mini/freehand/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2E86DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
+<link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
 <style>
-/* アテラボ共通の「濃紺フチ＋ステッカー風＋極太丸ゴシック」に、海の青を足した1つの配色（明暗テーマ共通） */
-:root{color-scheme:light;--ink:#22264B;--sun:#FFD93B;--cream:#FBF8EE;--sea:#2E86DE;--deep:#1F6FC2;--red:#E5402F;--muted:#5E6278;
-  --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--sea);color:var(--ink);font:500 16px/1.6 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,p{margin:0}
-[hidden]{display:none!important}
-main{max-width:480px;min-height:100dvh;margin:0 auto;padding:14px 16px 18px;display:flex;flex-direction:column}
-button,.btn{font:900 17px/1.3 var(--font);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:999px;min-height:50px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
-button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-button:disabled{background:#C9DDF3;color:#5B6C93;box-shadow:0 4px 0 var(--ink);cursor:default}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.go{background:var(--sun);min-height:64px;font-size:21px}
-.x{background:#000;color:#fff}.shr{background:#C8321F;color:#fff}.line{background:#06C755}
-.row .go{font-size:19px;padding:8px 6px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-
-/* ホーム */
-#home{gap:10px}#home .atelabo-home-row{margin:0}.atelabo-home.wide{min-height:50px;border-radius:999px;border-width:3px;margin:0;box-shadow:0 4px 0 var(--ink)}
-#home h1{color:#fff;font-size:clamp(34px,10.4vw,50px);line-height:1.08;font-weight:900;paint-order:stroke;-webkit-text-stroke:9px var(--ink);text-align:center}
-#home .lead{color:#fff;font-weight:800;text-align:center}
-#map{flex:1 1 300px;min-height:240px;width:100%;display:block}
-#home .tally{color:#fff;font-weight:800;font-size:15px;text-align:center}
-
+/* 海の青をこのゲームの色にする。部品の見た目は atelabo-mini.css と atelabo-game.css */
+:root{--accent:#1F6FC2;--bg:#EAF4FF;--sea:#2E86DE;--deep:#1F6FC2;--red:#D93A2B}
+/* タイトル：記録の日本地図 */
+#map{display:block;width:100%;aspect-ratio:1;padding:10px;background:var(--sea);border:2px solid var(--ink);border-radius:14px}
+#tally{text-wrap:balance;margin:10px 0 0;font-size:14px;font-weight:800;text-align:center}
 
 /* お絵描き */
-#play{gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff}
-.head h2{font-size:38px;line-height:1.1;font-weight:900}
-.head p{font-weight:800;font-size:14px;line-height:1.4}
+#play{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px}
+#play .btn,#play .m-row{margin:0}
+#play .m-row .btn{min-height:50px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.head h2{margin:0;font-size:38px;line-height:1.1;font-weight:900}
+.head p{margin:0;font-weight:800;font-size:14px;line-height:1.4;color:var(--muted)}
 #sec{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.4em;text-align:right}
-.bar{height:16px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
+.hurry #sec{color:var(--red)}
+.bar{flex:none;height:16px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--al-sun);transform-origin:left}
 .hurry .bar i{background:var(--red)}
-.paper{position:relative;width:min(100%,calc(100dvh - 262px));min-width:min(100%,260px);aspect-ratio:1;margin:0 auto;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.paper{position:relative;width:min(100%,calc(100dvh - 290px));min-width:min(100%,260px);aspect-ratio:1;margin:0 auto;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);overflow:hidden}
 .paper canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pad{touch-action:none;cursor:crosshair}
-#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--sun);text-align:center}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--al-sun);text-align:center}
 #cover b{font-size:clamp(44px,14vw,64px);line-height:1.15;font-weight:900}
 #cover span{font-weight:800}
-#hint{position:absolute;left:0;right:0;top:46%;text-align:center;color:var(--muted);font-weight:800;pointer-events:none}
-.tip{color:#fff;font-size:14px;font-weight:800;text-align:center}
+#hint{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;color:var(--muted);font-weight:800;pointer-events:none}
+.tip{margin:0;font-size:14px;font-weight:800;text-align:center;color:var(--muted)}
 
 /* 結果 */
-#result{gap:12px}
-#result .paper{width:min(100%,calc(100dvh - 372px));min-width:min(100%,262px)}
-.score{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:#fff}
-.score p{font-weight:800;line-height:1.35}
-.score h2{font-size:22px;line-height:1.25;font-weight:900}
-.score output{flex:none;padding-right:3px;font-size:76px;line-height:.9;font-weight:900;color:var(--sun);-webkit-text-stroke:10px var(--ink);paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
-.score small{font-size:34px}.score .full{font-size:60px}
+#rscore{display:block;margin:0 0 12px;font-size:72px;line-height:1.05;font-weight:900;color:var(--accent);text-shadow:3px 3px 0 var(--al-sun);font-variant-numeric:tabular-nums}
+#rscore small{font-size:.5em}
+#result .paper{width:100%}
 .key{position:absolute;left:12px;bottom:8px;right:12px;display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .key .me{color:var(--red)}.key .real{color:var(--deep)}
-.near{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;font-weight:800;font-size:15px;line-height:1.4}
+.near{font-weight:800;font-size:15px;line-height:1.45}
 #near{display:flex;align-items:center;gap:10px}#near svg{width:40px;height:40px;flex:none}
-#prog{border-top:2px dashed #C9DDF3;margin-top:7px;padding-top:7px}
-.pips{display:flex;gap:4px;margin-top:4px}.pips i{flex:1;height:10px;border:2px solid var(--ink);border-radius:9px;background:#fff}.pips i.on{background:#6FD3A8}.pips i.gold{background:var(--sun)}
+#prog{border-top:2px dashed #C9DDF3;margin-top:9px;padding-top:9px}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{flex:1;height:10px;border:2px solid var(--ink);border-radius:9px;background:#fff}.pips i.on{background:#6FD3A8}.pips i.gold{background:var(--al-sun)}
+
 /* 記録と称号 */
-#book{gap:14px;max-width:760px}
-#book .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#book h2{color:#fff;font-size:30px;line-height:1.1;font-weight:900}
-#book .top button{flex:none}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));color:#fff;font-weight:800;font-size:14px;text-align:center}
-.sum b{display:block;font-size:34px;line-height:1.1;font-weight:900;color:var(--sun);paint-order:stroke;-webkit-text-stroke:7px var(--ink)}
-.area{background:var(--cream);border:3px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);padding:12px}
-.area h3{margin:0;font-size:20px;line-height:1.3;font-weight:900;display:flex;justify-content:space-between;align-items:baseline}
-.area h3 span{font-size:14px;font-weight:800;color:var(--muted)}
-.prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0}
-.prefs button{flex-direction:column;border-radius:14px;border-width:2px;box-shadow:0 2px 0 var(--ink);padding:6px 2px;font-size:14px;font-weight:800;min-height:98px;gap:1px}
-.prefs button svg,.prefs button em{width:38px;height:38px;font:900 28px/38px var(--font);color:#9AA6BF}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.sum div{padding:8px 4px;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:0 2px 0 var(--ink);font-weight:800;font-size:12px;text-align:center;color:var(--muted)}
+.sum b{display:block;font-size:24px;line-height:1.25;font-weight:900;color:var(--ink)}
+.area h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:19px}
+.area h3 span{font-size:12px;font-weight:800;color:var(--muted)}
+.prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:0 0 12px}
+.prefs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:98px;padding:6px 2px;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 2px 0 var(--ink);font-size:14px;font-weight:800;line-height:1.3}
+.prefs button:active{transform:translateY(2px);box-shadow:none}
+.prefs button svg,.prefs button em{width:38px;height:38px;font:900 28px/38px var(--al-font);color:#8391AF}
 .prefs b{font-size:18px;line-height:1.1;font-weight:900}
-.ttl{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:2px dashed #D9D4C2;font-weight:800;line-height:1.35}
-.ttl div{flex:1}.ttl b{display:block;font-size:17px;font-weight:900}.ttl small{font-size:13px;color:var(--muted)}
+.ttl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px dashed #C9DDF3;font-weight:800;line-height:1.35}
+.area h3+.ttl{border-top:0}
+.ttl div{flex:1}.ttl b{display:block;font-size:16px;font-weight:900}.ttl small{font-size:13px;color:var(--muted)}
 .ttl.no b{color:var(--muted)}
-.ttl>span{flex:none;font-size:14px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;background:#fff}.ttl.yes>span{background:var(--sun)}
-#got{text-align:center;background:var(--sun)}#got h2{font-size:18px;font-weight:900}#gotlist b{display:block;font-size:34px;line-height:1.2;font-weight:900;margin-top:10px}#gotlist small{font-size:14px;font-weight:800}
-#got .row{margin-top:18px}
-dialog{border:3px solid var(--ink);border-radius:24px;background:var(--cream);color:var(--ink);padding:16px;width:min(420px,calc(100vw - 28px));font:inherit}
-dialog::backdrop{background:rgba(34,38,75,.65)}
-dialog img{display:block;max-width:100%;max-height:min(46vh,420px);margin-inline:auto;border-radius:14px;border:2px solid var(--ink);margin-bottom:12px}
-dialog p{font-size:14px;font-weight:800;text-align:center;margin-bottom:12px}
-dialog .row{margin-top:10px}
-@media(min-width:760px){
-  #home{max-width:1080px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:40px;padding:24px}
-  #home>*{grid-column:2}#home .atelabo-home-row{grid-row:1;justify-content:flex-end}#home h1{grid-row:2}#home .lead{grid-row:3}#tally{grid-row:4}#start{grid-row:5}#tobook{grid-row:6}#map{grid-column:1;grid-row:1/8;height:calc(100dvh - 48px)}
-}
+.ttl>span{flex:none;font-size:13px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;background:#fff}.ttl.yes>span{background:var(--al-sun)}
+#got{background:var(--al-sun)}#gotlist{margin-bottom:16px}#gotlist b{display:block;font-size:32px;line-height:1.25;font-weight:900;margin-top:8px}#gotlist small{font-size:14px;font-weight:800}
 </style>
 <script src="../../assets/analytics.js"></script>
 </head>
 <body>
 
-<main id="home">
-  <div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=freehand_head#mini">🏠 アテラボ</a></div>
-  <h1>フリーハンド<br>都道府県</h1>
-  <p class="lead">出た県の形を、記憶だけで30秒で描く。</p>
-  <svg id="map" role="img" aria-label="描いた県から色がつく日本地図"></svg>
-  <p class="tally" id="tally"></p>
-  <button class="go" id="start">ランダムで県を出す</button>
-  <button id="tobook">記録と称号・県をえらぶ</button>
+<main class="app" id="home">
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=freehand_head#mini">🏠 アテラボ</a></div>
+  <div class="title-screen">
+    <div data-al="hero"></div>
+    <h1>フリーハンド<span class="gacha">都道府県</span></h1>
+    <p class="tagline">出た県の形を、記憶だけで30秒で描く。</p>
+    <p class="desc">描いた形を本物と重ねて、何%合っているか採点します。県ごとの最高%を残して、称号を集めよう。</p>
+    <button class="btn btn-primary" id="start">ランダムで県を出す</button>
+    <button class="btn btn-sub" id="tobook">記録と称号・県をえらぶ</button>
+    <div class="panel"><h3>あなたの日本地図</h3>
+      <svg id="map" role="img" aria-label="描いた県から色がつく日本地図"></svg>
+      <p id="tally"></p>
+    </div>
+    <p class="note">記録はこの端末の中だけに残ります。</p>
+  </div>
+  <div data-al="foot"></div>
 </main>
 
 <main id="play" hidden>
@@ -124,46 +104,61 @@ dialog .row{margin-top:10px}
   <div class="paper"><canvas id="pad" aria-label="ここに県の形を描く"></canvas><p id="hint">ここに輪郭を描く</p>
     <div id="cover"><span id="covtop">お題は</span><b id="roll"></b><span id="covend"></span></div></div>
   <p class="tip">分けて描いてOK。すき間は自動でつなぐ</p>
-  <div class="row"><button id="undo">1つ戻す</button><button id="clear">全部消す</button></div>
-  <button class="go" id="done">できた！</button>
+  <div class="m-row"><button class="btn btn-sub" id="undo">1つ戻す</button><button class="btn btn-sub" id="clear">全部消す</button></div>
+  <button class="btn btn-primary" id="done">できた！</button>
 </main>
 
-<main id="result" hidden>
-  <div class="score"><div><p id="rname"></p><h2 id="rtitle"></h2></div><output id="rscore"></output></div>
-  <div class="paper"><canvas id="view"></canvas><div class="key"><span class="me">赤：あなたの絵</span><span class="real">青：本物</span></div></div>
-  <div class="near"><div id="near"></div><div id="prog"></div></div>
-  <div class="row"><button class="go shr" id="share">結果をシェア！</button><button class="go" id="next">次の県を描く</button></div>
-  <div class="row"><button id="again">もう一度描く</button><button id="rbook">記録と称号</button></div>
-  <button id="back">日本地図にもどる</button>
-  <a class="atelabo-home wide" href="../../?ref=freehand#mini">🏠 アテラボのホームへ</a>
+<main class="app" id="result" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=freehand_head#mini">🏠 アテラボ</a></div>
+  <div class="result">
+    <p class="pre" id="rname"></p>
+    <h2 id="rtitle"></h2>
+    <output id="rscore"></output>
+    <div class="paper"><canvas id="view"></canvas><div class="key"><span class="me">赤：あなたの絵</span><span class="real">青：本物</span></div></div>
+    <div class="panel near"><div id="near"></div><div id="prog"></div></div>
+    <button class="btn btn-share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>結果をシェア！</button>
+    <button class="btn btn-primary" id="next">次の県を描く</button>
+    <button class="btn btn-sub" id="again">同じ県をもう一度描く</button>
+    <div class="m-row"><button class="btn btn-sub" id="rbook">記録と称号</button><button class="btn btn-sub" id="back">タイトルへ</button></div>
+    <div data-al="others"></div>
+  </div>
+  <div data-al="foot"></div>
 </main>
 
-<main id="book" hidden>
-  <div class="top"><h2>記録と称号</h2><button id="bback">もどる</button></div>
-  <div class="sum" id="sum"></div>
-  <div class="row"><button class="go shr" id="bshare">日本地図をシェア！</button></div>
-  <div id="areas" style="display:grid;gap:14px"></div>
+<main class="app" id="book" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=freehand_head#mini">🏠 アテラボ</a></div>
+  <div class="m-page">
+    <div class="m-top"><h2>記録と称号</h2><button class="btn btn-sub" id="bback">もどる</button></div>
+    <div class="sum" id="sum"></div>
+    <button class="btn btn-share" id="bshare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>日本地図をシェア！</button>
+    <div id="areas"></div>
+  </div>
+  <div data-al="foot"></div>
 </main>
 
-<dialog id="got" aria-label="称号を手に入れた">
+<dialog class="m-dialog" id="got" aria-label="称号を手に入れた">
   <h2>称号を手に入れた！</h2><div id="gotlist"></div>
-  <div class="row"><button id="gshare" class="shr">シェア！</button><button id="gok">つづける</button></div>
+  <button id="gshare" class="btn btn-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>シェア！</button><button class="btn btn-sub" id="gok">つづける</button>
 </dialog>
 
-<dialog id="dlg" aria-label="シェア">
-  <img id="card" alt="シェア用の画像">
+<dialog class="m-dialog" id="dlg" aria-label="シェア">
+  <h2>結果をシェア</h2>
   <p id="dnote"></p>
-  <div class="row"><button id="save">① 画像を保存</button><a class="btn x" id="tweet" target="_blank" rel="noopener">② Xで投稿</a></div>
-  <div class="row"><a class="btn line" id="toline" target="_blank" rel="noopener">LINEで送る</a><button id="copy">文をコピー</button></div>
-  <div class="row"><button id="close">とじる</button></div>
+  <img id="card" alt="シェア用の画像">
+  <button class="btn btn-primary" id="save">① 画像を保存</button>
+  <div class="m-row"><a class="btn btn-x" id="tweet" target="_blank" rel="noopener">② Xに投稿</a><a class="btn btn-line" id="toline" target="_blank" rel="noopener">② LINEで送る</a></div>
+  <div class="m-row"><button class="btn btn-sub" id="copy">文をコピー</button><button class="btn btn-sub" id="close">閉じる</button></div>
 </dialog>
 
+<script src="../../catalog.js?v=20261221b"></script>
+<script src="../../assets/atelabo-game.js?v=20261222e"></script>
 <script src="prefs.js"></script>
 <script src="logic.js"></script>
 <script src="titles.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
+if (window.AtelaboGame) AtelaboGame.fill('../../', 'freehand'); // ヘッダー・絵・ほかのゲーム・フッター（assets/atelabo-game.js）
 const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
 const LIMIT = 30, INK = '#22264B', RED = '#E5402F', KEY = 'freehand-pref-v1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -190,7 +185,7 @@ function draw47() {
   return PREFS.find((p) => p.id === id);
 }
 
-function show(id) { ['home', 'play', 'result', 'book'].forEach((s) => { $(s).hidden = s !== id; }); scrollTo(0, 0); }
+function show(id) { ['home', 'play', 'result', 'book'].forEach((s) => { $(s).hidden = s !== id; }); document.documentElement.classList.toggle('is-playing', id === 'play'); scrollTo(0, 0); }
 
 /* ---------- ホーム ---------- */
 const KX = Math.cos(37 * Math.PI / 180);
@@ -274,7 +269,7 @@ function finish() {
   $('rname').textContent = pref.name + (old == null ? '　初記録！' : rec ? '　自己ベスト更新！（前は' + old + '%）' : '　自己ベスト' + old + '%'); $('rtitle').textContent = last.title;
   $('near').innerHTML = r ? icon(r.near) + '<span></span>' : '<span></span>';
   $('near').querySelector('span').textContent = nearText(last);
-  progress(pref); $('rscore').className = score > 99 ? 'full' : '';
+  progress(pref); 
   prep(() => card(last), shareText(last), 'freehand-' + pref.id + '-' + score);
   show('result');
   const w = fit($('view')), c = $('view').getContext('2d'), t0 = performance.now(), T = calm ? 1 : 1300;
@@ -307,8 +302,8 @@ function book() {
   const chip = (i) => { const p = PREFS[i - 1], v = mem.best[i]; return '<button data-p="' + i + '" aria-label="' + p.name + 'を描く"' + (v == null ? '' : ' style="background:' + colorOf(v) + '"') + '>' + (v == null ? '<em>？</em>' : icon(p, '#fff')) + p.name + '<b>' + (v == null ? '－' : v + '%') + '</b></button>'; };
   const v = Object.values(mem.best);
   $('sum').innerHTML = '<div><b>' + passed() + '/47</b>70%以上の県</div><div><b>' + owned().length + '/' + TITLES.length + '</b>称号</div><div><b>' + (v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + '%' : '－') + '</b>描いた県の平均</div>';
-  $('areas').innerHTML = REGIONS.map((g) => '<section class="area"><h3>' + g.name + '<span>県を押すと描ける</span></h3><div class="prefs">' + g.ids.map(chip).join('') + '</div>' + TITLES.filter((t) => t.ids === g.ids).map(row).join('') + '</section>').join('') +
-    ['全国の称号', 'テーマの称号', 'おまけの称号'].map((k) => '<section class="area"><h3>' + k + '</h3>' + TITLES.filter((t) => t.group === k).map(row).join('') + '</section>').join('');
+  $('areas').innerHTML = REGIONS.map((g) => '<section class="panel area"><h3>' + g.name + '<span>県を押すと描ける</span></h3><div class="prefs">' + g.ids.map(chip).join('') + '</div>' + TITLES.filter((t) => t.ids === g.ids).map(row).join('') + '</section>').join('') +
+    ['全国の称号', 'テーマの称号', 'おまけの称号'].map((k) => '<section class="panel area"><h3>' + k + '</h3>' + TITLES.filter((t) => t.group === k).map(row).join('') + '</section>').join('');
   book.kit = kit(() => mapCard(), mapText(), 'freehand-map');
   show('book');
 }

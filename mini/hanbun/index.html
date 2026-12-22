@@ -15,96 +15,88 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
-<link rel="stylesheet" href="../../assets/atelabo-game.css">
+<link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
 <style>
-:root{color-scheme:light;--ink:#22264B;--sun:#FFD93B;--cream:#FBF8EE;--mint:#BFEFE0;--muted:#5E6278;--red:#C93A2B}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--cream);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-#app{height:100%;min-height:540px;max-width:520px;margin:0 auto;padding:12px 16px 16px}
-#app>section{display:none;height:100%;flex-direction:column;gap:12px}
-#app>section.on{display:flex}
-h1,h2,p{margin:0}
-canvas,#card{display:block;width:100%;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink)}
-#card{height:auto}
-.atelabo-home-row{margin:0}
+/* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色とまな板だけ */
+:root{--accent:#C93A2B;--bg:#FBF8EE}
+/* プレイ：画面の高さちょうどに、食べ物の絵を広げる */
+#play{height:100%;min-height:540px;max-width:520px;margin:0 auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+#play .btn{margin:0}
 .stage{flex:1;min-height:0;position:relative}
-.stage canvas{position:absolute;inset:0;height:100%}
-#cv{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
-button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:8px 18px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font:inherit;font-weight:900;font-size:17px;text-decoration:none;cursor:pointer}
-button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.main{background:var(--sun)}
-.x{background:#000;color:#fff}
-:focus-visible{outline:3px solid #1A62B8;outline-offset:3px}
-#home{text-align:center}
-#home h1{font-size:44px;line-height:1.1;font-weight:900;margin-top:6px}
-#home p b{font-weight:800;font-size:18px;background:linear-gradient(transparent 60%,var(--sun) 60%)}
-.note{color:var(--muted);font-size:14px}
+#cv{position:absolute;inset:0;display:block;width:100%;height:100%;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);touch-action:none;cursor:crosshair}
 .top{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:18px}
 .top span:last-child{display:flex;gap:6px}
 .top i{width:16px;height:16px;border:2.5px solid var(--ink);border-radius:50%;background:#fff}
-.top i.now{background:var(--sun)}.top i.done{background:var(--ink)}
+.top i.now{background:var(--al-sun)}.top i.done{background:var(--ink)}
 .foot{height:124px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center}
 .foot>div{display:none}.foot[data-s=aim] .aim,.foot[data-s=cut] .cut{display:block}
 .aim b{display:block;font-size:20px;font-weight:900}
-.ratio{font-size:42px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;margin-bottom:10px;white-space:nowrap}
+.aim span{color:var(--muted);font-size:14px}
+.ratio{font-size:42px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;margin:0 0 10px;white-space:nowrap}
 .ratio small{font-size:20px;margin:0 8px}
-#app>#result{height:auto;padding-bottom:16px}
-#result>h2{font-size:clamp(26px,7.4vw,34px);line-height:1.2;font-weight:900;text-align:center}
-#result>h2 small{display:block;text-wrap:balance;word-break:auto-phrase;font-size:17px;font-weight:800;margin-bottom:2px}#rank{word-break:auto-phrase;text-wrap:balance}
-#lead{text-align:center;font-weight:800}
-#shareText{white-space:pre-line;background:#fff;border:2px dashed var(--muted);border-radius:16px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
-#step{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px}#step p{font-weight:800;margin-bottom:10px}#step[hidden]{display:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 結果 */
+#result h2 small{display:block;text-wrap:balance;font-size:17px;font-weight:800;margin-bottom:2px}
+#rank{display:block;text-wrap:balance}
+#lead{margin:0;font-weight:800;font-size:17px}
+#card{border-width:3px;border-radius:22px;box-shadow:0 5px 0 var(--ink)}
+#step{font-weight:800}#step p{margin:0 0 10px}
 </style>
 <script src="../../assets/analytics.js"></script>
 </head>
 <body>
-<div id="app">
-  <section id="home" class="on">
-    <div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=hanbun_head#mini">🏠 アテラボ</a></div>
-    <div class="stage"><canvas id="hero" role="img" aria-label="切ったピザを前に、兄は笑い、妹は泣いている"></canvas></div>
+<main class="app" id="home">
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=hanbun_head#mini">🏠 アテラボ</a></div>
+  <div class="title-screen">
+    <div data-al="hero"><canvas id="hero" role="img" aria-label="切ったピザを前に、兄は笑い、妹は泣いている"></canvas></div>
     <h1>完璧な半分</h1>
-    <p><b>指でなぞって、きょうだいげんかを防げ。</b></p>
-    <p class="note">全3問・約1分。2問目からは、当ててはいけない具をよけて切ります。</p>
-    <button id="start" class="main">切ってみる</button>
-    <p class="note" id="best"></p>
-  </section>
+    <p class="tagline">指でなぞって、きょうだいげんかを防げ。</p>
+    <p class="desc">全3問・約1分。2問目からは、当ててはいけない具をよけて切ります。</p>
+    <button id="start" class="btn btn-primary">切ってみる</button>
+    <p class="m-best" id="best"></p>
+    <p class="note">記録と見つけた称号は、この端末の中だけに残ります。</p>
+  </div>
+  <div data-al="foot"></div>
+</main>
 
-  <section id="play">
-    <div class="top"><span id="food"></span><span id="dots" aria-hidden="true"></span></div>
-    <div class="stage"><canvas id="cv" aria-label="食べ物。指でなぞって切る"></canvas></div>
-    <div class="foot" id="foot" data-s="aim">
-      <div class="aim"><b id="hint">端から端までなぞって切る</b><span class="note" id="sub">ちょうど半分をねらおう</span></div>
-      <div class="cut"><p class="ratio" aria-live="polite"><span id="ra"></span><small>対</small><span id="rb"></span></p><button id="next" class="main">つぎへ</button></div>
-    </div>
-  </section>
+<main id="play" hidden>
+  <div class="top"><span id="food"></span><span id="dots" aria-hidden="true"></span></div>
+  <div class="stage"><canvas id="cv" aria-label="食べ物。指でなぞって切る"></canvas></div>
+  <div class="foot" id="foot" data-s="aim">
+    <div class="aim"><b id="hint">端から端までなぞって切る</b><span id="sub">ちょうど半分をねらおう</span></div>
+    <div class="cut"><p class="ratio" aria-live="polite"><span id="ra"></span><small>対</small><span id="rb"></span></p><button id="next" class="btn btn-primary">つぎへ</button></div>
+  </div>
+</main>
 
-  <section id="result">
-    <p id="lead"></p>
+<main class="app" id="result" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=hanbun_head#mini">🏠 アテラボ</a></div>
+  <div class="result">
+    <p class="pre">あなたの称号は…</p>
     <h2><small id="pre"></small><span id="rank"></span></h2>
-    <p class="note" id="pen" style="text-align:center"></p>
-    <img id="card" width="1200" height="630" alt="3問の切り口と比率をまとめた結果画像">
-    <p class="note" style="text-align:center">画像は長押し（PCは右クリック）で保存できます</p>
-    <button id="share" class="x">画像つきでシェア</button>
-    <div id="step" hidden><p id="stepMsg"></p><div class="two"><a class="btn" id="toX" target="_blank" rel="noopener">Xに投稿</a><a class="btn" id="toLine" target="_blank" rel="noopener">LINEで送る</a></div></div>
-    <button id="again" class="main">もう一回切る</button>
-    <div id="shareText"></div>
-    <div class="two"><button id="copy">文をコピー</button><button id="toHome">タイトルへ</button></div>
-    <p class="note" id="found" style="text-align:center"></p>
-    <div id="others"></div>
-    <a class="atelabo-home wide" href="../../?ref=hanbun#mini">🏠 アテラボのホームへ</a>
-  </section>
-</div>
+    <p id="lead"></p>
+    <p class="m-tip" id="pen"></p>
+    <img class="card-preview" id="card" width="1200" height="630" alt="3問の切り口と比率をまとめた結果画像">
+    <p class="m-tip">画像は長押し（PCは右クリック）で保存できます</p>
+    <button id="share" class="btn btn-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>結果をシェア！</button>
+    <div class="panel" id="step" hidden><p id="stepMsg"></p><div class="m-row"><a class="btn btn-x" id="toX" target="_blank" rel="noopener">Xに投稿</a><a class="btn btn-line" id="toLine" target="_blank" rel="noopener">LINEで送る</a></div></div>
+    <button id="again" class="btn btn-primary">もう一回切る</button>
+    <div class="m-row"><button class="btn btn-sub" id="copy">文をコピー</button><button class="btn btn-sub" id="toHome">タイトルへ</button></div>
+    <div class="m-text" id="shareText"></div>
+    <p class="m-tip" id="found"></p>
+    <div data-al="others"></div>
+  </div>
+  <div data-al="foot"></div>
+</main>
 
-<script src="../../catalog.js"></script>
-<script src="../../assets/atelabo-game.js"></script>
+<script src="../../catalog.js?v=20261221b"></script>
+<script src="../../assets/atelabo-game.js?v=20261222e"></script>
 <script>
 {
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
 const $ = id => document.getElementById(id);
+if (window.AtelaboGame) AtelaboGame.fill('../../', 'hanbun'); // ヘッダー・絵・ほかのゲーム・フッター（assets/atelabo-game.js）
 const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
@@ -309,7 +301,7 @@ const BG = ['#BFEFE0', '#FFC9A8', '#A9D4FF'];
 const fit = cv => { const d = Math.min(devicePixelRatio || 1, 3), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; };
 const place = (w, h) => { const r = Math.min(w * .115, h * .1); return { r, x: w / 2, y: (h - r * 3.7) / 2 + 6, k: Math.min(w * .38, (h - r * 3.7) * .43) / 100 }; };
 const scene = (cv, s) => {
-  const [g, w, h] = fit(cv); if (!w || !h) return; const p = place(w, h);
+  const [g, w, h] = fit(cv); if (!w || !h) return; const p = s.wide ? { r: h * .17, x: w / 2, y: h * .5, k: h * .0039 } : place(w, h);
   g.fillStyle = BG[s.bg]; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 0; y < h; y += 44) g.fillRect(0, y, w, 22);
   // 皿
@@ -367,9 +359,10 @@ const naming = (avg, G) => {
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('hanbun.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('hanbun.' + k, JSON.stringify(v)); } catch {} } };
 const fx = v => v.toFixed(1), pick = a => a[Math.floor(Math.random() * a.length)];
 let G = null, S = null, screen = 'home', run = 0;
+// タイトルの絵（横長の枠なので、子どもは皿の両わきに置く）
 const heroO = pose(FOODS[0], .3, 1), heroCut = slice(heroO, Array.from({ length: 41 }, (_, i) => [36 + 15 * Math.sin(i / 40 * TAU), -108 + i * 5.4]));
-const paint = () => screen === 'home' ? scene($('hero'), { bg: 0, o: heroO, cut: heroCut, gap: 9, done: true }) : screen === 'play' && S && scene($('cv'), S);
-const show = id => { screen = id; ['home', 'play', 'result'].forEach(q => $(q).classList.toggle('on', q === id)); scrollTo(0, 0); paint(); };
+const paint = () => { if (screen === 'home') scene($('hero'), { bg: 0, o: heroO, cut: heroCut, gap: 9, done: true, wide: true }); else if (screen === 'play' && S) scene($('cv'), S); };
+const show = id => { screen = id; ['home', 'play', 'result'].forEach(q => { $(q).hidden = q !== id; }); document.documentElement.classList.toggle('is-playing', id === 'play'); scrollTo(0, 0); paint(); };
 const bestLine = () => { const b = store.get('best2'); $('best').textContent = b == null ? '' : `自己ベスト：平均 ${fx(50 + b)} 対 ${fx(50 - b)}`; };
 
 const begin = () => {
@@ -474,7 +467,6 @@ $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('s
 $('start').onclick = () => { track('start'); begin(); }; $('again').onclick = () => { track('start', { replay: 1 }); begin(); }; $('toHome').onclick = () => show('home');
 const sizer = new ResizeObserver(paint); sizer.observe($('hero')); sizer.observe($('cv'));
 if (document.fonts) document.fonts.load(`900 16px ${FONT}`, REACT.map(r => r[2] + r[4]).join('')).then(paint, () => {});
-if (window.AtelaboGame) $('others').innerHTML = AtelaboGame.others('../../', 'hanbun', 'hanbun_result');
 bestLine(); paint();
 // tools/make-hanbun-og.js と動作確認で使う
 window.__hanbun = { drawPieces, kid, RANKS, naming, FOODS, pose, slice, split, inside, distSeg, state: () => ({ G, S }), force: (names) => { G = { i: 0, cuts: [], set: names.map(n => pose(FOODS.find(f => f.name === n), .2, 1)) }; ask(); } };
