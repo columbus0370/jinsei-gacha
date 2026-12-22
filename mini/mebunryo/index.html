@@ -17,28 +17,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
+<link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222d">
 <style>
-:root{color-scheme:light;--ink:#22264B;--sun:#FFD93B;--cream:#FBF8EE;--red:#D93A2B;--blue:#1A62B8;--wall:#FF9A6B}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--wall);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-[hidden]{display:none!important}
+/* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色と台所の画面だけ。--wall はお題ごとの壁の色 */
+:root{--accent:#C94A16;--bg:#FFF4EC;--red:#D93A2B;--blue:#1A62B8;--wall:#FF9A6B}
+/* プレイ：画面いっぱいの絵の上に、お題と注ぐ場所を重ねる */
+.is-playing body{background:var(--wall);overflow:hidden}
 #stage{position:relative;height:100%;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #stage.play #cv{cursor:pointer}
 .ui{position:absolute;left:0;right:0;margin:auto;width:min(100%,520px);padding:0 16px;text-align:center;pointer-events:none}
-.ui>*{pointer-events:auto}
+.ui>.btn{pointer-events:auto;margin:0;min-height:62px;font-size:20px}
 #top{top:14px}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}
-h1{margin:clamp(0px,1.5vh,20px) 0 8px;font-size:clamp(40px,12.4vw,60px);line-height:1.1;font-weight:900;color:var(--sun);
-  -webkit-text-stroke:10px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 5px 0 var(--ink))}
-.lead{display:inline-block;margin:0;padding:5px 16px;border-radius:99px;background:var(--ink);color:#fff;font-weight:800}
-button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 14px;border:3px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);
-  box-shadow:0 4px 0 var(--ink);font-family:inherit;font-weight:900;font-size:16px;line-height:1.3;text-decoration:none;cursor:pointer;touch-action:manipulation}
-button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.main{min-height:62px;background:var(--sun);font-size:20px}
-.x{background:#000;color:#fff}
 #card{padding:9px 16px 11px;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);pointer-events:none}
 #card small{display:block;font-size:14px;font-weight:800}
 #card b{display:block;font-size:clamp(38px,11vw,50px);line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
@@ -48,52 +39,63 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink
 #card.good b,#card.good p em{color:var(--blue)}
 #hold{min-height:62px;display:grid;place-items:center;border-radius:99px;background:var(--ink);color:#fff;font-weight:900;font-size:19px;pointer-events:none}
 #hold.on{background:var(--red)}
-#snd{position:absolute;right:max(12px,calc(50% - 248px));top:148px;width:auto;min-height:44px;padding:4px 14px;border-width:2.5px;font-size:13px;box-shadow:0 3px 0 var(--ink);z-index:2}
-#best{margin:12px 0 0;font-weight:800;font-size:14px}
-#end{position:absolute;inset:0;overflow-y:auto;background:var(--sun);-webkit-overflow-scrolling:touch}
-#end>div{width:min(100%,480px);margin:auto;padding:16px 16px 32px;display:grid;gap:12px}
-#shot{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);background:var(--cream);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-#txt{margin:4px 0 0;padding:12px 16px;border:2.5px dashed var(--ink);border-radius:16px;background:var(--cream);font-weight:800;font-size:15px;white-space:pre-line;-webkit-user-select:text;user-select:text}
-#share{flex-direction:column;min-height:76px;border-radius:24px;background:var(--red);color:#fff;font-size:24px;line-height:1.25}
-#share small{font-size:14px;font-weight:800}
-#sheet{padding:12px 14px 16px;border:3px solid var(--ink);border-radius:20px;background:#fff}
-#sMsg{margin:0 0 10px;font-weight:800;font-size:15px}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tip{margin:0;font-size:13px;font-weight:800;text-align:center}
+#snd{position:absolute;right:max(12px,calc(50% - 248px));top:148px;width:auto;min-height:44px;margin:0;padding:4px 14px;font-size:13px;z-index:2}
+/* 結果 */
+#avg{font-size:38px}.result>#rank{font-size:22px}
+#shot{aspect-ratio:1;border-width:3px;border-radius:22px;box-shadow:0 5px 0 var(--ink);background:var(--al-cream)}
+#sheet{font-weight:800}#sMsg{margin:0 0 10px;font-size:15px}
 </style>
 <script src="../../assets/analytics.js"></script>
 </head>
 <body>
-<main id="stage">
-  <canvas id="cv" role="img" aria-label="台所のカウンターに置かれた器と、大きさを比べるための目安の品"></canvas>
-
-  <section class="ui" id="top">
-    <div id="titleTop"><div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=mebunryo_head#mini">🏠 アテラボ</a></div><h1>目分量<br>マスター</h1><p class="lead">長押しで盛って、ぴったりで離す</p></div>
-    <div id="card" aria-live="polite" hidden><small id="cS"></small><b id="cB"></b><p id="cP"></p></div>
-  </section>
-
-  <button id="snd" type="button" aria-pressed="true">音 オン</button>
-
-  <section class="ui" id="bottom">
-    <div id="titleBtm"><button class="main" id="go" type="button">3問はじめる</button><p id="best">となりの品は同じ縮尺。大きさの手がかりになります</p></div>
-    <div id="hold" hidden>画面を長押しで注ぐ</div>
-    <button class="main" id="next" type="button" hidden>次のお題</button>
-  </section>
-
-  <section id="end" hidden><div>
-    <img id="shot" alt="">
-    <p class="tip">画像は長押し（PCは右クリック）で保存できます</p>
-    <button id="share" type="button">結果をシェア！<small>画像つきで送る</small></button>
-    <div id="sheet" role="status" hidden><p id="sMsg"></p><div class="row"><a class="btn x" id="xl" target="_blank" rel="noopener">Xを開く</a><button id="copy" type="button">文をコピー</button></div></div>
-    <button class="main" id="again" type="button">もう3問やる</button>
-    <p id="txt"></p>
-    <a class="atelabo-home wide" href="../../?ref=mebunryo#mini">🏠 ほかのゲームであそぶ</a>
-  </div></section>
+<main class="app" id="title">
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=mebunryo_head#mini">🏠 アテラボ</a></div>
+  <div class="title-screen">
+    <div data-al="hero"></div>
+    <h1>目分量マスター</h1>
+    <p class="tagline">長押しで盛って、ぴったりで離す。</p>
+    <p class="desc">飲み物・ごはん・肉から1問ずつ、全3問・約1分。となりに置いた品は同じ縮尺なので、大きさの手がかりになります。</p>
+    <button class="btn btn-primary" id="go" type="button">3問はじめる</button>
+    <p class="m-best" id="best"></p>
+    <p class="note">プレイ中は音が出ます（消せます）。</p>
+  </div>
+  <div data-al="foot"></div>
 </main>
 
+<main id="stage" hidden>
+  <canvas id="cv" role="img" aria-label="台所のカウンターに置かれた器と、大きさを比べるための目安の品"></canvas>
+  <section class="ui" id="top"><div id="card" aria-live="polite"><small id="cS"></small><b id="cB"></b><p id="cP"></p></div></section>
+  <button class="btn btn-sub" id="snd" type="button" aria-pressed="true">音 オン</button>
+  <section class="ui" id="bottom">
+    <div id="hold">画面を長押しで注ぐ</div>
+    <button class="btn btn-primary" id="next" type="button" hidden>次のお題</button>
+  </section>
+</main>
+
+<main class="app" id="end" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=mebunryo_head#mini">🏠 アテラボ</a></div>
+  <div class="result">
+    <p class="pre">あなたの目分量は…</p>
+    <p class="answer" id="avg"></p>
+    <h2 id="rank"></h2>
+    <img class="card-preview" id="shot" alt="">
+    <p class="m-tip">画像は長押し（PCは右クリック）で保存できます</p>
+    <button class="btn btn-share" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>結果をシェア！</button>
+    <div class="panel" id="sheet" role="status" hidden><p id="sMsg"></p><div class="m-row"><a class="btn btn-x" id="xl" target="_blank" rel="noopener">Xを開く</a><button class="btn btn-sub" id="copy" type="button">文をコピー</button></div></div>
+    <button class="btn btn-primary" id="again" type="button">もう3問やる</button>
+    <button class="btn btn-sub" id="home" type="button">タイトルへ</button>
+    <p class="m-text" id="txt"></p>
+    <div data-al="others"></div>
+  </div>
+  <div data-al="foot"></div>
+</main>
+
+<script src="../../catalog.js?v=20261221b"></script>
+<script src="../../assets/atelabo-game.js?v=20261222d"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
+if (window.AtelaboGame) AtelaboGame.fill('../../', 'mebunryo'); // ヘッダー・絵・ほかのゲーム・フッター（assets/atelabo-game.js）
 const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
 
@@ -389,10 +391,10 @@ function drawSource(c, kind, x, y, tilt, it) {
 const cv = $('cv'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W = 0, H = 0, mode = 'title', it = ITEMS[2], n = 0, set = [], log = [], recent = [];
-let ml = 0, shown = 0, down = false, held = 0, tilt = 0, flow = 0, rate = 40, seed = 0, last = 0, doneAt = 0, demo = 0;
+let ml = 0, shown = 0, down = false, held = 0, tilt = 0, flow = 0, rate = 40, seed = 0, last = 0, doneAt = 0;
 
 function scene(now) {
-  const c = ctx, L = Math.min(W, 560), x0 = (W - L) / 2, floor = H - (mode === 'title' ? 162 : 128), ref = REFS[it.ref];
+  const c = ctx, L = Math.min(W, 560), x0 = (W - L) / 2, floor = H - 128, ref = REFS[it.ref];
   c.fillStyle = it.wall; c.fillRect(0, 0, W, H);
   // 壁の水玉と窓あかり
   c.fillStyle = 'rgba(255,255,255,.17)';
@@ -400,7 +402,7 @@ function scene(now) {
   c.fillStyle = '#FFF3D9'; c.fillRect(0, floor - 2, W, H); c.fillStyle = '#F0D6A8'; c.fillRect(0, floor + 40, W, H);
   c.fillStyle = INK; c.fillRect(0, floor - 2, W, 4); c.fillRect(0, floor + 38, W, 4);
 
-  const tipY = mode === 'title' ? Math.max(270, $('titleTop').offsetHeight + 74) : $('card').offsetHeight + 88;
+  const tipY = $('card').offsetHeight + 88;
   const vw = it.maxR * 2 + (it.handle ? 2.4 : 0), high = Math.max(it.tall, ref.h * .92);
   const s = Math.max(4, Math.min((floor - tipY - 26) / high, (L - 76) / (vw + ref.w), 46));
   const free = L - (vw + ref.w) * s, gap = free / 3;
@@ -433,15 +435,14 @@ function scene(now) {
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (mode === 'end' || !W) return;
-  let on = down && mode === 'play';
-  if (mode === 'title') { demo = (demo + dt) % 6; on = demo > .8 && demo < 3.8 && !calm; if (demo < .1 && !calm) ml = 0; if (calm) ml = 120; }
+  if (mode === 'title' || mode === 'end' || !W) return;
+  const on = down && mode === 'play';
   tilt += ((on ? 1 : 0) - tilt) * Math.min(1, dt * 14);
   flow += ((on ? 1 : 0) - flow) * Math.min(1, dt * (on ? 9 : 22));
   if (on) {
     held += dt;
     // 秒数を数えても当てられないように、勢いをゆっくり揺らす
-    ml += (mode === 'title' ? 42 : rate * (1 + .28 * Math.sin(held * 1.7 + seed)) * Math.min(1, held / .35)) * dt;
+    ml += rate * (1 + .28 * Math.sin(held * 1.7 + seed)) * Math.min(1, held / .35) * dt;
     if (mode === 'play' && ml >= it.max) { ml = it.type ? it.max : ml; finish(); }
   }
   sound(on && mode === 'play', it.type ? .02 : ml / it.cap);
@@ -451,6 +452,8 @@ function tick(now) {
 
 /* ---------- 進行 ---------- */
 function show(id, v) { $(id).hidden = !v; }
+function page(id) { ['title', 'stage', 'end'].forEach((q) => show(q, q === id)); document.documentElement.classList.toggle('is-playing', id === 'stage'); scrollTo(0, 0); }
+function showBest() { try { const b = localStorage.getItem('mebunryo-best'); if (b !== null) $('best').textContent = `自己ベスト 平均誤差${b}%`; } catch (e) {} }
 function start() {
   set = ['drink', 'rice', 'meat'].map((t) => {
     const all = ITEMS.filter((q) => q.group === t), fresh = all.filter((q) => !recent.includes(q.id)), from = fresh.length ? fresh : all;
@@ -458,7 +461,7 @@ function start() {
   });
   for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; }
   recent = recent.concat(set.map((q) => q.id)).slice(-6);
-  n = 0; log = []; show('end', false); show('titleTop', false); show('titleBtm', false); show('card', true); ask();
+  n = 0; log = []; page('stage'); fit(); ask();
 }
 function ask() {
   it = set[n]; ml = 0; held = 0; down = false; seed = Math.random() * 6.28; rate = it.ml / (3 + Math.random() * 1.6);
@@ -466,7 +469,7 @@ function ask() {
   $('card').className = ''; $('stage').className = 'play';
   $('cS').textContent = `${n + 1}問目 / 3問　${it.type === 'block' ? 'かたまりから' : it.type === 'ball' ? '1個' : it.cup + 'に'}`;
   $('cB').innerHTML = `${it.ml}<i>${it.unit}</i>`; $('cP').textContent = `${it.drink}${it.note ? `（${it.note}）` : ''}を${ACTS[it.act][0]}`;
-  $('hold').textContent = `画面を長押しで${ACTS[it.act][1]}`; $('hold').className = ''; show('hold', true); show('next', false); show('snd', true);
+  $('hold').textContent = `画面を長押しで${ACTS[it.act][1]}`; $('hold').className = ''; show('hold', true); show('next', false);
   mode = 'play';
 }
 function press() { if (mode !== 'play' || down) return; wake(); down = true; $('hold').textContent = 'ここだ！で離す'; $('hold').className = 'on'; }
@@ -500,11 +503,11 @@ async function end() {
   const rec = best !== null && p < best;
   const worst = log.slice().sort((a, b) => b.err - a.err)[0];
   const text = (p <= 5 ? `目分量3問で、平均誤差${p}%だった。` : `${worst.it.drink}${worst.it.ml}${worst.it.unit}のつもりが${worst.got}${worst.it.unit}だった。\n3問の平均誤差${p}%。`) + `\n称号は「${rank}」\n#目分量マスター`;
-  $('txt').textContent = text; shareText = text + (SHARE_URL ? '\n' + SHARE_URL : ''); $('xl').href = 'https://x.com/intent/post?text=' + encodeURIComponent(shareText); $('copy').textContent = '文をコピー';
+  $('avg').textContent = `平均誤差${p}%`; $('rank').textContent = rank; $('txt').textContent = text; shareText = text + (SHARE_URL ? '\n' + SHARE_URL : ''); $('xl').href = 'https://x.com/intent/post?text=' + encodeURIComponent(shareText); $('copy').textContent = '文をコピー';
   const all = head + tail + word + text + '平均誤差%自己ベスト更新前回お題注いだ量目分量マスター0123456789mlg+-' + log.map((r) => r.it.cup + r.it.drink).join('');
   try { await Promise.race([Promise.all([document.fonts.load(`900 40px "M PLUS Rounded 1c"`, all), document.fonts.load(`800 40px "M PLUS Rounded 1c"`, all)]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
   const png = poster(p, head, tail, word, rec); $('shot').src = png; shareFile = toFile(png); $('shot').alt = `称号「${rank}」。平均誤差${p}%。` + log.map((r) => `${r.it.drink}は${r.it.ml}${r.it.unit}のお題に${r.got}${r.it.unit}`).join('、');
-  mode = 'end'; sound(false, 0); show('next', false); show('card', false); show('snd', false); show('sheet', false); show('end', true); $('end').scrollTop = 0;
+  mode = 'end'; sound(false, 0); show('next', false); show('sheet', false); showBest(); page('end');
 }
 // 共有メニューはタップ直後にしか開けないので、画像ファイルは結果が出た時に作っておく
 let shareFile = null, shareText = '';
@@ -579,6 +582,7 @@ addEventListener('blur', release);
 document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
 $('share').addEventListener('click', () => { track('share'); share(); });
 $('go').addEventListener('click', () => { track('start'); start(); }); $('again').addEventListener('click', () => { track('start', { replay: 1 }); start(); });
+$('home').addEventListener('click', () => { mode = 'title'; page('title'); });
 $('next').addEventListener('click', () => { if (mode !== 'reveal') return; if (n < 2) { n++; ask(); } else end(); });
 $('snd').addEventListener('click', (e) => { sndOn = !sndOn; e.currentTarget.textContent = sndOn ? '音 オン' : '音 オフ'; e.currentTarget.setAttribute('aria-pressed', sndOn); e.currentTarget.blur(); });
 $('copy').addEventListener('click', async () => {
@@ -587,8 +591,7 @@ $('copy').addEventListener('click', async () => {
 });
 function fit() { const d = Math.min(3, devicePixelRatio || 1); W = $('stage').clientWidth; H = $('stage').clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
 const sizeWatch = new ResizeObserver(fit); sizeWatch.observe($('stage')); fit();
-show('snd', false);
-try { const b = localStorage.getItem('mebunryo-best'); if (b !== null) $('best').textContent = `自己ベスト 平均誤差${b}%`; } catch (e) {}
+showBest();
 document.body.style.setProperty('--wall', it.wall);
 window.__mebunryo = { ITEMS, drawCup, drawSource, // 共有画像を作る tools/make-mebunryo-og.js とテストで使う
   topOf, titleOf, HEADS, TAILS, NOTES, force(ids) { set = ids.map((i) => ITEMS.find((q) => q.id === i)); n = 0; log = []; ask(); }, get set() { return set; }, get ml() { return ml; }, get mode() { return mode; } };

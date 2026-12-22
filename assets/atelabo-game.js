@@ -1,5 +1,6 @@
 /* アテラボ 各ゲームページの共通パーツ（トップと同じ見た目のヘッダー・タイトルの絵・ほかのゲーム・フッター）
  * 使い方: catalog.js → atelabo-game.js → 各エンジンの ui.js の順に読み込み、ui.js から window.AtelaboGame を呼ぶ。
+ * ミニゲームは HTML に置き場所を書いて AtelaboGame.fill() で入れる。
  * 見た目は assets/atelabo-game.css。catalog.js が無いページでも壊れないように、見つからない時は空で返す。
  */
 (function () {
@@ -77,5 +78,15 @@
       '<small>© アテラボ</small></footer>';
   }
 
-  window.AtelaboGame = { head: head, hero: hero, others: others, foot: foot, find: find };
+  // HTML に書いた置き場所 <div data-al="head|hero|others|foot"></div> を、まとめて上の部品に差し替える（ミニゲーム用）。
+  // 出せない時（catalog.js に無いなど）は、置き場所の中に書いてある物をそのまま残す
+  function fill(root, id) {
+    const parts = { head: () => head(root, id), hero: () => hero(root, id), others: () => others(root, id, id + '_result'), foot: () => foot(root) };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), (el) => {
+      const html = parts[el.dataset.al] ? parts[el.dataset.al]() : '';
+      if (html) el.outerHTML = html;
+    });
+  }
+
+  window.AtelaboGame = { head: head, hero: hero, others: others, foot: foot, find: find, fill: fill };
 })();

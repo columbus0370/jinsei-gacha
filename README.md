@@ -86,18 +86,30 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 
 # ゲームページの共通の見た目
 
-当てる系と人生ガチャのページは、トップ（`site.css`）と同じ「濃紺フチ＋ステッカー風＋極太丸ゴシック（M PLUS Rounded 1c）」にそろえている。
+当てる系・人生ガチャ・ミニゲームのページは、トップ（`site.css`）と同じ「濃紺フチ＋ステッカー風＋極太丸ゴシック（M PLUS Rounded 1c）」にそろえている。
 
 | パス | 中身 |
 | --- | --- |
 | `assets/atelabo-game.css` | 各エンジンの CSS の後に読み込んで、線・影・ボタン・文字をサイトでそろえる（作品ごとの `theme` の色はそのまま） |
 | `assets/atelabo-game.js` | ヘッダー（ロゴ＋ホームへ）・タイトルの絵（`catalog.js` の `thumb`）・種類と目安時間のチップ・結果画面の「ほかのゲーム」カード・フッター |
 | `assets/atelabo-share.js` | 結果のシェアと画像の保存（スマホは共有メニューに画像と文、PCなどは保存して添付する案内）。人生ガチャと当てる系の `ui.js` が使う |
-| `assets/atelabo-home.css` | ホームへ戻るボタン（スロット・ミニゲームでも使う） |
+| `assets/atelabo-mini.css` | ミニゲームの土台（ページの並び・プレイ中の画面固定・ダイアログ・シェア文の箱など） |
+| `assets/atelabo-home.css` | ホームへ戻るボタン（スロットでも使う） |
 
-読み込む順番は `catalog.js` → `assets/atelabo-game.js` → 各エンジンの `ui.js`。`atelabo-game.js` が読めなかった時は、各エンジンが今までの素朴な見た目で出す。スロットと相槌タイムカードは作品ごとの世界観を優先して、ホームへ戻るボタンだけ共通にしている。
+読み込む順番は `catalog.js` → `assets/atelabo-game.js` → 各エンジンの `ui.js`。`atelabo-game.js` が読めなかった時は、各エンジンが今までの素朴な見た目で出す。スロットは作品ごとの世界観を優先して、ホームへ戻るボタンだけ共通にしている。
 
 育成スロットに「毎ターンの行動」を足すときは、`scenario.js` に `actions`（出すカード）・`act`（効果）・`gauge`（体力など）を書く。最終判定の前に選ばせるときは `beforeJudge` と `submit`。どちらも書かなければ従来どおり1ボタンで動く（例：`slot/juken/`）。`node tools/slot-sim.js slot/juken 3000` で遊び方ごとの合格率が出る。`slot/engine/` や `scenario.js` を変えたら、各 `index.html` の `?v=` の日付も変える（古い版との混在防止）。
+
+## ミニゲームの作り方（`mini/<ゲーム>/index.html`）
+
+いちばん短い見本は `mini/hanbun/`。
+
+1. `<head>` で `atelabo-home.css` → `atelabo-mini.css` → `atelabo-game.css` の順に読み込み、その後の `<style>` で `:root` の `--accent`（ゲームの色）と `--bg`（背景）を決める。
+2. 画面ごとに `<main class="app">` を作り、`hidden` で切り替える。共通の部品は置き場所だけ書く: `<div data-al="head"></div>`（ロゴとホーム）・`hero`（トップと同じ絵とチップ）・`others`（ほかのゲーム）・`foot`（フッター）。`catalog.js` と `atelabo-game.js` を読み込んだ後、スクリプトの最初で `AtelaboGame.fill('../../', '<catalog.js の id>')` を呼ぶと中身が入る。
+3. タイトルは `.title-screen` の中に `hero` → `h1` → `.tagline`（黄色マーカー）→ `.desc` → `.btn.btn-primary` / `.btn.btn-sub`。遊び方や記録は `.panel` に入れる。
+4. 結果は `.result` の中に 結果画像（`.card-preview`）→ `.btn.btn-share` → 画像を保存 → もう一度（`.btn-primary`）→ `others`。横に2つ並べるボタンは `.m-row`、シェア文は `.m-text`、ダイアログは `.m-dialog`、下から出るシートは `.sheet-bg` と `.sheet`。
+5. プレイ中だけ `<html>` に `is-playing` を付け、画面を切り替えたら `scrollTo(0, 0)` する（タイトルを下までスクロールして始めても位置がずれない）。プレイ画面にはフッター・ほかのゲーム・広告を置かない。
+6. `catalog.js` に1行足し、`og.png`（1200×630）と、`tools/make-thumbs.js` でサムネイルを作る。共通の CSS / JS を直したら、読み込む全ページの `?v=` を上げる。
 
 ## ミニゲーム「フリーハンド都道府県」（`mini/freehand/`）
 

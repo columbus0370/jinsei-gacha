@@ -1,6 +1,7 @@
 /* アテラボ 各ゲームページの見た目（トップの site.css と同じ「濃紺フチ＋ステッカー風＋極太丸ゴシック」）
  * 当てる（ateru/engine/ateru.css）と人生ガチャ（engine/style.css）の後に読み込んで上書きする。
  * 作品ごとの色（--accent / --bg など scenario.js の theme）はそのまま生かし、線・影・ボタン・文字だけをサイトでそろえる。
+ * ミニゲーム（mini/）は engine の代わりに assets/atelabo-mini.css を先に読み込む。
  * 使い方: <link rel="stylesheet" href="../../assets/atelabo-game.css">（atelabo-home.css も一緒に）
  */
 :root {
@@ -12,6 +13,12 @@
   --radius: 18px;
 }
 body { font-family: var(--al-font); font-weight: 500; overflow-x: hidden; }
+/* タイトルの飾りの丸のはみ出しを切る。body の hidden は画面側に移ってしまい、スマホではページ幅が広がって横に動く。
+   html に hidden を持たせると body 自身で切れる。clip はスクロール枠を作らないので sticky / fixed はそのまま使える */
+@supports (overflow: clip) {
+  html { overflow-x: hidden; }
+  body { overflow-x: clip; }
+}
 :focus-visible { outline: 3px solid var(--al-k-ateru); outline-offset: 3px; }
 .k-ateru { --al-kd: var(--al-k-ateru); }
 .k-jinsei { --al-kd: var(--al-k-jinsei); }
