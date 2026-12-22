@@ -398,7 +398,6 @@
       '<p>' + esc(r.text) + '</p>' +
       '<a class="cta share" id="share" href="' + esc(share) + '" target="_blank" rel="noopener noreferrer">Xで結果をポスト</a>' +
       '<button class="ghost" id="again">もう一度遊ぶ</button>' +
-      '<div class="ad-slot" id="ad-result"></div>' +
       '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#slot">🏠 アテラボのホームへ</a>', 'result');
     $('share').onclick = () => track('share', { ending: r.key });
     $('again').onclick = () => { $('modal').close(); newGame(); };

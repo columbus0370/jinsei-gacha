@@ -99,6 +99,7 @@ button { font: inherit; cursor: pointer; }
 /* 広告枠（アドセンス審査後にタグを入れる）。ボタンから150px以上離す */
 .ad-slot { margin: 150px 0 0; }
 .ad-slot:empty { display: none; }
+.ad-label { display: block; font-size: 11px; color: #888; text-align: center; margin-bottom: 4px; }
 
 /* フッター */
 .site-foot { margin-top: 56px; background: var(--bg-mint); position: relative; padding: 18px 16px 28px; text-align: center; color: var(--ink); }
