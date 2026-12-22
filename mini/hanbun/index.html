@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
 <link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
-<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
 <style>
 /* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色とまな板だけ */
 :root{--accent:#C93A2B;--bg:#FBF8EE}
@@ -50,7 +50,7 @@
 <main class="app" id="home">
   <div data-al="head"><a class="atelabo-home" href="../../?ref=hanbun_head#mini">🏠 アテラボ</a></div>
   <div class="title-screen">
-    <div data-al="hero"></div>
+    <div data-al="hero"><canvas id="hero" role="img" aria-label="切ったピザを前に、兄は笑い、妹は泣いている"></canvas></div>
     <h1>完璧な半分</h1>
     <p class="tagline">指でなぞって、きょうだいげんかを防げ。</p>
     <p class="desc">全3問・約1分。2問目からは、当ててはいけない具をよけて切ります。</p>
@@ -91,7 +91,7 @@
 </main>
 
 <script src="../../catalog.js?v=20261221b"></script>
-<script src="../../assets/atelabo-game.js?v=20261222d"></script>
+<script src="../../assets/atelabo-game.js?v=20261222e"></script>
 <script>
 {
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
@@ -301,7 +301,7 @@ const BG = ['#BFEFE0', '#FFC9A8', '#A9D4FF'];
 const fit = cv => { const d = Math.min(devicePixelRatio || 1, 3), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; };
 const place = (w, h) => { const r = Math.min(w * .115, h * .1); return { r, x: w / 2, y: (h - r * 3.7) / 2 + 6, k: Math.min(w * .38, (h - r * 3.7) * .43) / 100 }; };
 const scene = (cv, s) => {
-  const [g, w, h] = fit(cv); if (!w || !h) return; const p = place(w, h);
+  const [g, w, h] = fit(cv); if (!w || !h) return; const p = s.wide ? { r: h * .17, x: w / 2, y: h * .5, k: h * .0039 } : place(w, h);
   g.fillStyle = BG[s.bg]; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 0; y < h; y += 44) g.fillRect(0, y, w, 22);
   // 皿
@@ -359,7 +359,9 @@ const naming = (avg, G) => {
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('hanbun.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('hanbun.' + k, JSON.stringify(v)); } catch {} } };
 const fx = v => v.toFixed(1), pick = a => a[Math.floor(Math.random() * a.length)];
 let G = null, S = null, screen = 'home', run = 0;
-const paint = () => { if (screen === 'play' && S) scene($('cv'), S); };
+// タイトルの絵（横長の枠なので、子どもは皿の両わきに置く）
+const heroO = pose(FOODS[0], .3, 1), heroCut = slice(heroO, Array.from({ length: 41 }, (_, i) => [36 + 15 * Math.sin(i / 40 * TAU), -108 + i * 5.4]));
+const paint = () => { if (screen === 'home') scene($('hero'), { bg: 0, o: heroO, cut: heroCut, gap: 9, done: true, wide: true }); else if (screen === 'play' && S) scene($('cv'), S); };
 const show = id => { screen = id; ['home', 'play', 'result'].forEach(q => { $(q).hidden = q !== id; }); document.documentElement.classList.toggle('is-playing', id === 'play'); scrollTo(0, 0); paint(); };
 const bestLine = () => { const b = store.get('best2'); $('best').textContent = b == null ? '' : `自己ベスト：平均 ${fx(50 + b)} 対 ${fx(50 - b)}`; };
 
@@ -463,7 +465,7 @@ $('share').onclick = () => {
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('shareText').textContent); $('copy').textContent = 'コピーしました'; } catch { const r = document.createRange(); r.selectNodeContents($('shareText')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copy').textContent = '選択しました'; } };
 $('start').onclick = () => { track('start'); begin(); }; $('again').onclick = () => { track('start', { replay: 1 }); begin(); }; $('toHome').onclick = () => show('home');
-const sizer = new ResizeObserver(paint); sizer.observe($('cv'));
+const sizer = new ResizeObserver(paint); sizer.observe($('hero')); sizer.observe($('cv'));
 if (document.fonts) document.fonts.load(`900 16px ${FONT}`, REACT.map(r => r[2] + r[4]).join('')).then(paint, () => {});
 bestLine(); paint();
 // tools/make-hanbun-og.js と動作確認で使う

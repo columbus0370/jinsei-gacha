@@ -105,7 +105,7 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 いちばん短い見本は `mini/hanbun/`。
 
 1. `<head>` で `atelabo-home.css` → `atelabo-mini.css` → `atelabo-game.css` の順に読み込み、その後の `<style>` で `:root` の `--accent`（ゲームの色）と `--bg`（背景）を決める。
-2. 画面ごとに `<main class="app">` を作り、`hidden` で切り替える。共通の部品は置き場所だけ書く: `<div data-al="head"></div>`（ロゴとホーム）・`hero`（トップと同じ絵とチップ）・`others`（ほかのゲーム）・`foot`（フッター）。`catalog.js` と `atelabo-game.js` を読み込んだ後、スクリプトの最初で `AtelaboGame.fill('../../', '<catalog.js の id>')` を呼ぶと中身が入る。
+2. 画面ごとに `<main class="app">` を作り、`hidden` で切り替える。共通の部品は置き場所だけ書く: `<div data-al="head"></div>`（ロゴとホーム）・`hero`（トップと同じ絵とチップ。中に `<canvas>` を書くと、絵の代わりにそれが枠に入る）・`others`（ほかのゲーム）・`foot`（フッター）。`catalog.js` と `atelabo-game.js` を読み込んだ後、スクリプトの最初で `AtelaboGame.fill('../../', '<catalog.js の id>')` を呼ぶと中身が入る。
 3. タイトルは `.title-screen` の中に `hero` → `h1` → `.tagline`（黄色マーカー）→ `.desc` → `.btn.btn-primary` / `.btn.btn-sub`。遊び方や記録は `.panel` に入れる。
 4. 結果は `.result` の中に 結果画像（`.card-preview`）→ `.btn.btn-share` → 画像を保存 → もう一度（`.btn-primary`）→ `others`。横に2つ並べるボタンは `.m-row`、シェア文は `.m-text`、ダイアログは `.m-dialog`、下から出るシートは `.sheet-bg` と `.sheet`。
 5. プレイ中だけ `<html>` に `is-playing` を付け、画面を切り替えたら `scrollTo(0, 0)` する（タイトルを下までスクロールして始めても位置がずれない）。プレイ画面にはフッター・ほかのゲーム・広告を置かない。

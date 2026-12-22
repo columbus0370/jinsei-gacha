@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
 <link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
-<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
 <style>
 /* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色と台所の画面だけ。--wall はお題ごとの壁の色 */
 :root{--accent:#C94A16;--bg:#FFF4EC;--red:#D93A2B;--blue:#1A62B8;--wall:#FF9A6B}
@@ -51,7 +51,7 @@
 <main class="app" id="title">
   <div data-al="head"><a class="atelabo-home" href="../../?ref=mebunryo_head#mini">🏠 アテラボ</a></div>
   <div class="title-screen">
-    <div data-al="hero"></div>
+    <div data-al="hero"><canvas id="hero" role="img" aria-label="きゅうすから湯のみにお茶を注いでいる絵"></canvas></div>
     <h1>目分量マスター</h1>
     <p class="tagline">長押しで盛って、ぴったりで離す。</p>
     <p class="desc">飲み物・ごはん・肉から1問ずつ、全3問・約1分。となりに置いた品は同じ縮尺なので、大きさの手がかりになります。</p>
@@ -91,7 +91,7 @@
 </main>
 
 <script src="../../catalog.js?v=20261221b"></script>
-<script src="../../assets/atelabo-game.js?v=20261222d"></script>
+<script src="../../assets/atelabo-game.js?v=20261222e"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -388,13 +388,13 @@ function drawSource(c, kind, x, y, tilt, it) {
 }
 
 /* ---------- 状態 ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'), hero = $('hero'); let ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W = 0, H = 0, mode = 'title', it = ITEMS[2], n = 0, set = [], log = [], recent = [];
-let ml = 0, shown = 0, down = false, held = 0, tilt = 0, flow = 0, rate = 40, seed = 0, last = 0, doneAt = 0;
+let ml = 0, shown = 0, down = false, held = 0, tilt = 0, flow = 0, rate = 40, seed = 0, last = 0, doneAt = 0, demo = 0;
 
 function scene(now) {
-  const c = ctx, L = Math.min(W, 560), x0 = (W - L) / 2, floor = H - 128, ref = REFS[it.ref];
+  const c = ctx, L = Math.min(W, 560), x0 = (W - L) / 2, floor = H - (mode === 'title' ? 46 : 128), ref = REFS[it.ref];
   c.fillStyle = it.wall; c.fillRect(0, 0, W, H);
   // 壁の水玉と窓あかり
   c.fillStyle = 'rgba(255,255,255,.17)';
@@ -402,7 +402,7 @@ function scene(now) {
   c.fillStyle = '#FFF3D9'; c.fillRect(0, floor - 2, W, H); c.fillStyle = '#F0D6A8'; c.fillRect(0, floor + 40, W, H);
   c.fillStyle = INK; c.fillRect(0, floor - 2, W, 4); c.fillRect(0, floor + 38, W, 4);
 
-  const tipY = $('card').offsetHeight + 88;
+  const tipY = mode === 'title' ? 108 : $('card').offsetHeight + 88;
   const vw = it.maxR * 2 + (it.handle ? 2.4 : 0), high = Math.max(it.tall, ref.h * .92);
   const s = Math.max(4, Math.min((floor - tipY - 26) / high, (L - 76) / (vw + ref.w), 46));
   const free = L - (vw + ref.w) * s, gap = free / 3;
@@ -432,22 +432,30 @@ function scene(now) {
   const nw = c.measureText(ref.name).width / 2; c.fillText(it.cup, Math.max(vx, x0 + c.measureText(it.cup).width / 2 + 10), floor + 21); c.fillText(ref.name, Math.min(rx, x0 + L - nw - 10), floor + 21);
 }
 
+// タイトルの絵。遊ぶ画面と同じ描き方で、お茶を注いでは空に戻す
+function heroFrame(now) {
+  const w = hero.clientWidth, h = hero.clientHeight; if (!w || !h) return;
+  const d = Math.min(3, devicePixelRatio || 1), bw = Math.round(w * d), bh = Math.round(h * d), g = hero.getContext('2d'), keep = [ctx, W, H];
+  if (hero.width !== bw || hero.height !== bh) { hero.width = bw; hero.height = bh; }
+  W = 500; H = W * h / w; g.setTransform(bw / W, 0, 0, bw / W, 0, 0); ctx = g; scene(now); [ctx, W, H] = keep;
+}
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (mode === 'title' || mode === 'end' || !W) return;
-  const on = down && mode === 'play';
+  if (mode === 'end' || mode !== 'title' && !W) return;
+  let on = down && mode === 'play';
+  if (mode === 'title') { demo = (demo + dt) % 6; on = demo > .8 && demo < 3.8 && !calm; if (demo < .1 && !calm) ml = 0; if (calm) ml = 120; }
   tilt += ((on ? 1 : 0) - tilt) * Math.min(1, dt * 14);
   flow += ((on ? 1 : 0) - flow) * Math.min(1, dt * (on ? 9 : 22));
   if (on) {
     held += dt;
     // 秒数を数えても当てられないように、勢いをゆっくり揺らす
-    ml += rate * (1 + .28 * Math.sin(held * 1.7 + seed)) * Math.min(1, held / .35) * dt;
+    ml += (mode === 'title' ? 42 : rate * (1 + .28 * Math.sin(held * 1.7 + seed)) * Math.min(1, held / .35)) * dt;
     if (mode === 'play' && ml >= it.max) { ml = it.type ? it.max : ml; finish(); }
   }
   sound(on && mode === 'play', it.type ? .02 : ml / it.cap);
   if (mode === 'reveal') count(now);
-  scene(now);
+  if (mode === 'title') heroFrame(now); else scene(now);
 }
 
 /* ---------- 進行 ---------- */
@@ -582,7 +590,7 @@ addEventListener('blur', release);
 document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
 $('share').addEventListener('click', () => { track('share'); share(); });
 $('go').addEventListener('click', () => { track('start'); start(); }); $('again').addEventListener('click', () => { track('start', { replay: 1 }); start(); });
-$('home').addEventListener('click', () => { mode = 'title'; page('title'); });
+$('home').addEventListener('click', () => { mode = 'title'; it = ITEMS[2]; ml = demo = tilt = flow = 0; page('title'); });
 $('next').addEventListener('click', () => { if (mode !== 'reveal') return; if (n < 2) { n++; ask(); } else end(); });
 $('snd').addEventListener('click', (e) => { sndOn = !sndOn; e.currentTarget.textContent = sndOn ? '音 オン' : '音 オフ'; e.currentTarget.setAttribute('aria-pressed', sndOn); e.currentTarget.blur(); });
 $('copy').addEventListener('click', async () => {
