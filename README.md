@@ -87,3 +87,5 @@ GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイ�
 | `assets/atelabo-home.css` | ホームへ戻るボタン（スロット・ミニゲームでも使う） |
 
 読み込む順番は `catalog.js` → `assets/atelabo-game.js` → 各エンジンの `ui.js`。`atelabo-game.js` が読めなかった時は、各エンジンが今までの素朴な見た目で出す。スロットと相槌タイムカードは作品ごとの世界観を優先して、ホームへ戻るボタンだけ共通にしている。
+
+育成スロットに「毎ターンの行動」を足すときは、`scenario.js` に `actions`（出すカード）・`act`（効果）・`gauge`（体力など）を書く。最終判定の前に選ばせるときは `beforeJudge` と `submit`。どちらも書かなければ従来どおり1ボタンで動く（例：`slot/juken/`）。`node tools/slot-sim.js slot/juken 3000` で遊び方ごとの合格率が出る。`slot/engine/` や `scenario.js` を変えたら、各 `index.html` の `?v=` の日付も変える（古い版との混在防止）。

@@ -10,23 +10,48 @@ const N = Number(process.argv[3] || 3000);
 const sc = require(path.resolve(dir, 'scenario.js'));
 const eng = new Engine(sc);
 
-function play(rng, pickSetup, retry) {
+function play(rng, pickSetup, retry, strat) {
   const s = eng.create(rng);
   const opts = eng.setupOptions(s, rng);
   eng.applySetup(s, pickSetup(opts));
   let guard = 0;
   while (!s.ended && guard++ < 200) {
+    if (s.pending && s.pending.source === 'submit') { eng.submit(s, (strat || STRATS.random).apply(s, rng), rng); continue; }
     if (s.pending) {
       const n = s.pending.options.length;
       const idx = s.pending.source === 'judge' ? (retry && n > 1 ? 0 : n - 1) : Math.floor(rng() * n);
       eng.choose(s, idx, rng);
       continue;
     }
-    eng.step(s, rng);
+    eng.step(s, rng, sc.actions ? (strat || STRATS.random).act(s, sc.actions(s, eng), rng) : undefined);
   }
   if (!s.ended) throw new Error('did not finish');
   return s;
 }
+
+// 受験スロットの遊び方ごとの自動プレイ（選び方で差が出るかを見る）
+const safe2 = (s) => { const t = sc._schools.find((x) => x.id === s.ext.target); return [t.id].concat(sc._schools.filter((x) => x.star < t.star).slice(-2).map((x) => x.id)); };
+// 出願の全組み合わせから、第一志望の合格率を最優先・その次に全体の合格率で選ぶ
+function bestApply(s) {
+  const t = s.ext.target, o = sc._schools.map((x) => x.id).filter((x) => x !== t);
+  const sets = [[t]]; o.forEach((a, i) => { sets.push([t, a]); o.slice(i + 1).forEach((b) => sets.push([t, a, b])); });
+  const val = (ids) => { const p = sc.examPlan(s, eng, ids); return p.find((x) => x.first).p * 3 + 1 - p.reduce((m, x) => m * (1 - x.p), 1); };
+  return sets.sort((a, b) => val(b) - val(a))[0];
+}
+const slot = (i) => (s, a) => a[i].id;
+const STRATS = {
+  random: { name: '適当に選ぶ', act: (s, a, r) => a[Math.floor(r() * 3)].id, apply: safe2 },
+  steady: { name: '堅実だけ', act: slot(0), apply: safe2 },
+  attack: { name: '攻めだけ', act: slot(1), apply: safe2 },
+  rest: { name: '回復だけ', act: slot(2), apply: safe2 },
+  normal: { name: 'ふつうの人', act: (s, a, r) => (s.ext.stamina < 38 ? a[2].id : a[r() < 0.5 ? 0 : 1].id), apply: safe2 },
+  smart: { name: '上手な人', act: (s, a) => {
+    const last = eng.totalTurns(s) - s.turn;
+    if (last === 1 && s.ext.stamina < 65) return a[2].id;
+    if (s.ext.stamina + a[1].cost >= 35) return a[1].id;
+    return s.ext.stamina + a[0].cost >= 45 ? a[0].id : a[2].id;
+  }, apply: bestApply },
+};
 
 const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1) + '%' : '-');
 function tally(list, f) { const m = {}; list.forEach((x) => { const k = f(x); m[k] = (m[k] || 0) + 1; }); return m; }
@@ -54,9 +79,19 @@ if (sc.id === 'owarai') {
 } else {
   const schools = sc._schools;
   console.log('合格スロット ' + N + '人 × 志望校5種');
+  Object.keys(STRATS).forEach((k) => {
+    const row = schools.map((sch) => {
+      const g = Array.from({ length: N }, () => play(rng, (o) => o.find((x) => x.id === sch.id), true, STRATS[k]));
+      return '★' + sch.star + ' ' + pct(g.filter((s) => s.ext.exams[0].results.find((r) => r.first).passed).length, N) + '/' + pct(g.filter((s) => s.ext.passed).length, N);
+    });
+    const g = Array.from({ length: N }, () => play(rng, (o) => o[2], false, STRATS[k]));
+    const avg = (f) => (g.reduce((a, s) => a + f(s), 0) / N).toFixed(1);
+    console.log(STRATS[k].name + '  現役/浪人込み  ' + row.join('  ') + '  偏差値' + avg((s) => sc._dev(s.pt)) + ' 体調不良' + avg((s) => s.ext.sick) + '回');
+  });
+  if (process.argv[4] !== 'full') return;
   schools.forEach((sch) => {
     const games = Array.from({ length: N }, () => play(rng, (o) => o.find((x) => x.id === sch.id), true));
-    const genekiPass = games.filter((s) => s.ext.exams[0].results.slice(-1)[0].passed).length;
+    const genekiPass = games.filter((s) => s.ext.exams[0].results.find((r) => r.first).passed).length;
     const firstPass = games.filter((s) => s.ext.passed).length;
     const devs = games.map((s) => sc._dev(s.ext.exams[0] ? s.peakPt : 0));
     const avgDev = (devs.reduce((a, b) => a + b, 0) / N).toFixed(1);

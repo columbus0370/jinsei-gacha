@@ -79,7 +79,7 @@
       event(ev) {
         if (!ev) return;
         if (ev.tag === 'BREAKTHROUGH') return this.play('jump');
-        if (ev.tag === 'RANK DOWN' || ev.tag === 'STAGE FAIL' || ev.tag === 'FAIL' || ev.tag === 'JUDGE RESULT') return this.play('down');
+        if (ev.tag === 'RANK DOWN' || ev.tag === 'STAGE FAIL' || ev.tag === 'FAIL' || ev.tag === 'SICK' || ev.tag === 'JUDGE RESULT') return this.play('down');
         if (ev.tag === 'RANK UP' || ev.rare) return this.play('up');
         this.play('stop');
       },
@@ -182,11 +182,12 @@
   function showGame() {
     document.body.classList.add('playing');
     app.innerHTML =
-      '<section class="board" id="board">' +
+      '<section class="board' + (sc.actions ? ' compact' : '') + '" id="board">' +
       '<div class="strap"><span>' + esc(U.strap[0]) + '</span><b>' + esc(U.strap[1]) + '</b><span>' + esc(U.strap[2]) + '</span></div>' +
       '<div class="head"><div><small id="phase"></small><h2 id="headline"></h2></div><div class="count" id="count"></div></div>' +
       '<div class="rank-panel" id="rank-panel"><div id="emblem"></div><div class="rank-info"><small id="panel-label"></small><h3 id="panel-main"></h3><span id="panel-sub"></span></div>' +
       '<div class="rank-side"><span id="panel-side"></span><b class="stamp" id="stamp" hidden></b></div><div class="rank-bar"><i id="rank-bar"></i></div></div>' +
+      (sc.gauge ? '<div class="gauge" id="gauge"><span id="gauge-label"></span><div class="gauge-bar"><i id="gauge-bar"></i></div><b id="gauge-text"></b></div>' : '') +
       '<div class="reel-head"><span>' + esc(U.reelIntro) + '</span><b id="callout">STANDBY</b></div>' +
       '<div class="reels" id="reels">' + sc.names.map((n, i) =>
         '<div class="reel"><div class="reel-top"><span>' + esc(n) + '</span><b class="grade" id="grade' + i + '">F</b></div>' +
@@ -194,10 +195,11 @@
         '<div class="sum">累計 <strong id="stat' + i + '">0</strong> pt</div><small class="next" id="next' + i + '"></small>' +
         '<div class="bar"><i id="bar' + i + '"></i></div></div>').join('') + '</div>' +
       '<div class="event"><span class="tag" id="tag">READY</span><div><h3 id="ev-title"></h3><p id="ev-desc"></p></div></div>' +
-      '<button class="cta spin" id="spin"><span id="spin-label"></span><kbd>SPACE</kbd></button>' +
+      '<div class="action-area' + (sc.actions ? ' has-actions' : '') + '"><div class="actions" id="actions" hidden></div>' +
+      '<button class="cta spin" id="spin"><span id="spin-label"></span><kbd>SPACE</kbd></button></div>' +
       '<div class="subnav"><button class="ghost" id="show-history">履歴</button><button class="ghost" id="show-road">到達点</button><button class="ghost" id="back-home">ホーム</button></div>' +
       '<p class="hint" id="hint"></p></section>';
-    $('spin').onclick = spin;
+    $('spin').onclick = () => spin();
     $('show-history').onclick = () => showHistory(0);
     $('show-road').onclick = showRoad;
     $('back-home').onclick = showHome;
@@ -238,20 +240,46 @@
       $('tag').textContent = ev.tag; $('ev-title').textContent = ev.title || ''; $('ev-desc').textContent = ev.desc || '';
       $('board').classList.toggle('rare', !!ev.rare);
     }
+    if (sc.gauge) {
+      const g = sc.gauge(state, eng);
+      $('gauge').dataset.level = g.level; $('gauge-label').textContent = g.label + ' ' + g.value;
+      $('gauge-bar').style.width = Math.round(g.value / g.max * 100) + '%'; $('gauge-text').textContent = g.text;
+    }
+    renderActions();
     const total = eng.totalTurns(state);
     $('spin-label').textContent = state.ended ? '結果を見る' : state.pending ? '選択する' : stage ? (U.stageSpin || U.spin) : (state.turn >= total ? U.ending : U.spin);
     $('hint').textContent = state.ended ? 'このプレイは終了しました。' : sc.nextHint(state, eng);
     save(KEY + 'save', state);
   }
 
+  // 行動カード（sc.actions がある作品だけ）。押すとそのまま回る
+  function canAct() { return !!sc.actions && !!state && !busy && !revealing && !state.ended && !state.pending && state.phase === 'main'; }
+  function renderActions() {
+    if (!sc.actions) return;
+    const show = canAct();
+    $('actions').hidden = !show; $('spin').hidden = show;
+    if (!show) return;
+    $('actions').innerHTML = sc.actions(state, eng).map((a, i) =>
+      '<button class="action a' + i + '" data-id="' + esc(a.id) + '"><b><i>' + a.icon + '</i>' + esc(a.label) + '</b><small>' + esc(a.text) + '</small>' +
+      '<span class="cost ' + (a.cost < 0 ? 'minus' : 'plus') + '">体力' + (a.cost < 0 ? '−' + -a.cost : '+' + a.cost) + '</span>' +
+      (a.risk ? '<em>体調不良 ' + a.risk + '%</em>' : '') + '</button>').join('');
+    $('actions').querySelectorAll('.action').forEach((b) => { b.onclick = () => spin(b.dataset.id); });
+  }
+
+  let action = null; // このターンに選んだ行動
   function clearTimers() { clearTimeout(timer); clearInterval(ticker); timer = ticker = null; busy = false; }
 
-  function spin() {
+  function spin(id) {
     if (!state || revealing || $('choice').open || $('cutin').open) return;
     if (state.pending) { openChoice(); return; }
     if (busy) { finish(); return; }
     if (state.ended) { showResult(); return; }
+    if (canAct()) {
+      if (!id) return; // カードを選ぶまで回さない
+      action = id;
+    }
     busy = true; spinStarted = performance.now();
+    renderActions();
     setLocked(true);
     $('reels').classList.add('spinning'); $('board').classList.remove('rare');
     $('spin-label').textContent = 'STOP';
@@ -271,24 +299,26 @@
     if (el < 700) { clearTimeout(timer); timer = setTimeout(finish, 700 - el); return; }
     clearTimers(); Audio.stopSpin();
     $('reels').classList.remove('spinning');
-    const ev = eng.step(state);
+    const ev = eng.step(state, Math.random, action == null ? undefined : action);
+    if (action != null) track('action', { action: action });
+    action = null;
+    revealing = !!ev;
     render(ev);
     if (!ev) { setLocked(false); return; }
     $('callout').textContent = ev.tag;
     Audio.event(ev);
     track('turn', { turn: state.turn });
-    revealing = true;
     const queue = [];
     if (ev.cutin && !ev.final) queue.push((next) => showCutin(ev.cutin, next, ev));
     else if (ev.cutin && ev.final) queue.push((next) => showCutin(ev.cutin, next, ev));
-    if (ev.final && state.judgeEvent) {
-      const je = state.judgeEvent;
-      queue.push((next) => { render(je); next(); });
-      if (je.reveal) queue.push((next) => showReveal(je, next));
-      if (je.cutin) queue.push((next) => showCutin(je.cutin, next, je, true));
-      else if (!je.reveal) queue.push((next) => { Audio.play(je.rare ? 'big' : 'fail'); next(); });
-    }
+    if (ev.final && state.judgeEvent) pushJudge(queue, state.judgeEvent);
     runQueue(queue, afterReveal);
+  }
+  function pushJudge(queue, je) {
+    queue.push((next) => { render(je); next(); });
+    if (je.reveal) queue.push((next) => showReveal(je, next));
+    if (je.cutin) queue.push((next) => showCutin(je.cutin, next, je, true));
+    else if (!je.reveal) queue.push((next) => { Audio.play(je.rare ? 'big' : 'fail'); next(); });
   }
 
   function runQueue(q, done) { const go = () => { const f = q.shift(); if (f) f(go); else done(); }; go(); }
@@ -331,13 +361,13 @@
   function showReveal(je, done) {
     const rows = je.reveal.results;
     const num = je.reveal.number;
-    const first = rows[rows.length - 1];
+    const first = rows.find((r) => r.first);
     const board = [];
     for (let i = -10; i <= 9; i++) { const n = num + i * 3 + (i % 2); if (n === num ? first.passed : (n * 7) % 3 !== 0) board.push(n); }
     if (first.passed && board.indexOf(num) < 0) board.push(num);
     board.sort((a, b) => a - b);
     modal('<span class="eyebrow">EXAM RESULT / 受験番号 ' + num + '</span><h2>合格発表</h2>' +
-      '<div class="exam-list">' + rows.map((r, i) => '<div class="exam-row" id="ex' + i + '"><span><b>' + esc(r.name) + '</b><small>★' + r.star + (r.first ? '・第一志望' : '・併願') + '　判定' + r.judge + '・合格率' + r.chance + '%</small></span><em class="exam-mark">…</em></div>').join('') + '</div>' +
+      '<div class="exam-list">' + rows.map((r, i) => '<div class="exam-row" id="ex' + i + '"><span><b>' + esc(r.name) + '</b><small>★' + r.star + (r.first ? '・第一志望' : '・併願') + '・2月' + r.day + '日<br>判定' + r.judge + '・体力' + r.stamina + '・合格率' + r.chance + '%</small></span><em class="exam-mark">…</em></div>').join('') + '</div>' +
       '<p class="lead small">第一志望の掲示板</p><div class="num-board" id="num-board">' + board.map((n) => '<span' + (n === num ? ' class="me"' : '') + '>' + n + '</span>').join('') + '</div>' +
       '<button class="cta" id="reveal-next" disabled>…</button>', 'reveal');
     const step = light ? 350 : 900;
@@ -359,6 +389,7 @@
   // ---------- 2択 ----------
   function openChoice() {
     const p = state.pending; if (!p || $('choice').open) return;
+    if (p.source === 'submit') { openApply(p); return; }
     $('choice-content').innerHTML = '<span class="eyebrow">' + esc(p.kicker) + '</span><h2 id="choice-title">' + esc(p.title) + '</h2><p>' + esc(p.text) + '</p>' +
       '<div class="options">' + p.options.map((o, i) => '<button class="option" data-i="' + i + '"><strong>' + esc(o.label) + '</strong><span>' + esc(o.text) + '</span></button>').join('') + '</div>' +
       (p.source === 'choice' ? '<small class="choice-note">' + esc(sc.choiceNote || '') + '</small>' : '');
@@ -375,6 +406,37 @@
         else if (state.pending) openChoice();
       };
     });
+  }
+
+  // ---------- 出願（判定の前に、受ける組み合わせを決める） ----------
+  function openApply(p) {
+    const all = sc.schoolList(state).sort((a, b) => a.day - b.day);
+    let ids = all.filter((x) => x.first).map((x) => x.id);
+    const draw = () => {
+      const plan = sc.examPlan(state, eng, ids);
+      $('choice-content').innerHTML = '<span class="eyebrow">' + esc(p.kicker) + '</span><h2 id="choice-title">' + esc(p.title) + '</h2><p class="small">' + esc(p.text) + '</p>' +
+        '<div class="apply-list">' + all.map((x) => {
+          const on = ids.indexOf(x.id) >= 0, r = plan.find((q) => q.id === x.id);
+          return '<button class="apply' + (on ? ' on' : '') + '" data-id="' + x.id + '" aria-pressed="' + on + '"' + (x.first || (!on && ids.length >= p.max) ? ' disabled' : '') + '>' +
+            '<span class="day">2月<b>' + x.day + '</b>日</span><span class="apply-name"><b>' + esc(x.name) + '</b><small>★' + x.star + '・ライン' + x.line + (x.first ? '・第一志望' : '') + '</small></span>' +
+            (r ? '<span class="apply-rate"><b>' + r.chance + '%</b><small>判定' + r.judge + ' 体力' + r.stamina + '</small></span>' : '<span class="apply-rate off">＋ 受ける</span>') + '</button>';
+        }).join('') + '</div><button class="cta" id="apply-go">この' + ids.length + '校に出願する</button>';
+      $('choice').querySelectorAll('.apply').forEach((b) => { b.onclick = () => {
+        const id = b.dataset.id, k = ids.indexOf(id);
+        if (k >= 0) ids.splice(k, 1); else ids.push(id);
+        Audio.play('stop'); draw();
+      }; });
+      $('apply-go').onclick = () => {
+        const je = eng.submit(state, ids);
+        $('choice').close();
+        track('apply', { count: ids.length });
+        revealing = true; setLocked(true);
+        const queue = []; pushJudge(queue, je);
+        runQueue(queue, afterReveal);
+      };
+    };
+    draw();
+    $('choice').showModal();
   }
 
   // ---------- 結果 ----------
@@ -446,6 +508,9 @@
 
   // ---------- 入力 ----------
   document.addEventListener('keydown', (e) => {
+    if (['1', '2', '3'].includes(e.key) && $('board') && canAct() && !$('modal').open && !$('choice').open && !$('cutin').open) {
+      const b = $('actions').children[Number(e.key) - 1]; if (b) b.click(); return;
+    }
     if (e.code !== 'Space') return;
     if ($('cutin').open) { e.preventDefault(); closeCutin(); return; }
     if (!$('board') || $('modal').open || $('choice').open) return;
