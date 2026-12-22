@@ -37,12 +37,13 @@
   }
   const can = (data) => !!(navigator.share && navigator.canShare && navigator.canShare(data));
 
-  // 共有メニューを開く。取り消し（AbortError）は何もしない。連打の2回目は無視する
+  // 共有メニューを開く。取り消し（AbortError）は何もしない。連打の2回目は無視して false を返す（計測も数えない）
   let lastOpen = 0;
   function openMenu(data, onFail) {
-    if (Date.now() - lastOpen < 800) return;
+    if (Date.now() - lastOpen < 800) return false;
     lastOpen = Date.now();
     navigator.share(data).catch((e) => { if (!e || e.name !== 'AbortError') onFail(); });
+    return true;
   }
 
   function note(btn, text) {
@@ -73,9 +74,9 @@
     const message = o.text + '\n' + o.url;
 
     function save(btn) {
-      o.onSave();
       const data = { files: [file] };
-      if (IOS && can(data)) { openMenu(data, () => sheet(true)); return; }
+      if (IOS && can(data)) { if (openMenu(data, () => sheet(true))) o.onSave(); return; }
+      o.onSave();
       if (LONGPRESS) { sheet(true); return; }
       const u = URL.createObjectURL(file);
       const a = document.createElement('a');
@@ -117,10 +118,10 @@
     }
 
     o.share.onclick = () => {
-      o.onShare();
       const data = { files: [file], text: message };
-      if (PHONE && can(data)) openMenu(data, () => sheet(false));
-      else sheet(false);
+      if (PHONE && can(data)) { if (openMenu(data, () => sheet(false))) o.onShare(); return; }
+      sheet(false);
+      o.onShare();
     };
     o.save.onclick = () => save(o.save);
   }
