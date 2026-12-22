@@ -54,7 +54,9 @@ GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイ�
 
 新しいゲームは `ateru/smartphone` をコピーして `questions.js` を書き換え、`node tools/ateru-sim.js ateru/<ゲーム> 3000` で精度を見てから `catalog.js` に追加する。
 
-広告枠は `.ad-slot`（スタート画面の下・結果画面）だけ。プレイ中の画面には置かない。アドセンス審査に通ったら中にタグを入れる。
+広告枠は `.ad-slot`（スタート画面の下・結果画面のPR枠より下・記事の最後・トップの一覧の下・スロットのホーム画面）だけ。プレイ中の画面とポップアップ（スロットの結果など `<dialog>` の中）には置かない。ボタンやリンクとは上下150pxあける。
+
+アドセンスの中身は `assets/ads.js` が入れる。審査に通ったら、ファイル先頭の `CLIENT`（ca-pub-…）と `SLOT`（レスポンシブのディスプレイ広告ユニットのID）を書くだけで、各ページの `.ad-slot` に広告が出る（空のあいだは何も読み込まない）。サイトの所有権確認は、アドセンスで出るメタタグを `index.html` の `<head>` に貼るか、`ads.txt` をルートに置く。新しいページに広告を出すときは `.ad-slot` を置き、`</body>` の前に `<script src="/assets/ads.js" defer></script>` を足す。
 
 ---
 

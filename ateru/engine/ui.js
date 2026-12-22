@@ -118,9 +118,9 @@
       '<img class="card-preview" id="card" alt="結果画像">' +
       '<button class="btn btn-x" id="share">𝕏 で結果をポストする</button>' +
       '<button class="btn btn-sub" id="dl">結果画像を保存</button>' +
-      '<div class="ad-slot" id="ad-result"></div>' +
       (def.notice ? '<p class="note">' + esc(def.notice) + '</p>' : '') +
       (pr ? '<div class="panel pr"><span class="pr-label">PR</span><a href="' + esc(pr.url) + '" target="_blank" rel="sponsored noopener" id="pr-link">' + esc(pr.text) + '</a></div>' : '') +
+      '<div class="ad-slot" id="ad-result"></div>' +
       '<div class="ad-gap"></div>' +
       '<button class="btn btn-primary" id="again">もう一度やる</button>' +
       (AG ? AG.others(ROOT, def.id, 'ateru_' + def.id) : '') +
