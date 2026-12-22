@@ -89,6 +89,14 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .share{white-space:pre-line;overflow-wrap:anywhere;background:#fffaf1;border:1.5px dashed #cfc5b3;border-radius:10px;padding:8px 10px;font-size:14px;user-select:text;-webkit-user-select:text}
 .resBtns{display:flex;flex-direction:column;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .resBtns .row{display:flex;gap:8px}.resBtns .row button{flex:1}
+#btnShare{flex:none;align-self:center;width:100%;max-width:360px;min-height:84px;margin:4px 0;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:14px;
+  background:#c8321f;color:#fff;border:3px solid #fff;border-radius:22px;box-shadow:0 5px 0 #84200f,0 10px 20px rgba(120,30,15,.3);animation:sharePop 2.4s ease-in-out .8s 4}
+#btnShare:active{transform:translateY(4px);box-shadow:0 1px 0 #84200f}
+#btnShare svg{width:36px;height:36px;flex:none;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#btnShare span{display:flex;flex-direction:column;text-align:left}
+#btnShare b{font-size:25px;line-height:1.25}#btnShare small{font-size:14px;font-weight:700;line-height:1.4}
+@keyframes sharePop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.045)}90%{transform:scale(.99)}}
+@media (prefers-reduced-motion:reduce){#btnShare{animation:none}}
 #ovSave h2,#ovSave p,#ovShare h2,#ovShare p{text-align:center}
 /* 長押しメニュー（写真に追加）を出すため、全体で切っている touch-callout をこの画像だけ戻す */
 #saveImg,#shareImg{display:block;margin:10px auto 0;max-width:100%;max-height:56vh;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto}
@@ -191,10 +199,10 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   <section id="result" class="screen">
     <div class="big" style="text-align:center;margin-top:4px">今日の作品</div>
     <canvas id="card" width="720" height="900"></canvas>
+    <button id="btnShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg><span><b id="shareLabel">結果をシェア！</b><small id="shareSub"></small></span></button>
     <table class="times" id="timesTable"></table>
     <div class="share" id="shareText"></div>
     <div class="resBtns">
-      <button class="primary" id="btnShare">結果をシェア！</button>
       <div class="row"><button id="btnSaveImg">画像を保存</button><button id="btnResHome">ホームへ</button></div>
     </div>
   </section>
@@ -566,7 +574,7 @@ function toast(t) {
     return;
   }
   if (S.screen === 'result') {
-    var bc = $('btnShare'); bc.textContent = t; clearTimeout(toast._r);
+    var bc = $('shareLabel'); bc.textContent = t; clearTimeout(toast._r);
     toast._r = setTimeout(function () { bc.textContent = '結果をシェア！'; }, 1800); return;
   }
   var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { e.classList.remove('show'); }, 1800); }
@@ -1221,7 +1229,8 @@ function totals() {
 }
 function shareText() {
   var T = totals();
-  return '穴あけ折り紙 ' + (SEED ? '練習:' + SEED : DATE) + ' ⏱' + fmt(T.time) + ' 折り' + T.folds + '回 ★' + T.stars + '/' + SET.length + ' ヒント' + T.hints;
+  return '穴あけ折り紙を ⏱' + fmt(T.time) + ' でクリア！このタイム、抜ける？\n' +
+    (SEED ? '練習:' + SEED : DATE) + ' ★' + T.stars + '/' + SET.length + ' 折り' + T.folds + '回 ヒント' + T.hints + '\n#穴あけ折り紙';
 }
 function shareUrl() { return location.origin + location.pathname + '?' + (SEED ? 'seed=' + encodeURIComponent(SEED) + '&' : '') + 'ref=share'; }
 function shareMessage() { return shareText() + '\n' + shareUrl(); }
@@ -1235,7 +1244,7 @@ function showResult() {
   });
   var T = totals(), tr2 = document.createElement('tr');
   tr2.innerHTML = '<td><b>合計</b></td><td>★' + T.stars + '/' + SET.length + '</td><td><b>' + fmt(T.time) + '</b></td>'; tb.appendChild(tr2);
-  $('shareText').textContent = shareMessage();
+  $('shareText').textContent = shareMessage(); $('shareSub').textContent = fmt(T.time) + ' のタイムを自慢しよう';
   drawCard();
 }
 function drawCard() {
