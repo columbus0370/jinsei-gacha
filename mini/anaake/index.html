@@ -1237,7 +1237,7 @@ function drawCard() {
   c.fillStyle = '#f7efe0'; c.font = 'bold 40px system-ui, sans-serif'; c.textAlign = 'center';
   c.fillText('穴あけ折り紙', W / 2, 72);
   c.font = '24px system-ui, sans-serif'; c.fillText(SEED ? '練習 ' + SEED : DATE, W / 2, 110);
-  var pos = [[60, 140, 260], [400, 140, 260], [60, 430, 260], [400, 430, 260]];
+  var pos = [[60, 140, 260], [400, 140, 260], [60, 446, 260], [400, 446, 260]];
   SET.forEach(function (pz, i) {
     var x = pos[i][0], y = pos[i][1], s = pos[i][2], N = pz.n, cs = s / N;
     c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x + 6, y + 8, s, s);
@@ -1252,10 +1252,32 @@ function drawCard() {
     var p2 = S.pz[i];
     c.fillText('Q' + (i + 1) + ' ' + (p2.done ? (p2.star ? '★' : '☆') : '') + (i === SET.length - 1 ? ' 山場' : ''), x, y + s + 28);
   });
-  c.textAlign = 'center'; c.font = 'bold 34px system-ui, sans-serif'; c.fillStyle = '#f7efe0';
-  c.fillText('⏱ ' + fmt(T.time) + '   ★' + T.stars + '/' + SET.length + '   ヒント' + T.hints, W / 2, 790);
-  c.font = '20px system-ui, sans-serif'; c.fillStyle = '#c9cfe8';
-  c.fillText('広げたときの穴がお題。折ってパンチして再現しよう', W / 2, 840);
+  c.textAlign = 'center'; c.font = 'bold 60px system-ui, sans-serif'; c.fillStyle = '#ffd35c';
+  c.fillText('⏱ クリア ' + fmt(T.time), W / 2, 806);
+  c.font = 'bold 26px system-ui, sans-serif'; c.fillStyle = '#f7efe0';
+  c.fillText('★' + T.stars + '/' + SET.length + '　折り' + T.folds + '回　ヒント' + T.hints, W / 2, 854);
+}
+// 保存用の画像: 作品カードの下に、画面と同じ問題ごとのクリア時間の表を付ける
+function shareCanvas() {
+  var card = $('card'), W = card.width, ROW = 58, T = totals();
+  var cv = document.createElement('canvas'), c = cv.getContext('2d');
+  cv.width = W; cv.height = card.height + ROW * (SET.length + 1) + 84;
+  c.fillStyle = '#f3eee6'; c.fillRect(0, 0, W, cv.height); c.drawImage(card, 0, 0);
+  var rows = SET.map(function (pz, i) {
+    var p = S.pz[i];
+    return ['Q' + (i + 1) + ' ' + pz.n + '×' + pz.n + (i === SET.length - 1 ? '（山場）' : ''), (p.star ? '★' : '☆') + ' 折り' + p.folds + '回' + (p.hint ? '・ヒント' : ''), fmt(p.time)];
+  });
+  rows.push(['合計', '★' + T.stars + '/' + SET.length, fmt(T.time)]);
+  rows.forEach(function (row, i) {
+    var y = card.height + 12 + ROW * i, total = i === SET.length;
+    c.fillStyle = '#2b2a33'; c.font = (total ? 'bold 32px' : '26px') + ' system-ui, sans-serif';
+    c.textAlign = 'left'; c.fillText(row[0], 40, y + 40); c.fillText(row[1], 330, y + 40);
+    c.textAlign = 'right'; c.fillText(row[2], W - 40, y + 40);
+    c.fillStyle = '#ddd5c5'; c.fillRect(28, y + ROW - 2, W - 56, 2);
+  });
+  c.textAlign = 'center'; c.fillStyle = '#6b6577'; c.font = '22px system-ui, sans-serif';
+  c.fillText('atelabo.com で毎日あそべます', W / 2, cv.height - 28);
+  return cv;
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 $('btnCopy').addEventListener('click', function () {
@@ -1271,7 +1293,7 @@ $('btnCopy').addEventListener('click', function () {
 //   iPhone/iPad: 共有シート（「画像を保存」で写真に入る） / PC・Android: ダウンロード / どちらも使えない所: 画像を出して長押し
 function cardFile() {
   // 共有シートはタップ直後しか開けないので、非同期の toBlob ではなく同期で作る
-  var bin = atob($('card').toDataURL('image/png').split(',')[1]), buf = new Uint8Array(bin.length);
+  var bin = atob(shareCanvas().toDataURL('image/png').split(',')[1]), buf = new Uint8Array(bin.length);
   for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   return new File([buf], 'origami-' + (SEED || DATE) + '.png', { type: 'image/png' });
 }
@@ -1279,7 +1301,7 @@ function saveNote(t) {
   var b = $('btnSaveImg'); b.textContent = t; clearTimeout(saveNote._t);
   saveNote._t = setTimeout(function () { b.textContent = '画像を保存'; }, 2000);
 }
-function openSaveSheet() { $('saveImg').src = $('card').toDataURL('image/png'); $('ovSave').classList.add('show'); }
+function openSaveSheet() { $('saveImg').src = shareCanvas().toDataURL('image/png'); $('ovSave').classList.add('show'); }
 function saveCard() {
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -1293,7 +1315,7 @@ function saveCard() {
   var url = URL.createObjectURL(file), a = document.createElement('a');
   a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-  saveNote('ダウンロードしました');
+  saveNote('保存しました');
 }
 $('btnSaveImg').addEventListener('click', function () {
   try { saveCard(); } catch (e) { try { openSaveSheet(); } catch (e2) { saveNote('保存できませんでした'); } }
