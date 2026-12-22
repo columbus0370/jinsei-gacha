@@ -1247,6 +1247,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
     e.currentTarget.setAttribute('aria-pressed', String(soundOn));
   });
   $('btnCopy').addEventListener('click', () => {
+    track('share', { content_type: 'copy' });
     const box = $('shareBox'), done = () => { $('copied').textContent = 'コピーしました'; };
     const fallback = () => { box.style.display = 'block'; box.focus(); box.select(); try { box.setSelectionRange(0, 99999); } catch (e) {} $('copied').textContent = '下の文を長押しでコピーしてください'; };
     try { navigator.clipboard.writeText(box.value).then(done, fallback); } catch (e) { fallback(); }
