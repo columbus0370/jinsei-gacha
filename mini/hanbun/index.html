@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBF8EE">
+<title>完璧な半分｜アテラボ</title>
+<meta name="description" content="食べ物を指でなぞって、ちょうど半分に切るミニゲーム。黄身やいちごに当てずに切れるかな？全3問・約1分。">
+<meta property="og:title" content="完璧な半分">
+<meta property="og:site_name" content="アテラボ">
+<meta property="og:type" content="website">
+<meta property="og:description" content="食べ物を指でなぞって、ちょうど半分に切るミニゲーム。黄身やいちごに当てずに切れるかな？全3問・約1分。">
+<meta property="og:url" content="https://atelabo.com/mini/hanbun/">
+<meta property="og:image" content="https://atelabo.com/mini/hanbun/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/atelabo-home.css">
+<link rel="stylesheet" href="../../assets/atelabo-game.css">
+<style>
+:root{color-scheme:light;--ink:#22264B;--sun:#FFD93B;--cream:#FBF8EE;--mint:#BFEFE0;--muted:#5E6278;--red:#C93A2B}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--cream);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{height:100%;min-height:540px;max-width:520px;margin:0 auto;padding:12px 16px 16px}
+#app>section{display:none;height:100%;flex-direction:column;gap:12px}
+#app>section.on{display:flex}
+h1,h2,p{margin:0}
+canvas,#card{display:block;width:100%;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink)}
+#card{height:auto}
+.atelabo-home-row{margin:0}
+.stage{flex:1;min-height:0;position:relative}
+.stage canvas{position:absolute;inset:0;height:100%}
+#cv{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:8px 18px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font:inherit;font-weight:900;font-size:17px;text-decoration:none;cursor:pointer}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.main{background:var(--sun)}
+.x{background:#000;color:#fff}
+:focus-visible{outline:3px solid #1A62B8;outline-offset:3px}
+#home{text-align:center}
+#home h1{font-size:44px;line-height:1.1;font-weight:900;margin-top:6px}
+#home p b{font-weight:800;font-size:18px;background:linear-gradient(transparent 60%,var(--sun) 60%)}
+.note{color:var(--muted);font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:18px}
+.top span:last-child{display:flex;gap:6px}
+.top i{width:16px;height:16px;border:2.5px solid var(--ink);border-radius:50%;background:#fff}
+.top i.now{background:var(--sun)}.top i.done{background:var(--ink)}
+.foot{height:124px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center}
+.foot>div{display:none}.foot[data-s=aim] .aim,.foot[data-s=cut] .cut{display:block}
+.aim b{display:block;font-size:20px;font-weight:900}
+.ratio{font-size:42px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;margin-bottom:10px;white-space:nowrap}
+.ratio small{font-size:20px;margin:0 8px}
+#app>#result{height:auto;padding-bottom:16px}
+#result>h2{font-size:clamp(26px,7.4vw,34px);line-height:1.2;font-weight:900;text-align:center}
+#result>h2 small{display:block;text-wrap:balance;word-break:auto-phrase;font-size:17px;font-weight:800;margin-bottom:2px}#rank{word-break:auto-phrase;text-wrap:balance}
+#lead{text-align:center;font-weight:800}
+#shareText{white-space:pre-line;background:#fff;border:2px dashed var(--muted);border-radius:16px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
+#step{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px}#step p{font-weight:800;margin-bottom:10px}#step[hidden]{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="on">
+    <div class="atelabo-home-row"><a class="atelabo-home" href="../../?ref=hanbun_head#mini">🏠 アテラボ</a></div>
+    <div class="stage"><canvas id="hero" role="img" aria-label="切ったピザを前に、兄は笑い、妹は泣いている"></canvas></div>
+    <h1>完璧な半分</h1>
+    <p><b>指でなぞって、きょうだいげんかを防げ。</b></p>
+    <p class="note">全3問・約1分。2問目からは、当ててはいけない具をよけて切ります。</p>
+    <button id="start" class="main">切ってみる</button>
+    <p class="note" id="best"></p>
+  </section>
+
+  <section id="play">
+    <div class="top"><span id="food"></span><span id="dots" aria-hidden="true"></span></div>
+    <div class="stage"><canvas id="cv" aria-label="食べ物。指でなぞって切る"></canvas></div>
+    <div class="foot" id="foot" data-s="aim">
+      <div class="aim"><b id="hint">端から端までなぞって切る</b><span class="note" id="sub">ちょうど半分をねらおう</span></div>
+      <div class="cut"><p class="ratio" aria-live="polite"><span id="ra"></span><small>対</small><span id="rb"></span></p><button id="next" class="main">つぎへ</button></div>
+    </div>
+  </section>
+
+  <section id="result">
+    <p id="lead"></p>
+    <h2><small id="pre"></small><span id="rank"></span></h2>
+    <p class="note" id="pen" style="text-align:center"></p>
+    <img id="card" width="1200" height="630" alt="3問の切り口と比率をまとめた結果画像">
+    <p class="note" style="text-align:center">画像は長押し（PCは右クリック）で保存できます</p>
+    <button id="share" class="x">画像つきでシェア</button>
+    <div id="step" hidden><p id="stepMsg"></p><div class="two"><a class="btn" id="toX" target="_blank" rel="noopener">Xに投稿</a><a class="btn" id="toLine" target="_blank" rel="noopener">LINEで送る</a></div></div>
+    <button id="again" class="main">もう一回切る</button>
+    <div id="shareText"></div>
+    <div class="two"><button id="copy">文をコピー</button><button id="toHome">タイトルへ</button></div>
+    <p class="note" id="found" style="text-align:center"></p>
+    <div id="others"></div>
+    <a class="atelabo-home wide" href="../../?ref=hanbun#mini">🏠 アテラボのホームへ</a>
+  </section>
+</div>
+
+<script src="../../catalog.js"></script>
+<script src="../../assets/atelabo-game.js"></script>
+<script>
+{
+const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
+
+/* ---------- 形（多角形）を作る ---------- */
+// 点を通るなめらかな閉曲線
+const smooth = (p, n = 12) => p.flatMap((b, i) => {
+  const N = p.length, a = p[(i + N - 1) % N], c = p[(i + 1) % N], d = p[(i + 2) % N];
+  return Array.from({ length: n }, (_, k) => {
+    const t = k / n, t2 = t * t, t3 = t2 * t;
+    return [0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3));
+  });
+});
+// 角を丸めた多角形
+const rounded = (p, r, n = 10) => p.flatMap((b, i) => {
+  const N = p.length, to = q => { const l = Math.hypot(q[0] - b[0], q[1] - b[1]), k = Math.min(r, l / 2) / l; return [b[0] + (q[0] - b[0]) * k, b[1] + (q[1] - b[1]) * k]; };
+  const s = to(p[(i + N - 1) % N]), e = to(p[(i + 1) % N]);
+  return Array.from({ length: n + 1 }, (_, k) => { const t = k / n, u = 1 - t; return [0, 1].map(j => u * u * s[j] + 2 * u * t * b[j] + t * t * e[j]); });
+});
+const polar = (f, n = 180) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, r = f(a); return [Math.cos(a) * r, Math.sin(a) * r]; });
+const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+// 円形にかじる
+const bite = (p, x, y, r) => {
+  const hit = q => Math.hypot(q[0] - x, q[1] - y) < r, s = p.findIndex((q, i) => !hit(q) && hit(p[(i + 1) % p.length]));
+  if (s < 0) return p;
+  const rot = [...p.slice(s + 1), ...p.slice(0, s + 1)], keep = rot.slice(rot.findIndex(q => !hit(q)));
+  const A = keep[keep.length - 1], B = keep[0], a = Math.atan2(A[1] - y, A[0] - x);
+  let d = Math.atan2(B[1] - y, B[0] - x) - a; d = (d + TAU) % TAU;
+  if (!inside(p, x + r * .98 * Math.cos(a + d / 2), y + r * .98 * Math.sin(a + d / 2))) d -= TAU;
+  return [...keep, ...Array.from({ length: 24 }, (_, i) => { const t = a + d * i / 23; return [x + r * Math.cos(t), y + r * Math.sin(t)]; })];
+};
+const area = p => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return Math.abs(s) / 2; };
+// 横の走査線ごとに、多角形の辺と交わる x を集める（偶奇で内側がわかる）
+const STEP = .25, ROWS = 880, rows = p => {
+  const o = Array.from({ length: ROWS }, () => []);
+  p.forEach((b, i) => { const a = p[(i + p.length - 1) % p.length]; if (a[1] === b[1]) return; const [u, v] = a[1] < b[1] ? [a, b] : [b, a];
+    for (let k = Math.max(0, Math.ceil((u[1] + 110) / STEP)); k < ROWS && k * STEP - 110 < v[1]; k++) o[k].push(u[0] + (v[0] - u[0]) * (k * STEP - 110 - u[1]) / (v[1] - u[1])); });
+  o.forEach(r => r.sort((x, y) => x - y)); return o;
+};
+// 食べ物のうち region の中にある割合 share と、中・外それぞれの重心
+const split = (o, region) => {
+  const q = rows(region), S = [0, 0], X = [0, 0], Y = [0, 0];
+  o.rows.forEach((r, k) => { for (let i = 0; i + 1 < r.length; i += 2) {
+    let x = r[i], on = q[k].filter(v => v <= x).length % 2;
+    [...q[k].filter(v => v > r[i] && v < r[i + 1]), r[i + 1]].forEach(v => { const w = v - x; S[on] += w; X[on] += w * (x + v) / 2; Y[on] += w * (k * STEP - 110); x = v; on ^= 1; });
+  } });
+  return { share: S[1] / (S[0] + S[1]), x0: X[0] / (S[0] || 1), x1: X[1] / (S[1] || 1), y0: Y[0] / (S[0] || 1), y1: Y[1] / (S[1] || 1) };
+};
+const trace = (g, p) => { g.beginPath(); p.forEach(q => g.lineTo(q[0], q[1])); g.closePath(); };
+
+/* ---------- 食べ物の絵 ---------- */
+const dot = (g, x, y, rx, ry, c, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fillStyle = c; g.fill(); };
+const line = (g, c, w, ...pts) => { g.beginPath(); pts.forEach(q => g.lineTo(...q)); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+const arc = (g, c, w, x, y, r, a, b) => { g.beginPath(); g.arc(x, y, r, a, b); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+const base = g => {
+  dot(g, 0, 0, 101, 101, '#D98A3D'); arc(g, '#EDAE62', 6, -2, -3, 94, 2.6, 5.4);
+  dot(g, 0, 0, 84, 84, '#D9482F'); dot(g, 0, 0, 79, 79, '#FFD368');
+  [[-30, 34, 20], [22, -44, 24], [46, 30, 16], [-52, -18, 13]].forEach(q => dot(g, q[0], q[1], q[2], q[2] * .7, '#FFE59B', .5));
+};
+const salami = (g, [x, y, r]) => { dot(g, x, y + 2, r, r, '#A92D20'); dot(g, x, y, r - 1, r - 1, '#DE4B36'); dot(g, x - 4, y - 4, 4, 3, '#F0806B'); };
+const berry = (g, [x, y, r]) => { dot(g, x + 1, y + 3, r, r, '#E9C9B0'); dot(g, x, y, r, r, '#B82335'); dot(g, x - 1, y - 1, r - 2, r - 2, '#E63B4E'); [[-5, -5], [5, -4], [0, 3], [-6, 5], [6, 6]].forEach(q => dot(g, x + q[0], y + q[1], 1.3, 2, '#FFE08A')); };
+const chip = (g, [x, y, r], i) => { dot(g, x, y + 2, r, r * .96, '#7A4A22', i); dot(g, x, y, r - 1, r - 2, '#4A2817', i); dot(g, x - 4, y - 4, 4, 2.5, '#87583C', -.5); };
+const cookie0 = polar(a => 97 + 3 * Math.sin(5 * a) + 2 * Math.sin(9 * a + 1));
+const toast0 = rounded([[-78, 88], [-78, -6], [-94, -30], [-86, -68], [-48, -88], [48, -88], [86, -68], [94, -30], [78, -6], [78, 88]], 24);
+const FOODS = [
+  { lv: 0, name: 'チーズピザ', poly: polar(() => 100), draw: g => { base(g); [[-34, -34, .5], [30, 22, -.7], [-20, 36, 1.2], [42, -28, 1.4], [4, -6, .2]].forEach(([x, y, r]) => { dot(g, x, y, 15, 7, '#23803A', r); dot(g, x, y - 1, 12, 4, '#43AE58', r); }); } },
+  { lv: 0, name: '羊羹', poly: rounded([[-104, -46], [104, -46], [104, 46], [-104, 46]], 12), draw: g => {
+    g.fillStyle = '#5B2230'; g.fillRect(-110, -50, 220, 100); g.fillStyle = '#7A3142'; g.fillRect(-110, -50, 220, 66);
+    g.fillStyle = '#A65568'; g.fillRect(-92, -36, 120, 7); g.fillRect(38, -36, 16, 7);
+    [[-62, 2], [-20, -10], [16, 6], [66, -4], [84, 26], [-84, 28], [-34, 30], [38, 32]].forEach(q => dot(g, q[0], q[1], 9, 7, '#3F141F', .3)); } },
+  { lv: 0, name: 'おにぎり', poly: rounded([[0, -112], [108, 78], [-108, 78]], 62, 16), draw: g => {
+    g.fillStyle = '#fff'; g.fillRect(-120, -120, 240, 240);
+    [[-20, -50], [14, -34], [-44, -6], [40, 0], [-4, -10], [62, 40], [-68, 38], [22, -58], [-14, 14]].forEach((q, i) => dot(g, q[0], q[1], 8, 4, '#E6E6EE', i));
+    g.fillStyle = '#23372F'; g.fillRect(-36, 22, 72, 80); line(g, '#3F5A4E', 4, [-24, 34], [-24, 66]); } },
+  { lv: 1, name: 'かじられた食パン', ob: 'バター', obs: [[-9, 4, 26]], poly: bite(bite(toast0, 92, -52, 32), 56, -84, 30), draw: g => {
+    g.fillStyle = '#FFF0CC'; g.fillRect(-120, -120, 240, 240);
+    [[-40, -40], [-10, 10], [30, 40], [-44, 46], [14, -30], [44, 0]].forEach((q, i) => dot(g, q[0], q[1], 7, 4, '#F2DAA4', i));
+    trace(g, toast0); g.strokeStyle = '#C77B34'; g.lineWidth = 26; g.stroke();
+    dot(g, -9, 5, 29, 27, '#FFE27A'); g.save(); g.translate(-9, 4); g.rotate(.2); g.fillStyle = '#E8B21E'; g.fillRect(-18, -14, 36, 34); g.fillStyle = '#FFD02E'; g.fillRect(-18, -18, 36, 32); g.fillStyle = '#FFEE9E'; g.fillRect(-13, -13, 14, 5); g.restore(); } },
+  { lv: 1, name: '目玉焼き', ob: '黄身', obs: [[10, -4, 34]], poly: polar(a => 84 + 13 * Math.sin(2 * a + 1) + 11 * Math.sin(3 * a + .5) + 6 * Math.sin(5 * a)), draw: (g, p) => {
+    g.fillStyle = '#fff'; g.fillRect(-130, -130, 260, 260); trace(g, p); g.strokeStyle = '#F3E3C4'; g.lineWidth = 18; g.stroke();
+    dot(g, 10, -4, 34, 34, '#F08A1D'); dot(g, 8, -7, 31, 30, '#FFB52B'); dot(g, -4, -20, 9, 6, '#FFE39A', -.6); } },
+  { lv: 1, name: 'たい焼き', ob: 'あんこ', obs: [[-22, -2, 20]], poly: smooth([[-104, 2], [-84, -38], [-36, -58], [14, -50], [46, -24], [62, -18], [94, -50], [108, -36], [90, -2], [110, 34], [98, 52], [60, 20], [44, 26], [8, 50], [-36, 56], [-84, 38]]), draw: g => {
+    g.fillStyle = '#D68A3A'; g.fillRect(-130, -130, 260, 260); dot(g, -30, -14, 70, 38, '#E8A557'); 
+    const c = '#8F4F1B';
+    [[10, -20], [10, 20], [34, 0]].forEach(([x, y]) => arc(g, c, 4, x, y, 13, -1.3, 1.3));
+    arc(g, c, 5, -74, 0, 40, -.9, .9); dot(g, -74, -14, 8, 8, '#fff'); dot(g, -74, -14, 5, 5, INK); arc(g, c, 5, -98, 10, 14, -.4, 1.2);
+    line(g, c, 4, [72, -10], [96, -32]); line(g, c, 4, [72, 0], [90, 0]); line(g, c, 4, [72, 10], [98, 34]);
+    [[-22, -2, 20], [-32, -8, 9], [-14, -12, 9], [-12, 6, 9], [-28, 8, 9]].forEach((q, i) => dot(g, q[0], q[1], q[2], q[2] * (i ? .8 : 1), i ? '#6B2B3C' : '#47182A', .4)); } },
+  { lv: 1, name: 'バナナ', ob: 'シール', obs: [[0, 32, 15]], poly: smooth([[-100, -66], [-84, -74], [-70, -48], [-38, -12], [10, 8], [58, 0], [90, -28], [104, -22], [100, 8], [66, 46], [10, 64], [-44, 48], [-82, 6], [-94, -36]]), draw: g => {
+    g.fillStyle = '#FFD63A'; g.fillRect(-130, -130, 260, 260);
+    g.beginPath(); g.moveTo(-96, -40); g.bezierCurveTo(-80, 30, 0, 66, 104, 0); g.lineTo(104, 90); g.lineTo(-110, 90); g.closePath(); g.fillStyle = '#EDB51F'; g.fill();
+    g.beginPath(); g.moveTo(-78, -44); g.bezierCurveTo(-54, 10, 14, 44, 84, -2); g.strokeStyle = '#FFF0A0'; g.lineWidth = 6; g.stroke();
+    dot(g, -94, -72, 18, 14, '#7A5A22'); dot(g, 106, -20, 14, 14, '#5E431A');
+    [[-34, 20], [38, 34], [56, 20], [-56, 0]].forEach((q, i) => dot(g, q[0], q[1], 7, 3, '#A8731D', i));
+    dot(g, 0, 32, 15, 15, '#fff'); dot(g, 0, 32, 12.5, 12.5, '#2C6FD1'); g.fillStyle = '#fff'; g.font = `900 13px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('甘', 0, 33); } },
+  { lv: 1, name: 'マンガ肉', ob: 'レモン', obs: [[14, -2, 21]], poly: smooth([[-106, 0], [-116, -15], [-103, -27], [-88, -19], [-80, -9], [-58, -10], [-46, -34], [-14, -56], [24, -62], [62, -48], [84, -22], [92, -10], [104, -20], [117, -13], [112, 1], [116, 17], [102, 22], [90, 11], [82, 30], [54, 52], [12, 58], [-26, 46], [-50, 26], [-58, 10], [-80, 9], [-88, 21], [-103, 27], [-116, 14]]), draw: g => {
+    g.fillStyle = '#FFF6DF'; g.fillRect(-130, -130, 260, 260); line(g, '#E5D3A8', 5, [-104, 12], [-56, 6]);
+    g.beginPath(); g.ellipse(18, -2, 73, 66, 0, 0, TAU); g.fillStyle = '#A9502B'; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
+    dot(g, 14, -14, 56, 38, '#C96B3B'); dot(g, -4, -32, 22, 9, '#EFA274', -.4);
+    arc(g, '#7C3418', 5, 18, 0, 46, .5, 1.4); arc(g, '#7C3418', 5, 58, 4, 20, -.8, .8);
+    dot(g, 14, 0, 21, 21, '#7C3418'); dot(g, 14, -2, 21, 21, '#F2C21A'); dot(g, 14, -2, 17.5, 17.5, '#FFF8CF'); dot(g, 14, -2, 15, 15, '#FFDF52'); [0, 1, 2].forEach(i => { const c = Math.cos(i * Math.PI / 3) * 15, d = Math.sin(i * Math.PI / 3) * 15; line(g, '#FFF8CF', 2.5, [14 - c, -2 - d], [14 + c, -2 + d]); }); } },
+  { lv: 2, name: '一切れ食べられたピザ', ob: 'サラミ', obs: [[-66, 18, 15], [40, 20, 15], [-5, -53, 15], [17, 68, 15], [-15, 7, 15], [-31, 55, 15], [-59, -39, 15]], poly: [[0, 0], ...Array.from({ length: 150 }, (_, i) => { const a = rad(-2 + 290 * i / 149); return [Math.cos(a) * 100, Math.sin(a) * 100]; })], draw: (g, p, o) => { base(g); o.forEach(q => salami(g, q)); } },
+  { lv: 2, name: 'かじられたクッキー', ob: 'チョコ', obs: [[-52, -34, 14], [-14, -62, 13], [-6, -16, 16], [34, -20, 13], [-48, 18, 14], [-14, 34, 14], [24, 24, 15], [2, 74, 12], [60, 40, 13]], poly: bite(bite(bite(cookie0, 78, -70, 36), 44, -94, 26), -88, 56, 28), draw: (g, p, o) => {
+    g.fillStyle = '#D9964F'; g.fillRect(-130, -130, 260, 260); dot(g, -6, -8, 84, 80, '#E5AC68');
+    [[-30, -8], [14, -40], [6, 50], [48, 6], [-34, 60], [-70, -8], [40, 66]].forEach((q, i) => dot(g, q[0], q[1], 6, 3, '#C98644', i)); o.forEach((q, i) => chip(g, q, i)); } },
+  { lv: 2, name: '星のケーキ', ob: 'いちご', obs: [[2, -56, 15], [-46, -18, 15], [0, -8, 16], [48, -26, 15], [-24, 34, 15], [28, 30, 15]], poly: rounded([92, 46, 112, 50, 84, 44, 106, 52, 100, 42].map((r, i) => { const a = rad(-90 + 36 * i); return [Math.cos(a) * r * 1.08, Math.sin(a) * r * 1.08]; }), 26), draw: (g, p, o) => {
+    g.fillStyle = '#FFF7EC'; g.fillRect(-140, -140, 280, 280); trace(g, p); g.strokeStyle = '#FFB3C0'; g.lineWidth = 20; g.stroke(); o.forEach(q => berry(g, q)); } },
+];
+// 外接円を同じ大きさ・中心にそろえる
+FOODS.forEach(f => {
+  const xs = f.poly.map(q => q[0]), ys = f.poly.map(q => q[1]);
+  f.cx = (Math.min(...xs) + Math.max(...xs)) / 2; f.cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  f.k = 100 / Math.max(...f.poly.map(q => Math.hypot(q[0] - f.cx, q[1] - f.cy)));
+});
+const pose = (f, rot, flip) => {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const at = ([x, y, r]) => { x = (x - f.cx) * f.k * flip; y = (y - f.cy) * f.k; return [x * c - y * s, x * s + y * c, r * f.k]; };
+  const o = { f, rot, flip, poly: f.poly.map(at), obs: (f.obs || []).map(at) }; o.rows = rows(o.poly); return o;
+};
+const drawFood = (g, o) => {
+  g.save(); g.rotate(o.rot); g.scale(o.f.k * o.flip, o.f.k); g.translate(-o.f.cx, -o.f.cy); g.lineCap = g.lineJoin = 'round';
+  g.save(); trace(g, o.f.poly); g.clip(); o.f.draw(g, o.f.poly, o.f.obs); g.restore();
+  trace(g, o.f.poly); g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); g.restore();
+};
+
+/* ---------- 切る ---------- */
+// なぞった線の両端を食べ物の外へ延ばし、大きく回って閉じた領域 region を作る。
+// region の中か外か（偶奇）で2人の取り分に分ける。線が曲がっても、自分と交わってもよい。
+const distSeg = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(p[0] - a[0] - x * t, p[1] - a[1] - y * t); };
+const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+// 端の点から外へ出る向き。食べ物の中で終わっていて、縁も遠いときは null
+const exit = (o, pts) => {
+  const p = pts[0], q = pts.find(v => Math.hypot(v[0] - p[0], v[1] - p[1]) > 10) || pts[pts.length - 1], back = unit(p[0] - q[0], p[1] - q[1]);
+  const at = (d, t) => inside(o.poly, p[0] + d[0] * t, p[1] + d[1] * t);
+  if (at(back, 0)) { for (let t = 2; t <= 20; t += 2) if (!at(back, t)) return back; return null; }
+  const clear = d => { for (let t = 2; t < 240; t += 2) if (at(d, t)) return false; return true; };
+  return [back, unit(...p), ...Array.from({ length: 36 }, (_, i) => [Math.cos(i * TAU / 36), Math.sin(i * TAU / 36)])].find(clear) || back;
+};
+const slice = (o, pts) => {
+  const d0 = exit(o, pts), d1 = exit(o, [...pts].reverse()); if (!d0 || !d1) return null;
+  const a = pts[0], b = pts[pts.length - 1], A = [a[0] + d0[0] * 600, a[1] + d0[1] * 600], B = [b[0] + d1[0] * 600, b[1] + d1[1] * 600];
+  const s = Math.atan2(B[1], B[0]), e = (Math.atan2(A[1], A[0]) - s + TAU) % TAU, path = [A, ...pts, B];
+  const region = [...path, ...Array.from({ length: 25 }, (_, i) => [Math.cos(s + e * i / 24) * 900, Math.sin(s + e * i / 24) * 900])];
+  const m = split(o, region), rightIn = m.x1 > m.x0, R = Math.round((rightIn ? m.share : 1 - m.share) * 1000) / 10;
+  // 同じ形の線を平行にずらして、ちょうど半分になる場所を探す
+  const n = unit(a[1] - b[1], b[0] - a[0]), move = (p, t) => p.map(q => [q[0] + n[0] * t, q[1] + n[1] * t]), f = t => split(o, move(region, t)).share - .5;
+  let lo = -110, hi = 110, up = f(hi) > f(lo), ideal = null; for (let i = 0; i < 18; i++) { const t = (lo + hi) / 2; (f(t) > 0) === up ? hi = t : lo = t; }
+  if (Math.abs(f(lo)) < .002) ideal = move(path, lo);
+  const g = unit(m.x1 - m.x0, m.y1 - m.y0), k = rightIn ? 1 : -1;
+  return { region, path, ideal, rightIn, dir: [g[0] * k, g[1] * k], R, L: Math.round((100 - R) * 10) / 10, err: Math.round(Math.abs(R - 50) * 10) / 10, hits: 0 };
+};
+const drawPieces = (g, o, cut, gap, showIdeal) => {
+  [-1, 1].forEach(sg => {
+    g.save(); g.translate(cut.dir[0] * gap * sg, cut.dir[1] * gap * sg);
+    trace(g, cut.region); if ((sg > 0) !== cut.rightIn) g.rect(-2000, -2000, 4000, 4000); g.clip('evenodd');
+    drawFood(g, o); trace(g, o.poly); g.clip(); g.lineJoin = g.lineCap = 'round';
+    line(g, INK, 9, ...cut.path);
+    if (showIdeal && cut.ideal && cut.err >= .1) { g.lineCap = 'butt'; g.setLineDash([7, 6]); line(g, '#fff', 6, ...cut.ideal); line(g, '#C93A2B', 3.5, ...cut.ideal); g.setLineDash([]); }
+    g.restore();
+  });
+};
+
+/* ---------- きょうだい ---------- */
+const kid = (g, x, y, r, who, mood, look) => {
+  g.save(); g.translate(x, y); g.scale(r / 50, r / 50); g.lineCap = g.lineJoin = 'round';
+  const hair = who ? '#8A4B2A' : '#2F3560', st = () => { g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); };
+  g.beginPath(); g.ellipse(0, 84, 46, 40, 0, Math.PI, TAU); g.closePath(); g.fillStyle = who ? '#FF8E72' : '#4C8DE8'; g.fill(); st();
+  if (who) [-46, 46].forEach(q => { g.beginPath(); g.arc(q, -30, 17, 0, TAU); g.fillStyle = hair; g.fill(); st(); });
+  g.beginPath(); g.arc(0, 0, 50, 0, TAU); g.fillStyle = '#FFDDBF'; g.fill();
+  g.save(); g.clip(); g.fillStyle = hair;
+  g.beginPath(); g.moveTo(-60, 0); 
+  (who ? [[-46, -4], [-30, -22], [0, -26], [30, -22], [46, -4]] : [[-44, -8], [-34, -20], [-20, -12], [-6, -24], [10, -12], [24, -24], [44, -8]]).forEach(q => g.lineTo(...q));
+  g.lineTo(60, 0); g.lineTo(60, -70); g.lineTo(-60, -70); g.fill(); st(); g.restore();
+  g.beginPath(); g.arc(0, 0, 50, 0, TAU); st();
+  [-30, 30].forEach(q => dot(g, q, 18, 8, 5, '#FFAE97'));
+  const eye = q => {
+    if (mood === 'joy') arc(g, INK, 5, q, 6, 8, Math.PI, TAU);
+    else if (mood === 'cry') { arc(g, INK, 5, q, 0, 8, .1, Math.PI - .1); g.fillStyle = '#6CC3F5'; g.fillRect(q - 5, 10, 10, 36); }
+    else { dot(g, q + look[0] * 4, 4 + look[1] * 4, 5.5, 7, INK); if (mood === 'mad') line(g, INK, 5, [q - 9, q < 0 ? -12 : -5], [q + 9, q < 0 ? -5 : -12]); }
+  };
+  eye(-18); eye(18);
+  if (mood === 'joy') { g.beginPath(); g.arc(0, 18, 13, 0, Math.PI); g.closePath(); g.fillStyle = '#C93A2B'; g.fill(); g.lineWidth = 4; g.stroke(); }
+  else if (mood === 'cry') { dot(g, 0, 30, 10, 11, '#8E2A20'); }
+  else if (mood === 'mad') arc(g, INK, 5, 0, 36, 10, Math.PI + .3, TAU - .3);
+  else if (mood === 'ok') arc(g, INK, 5, 0, 18, 9, .3, Math.PI - .3);
+  else dot(g, 0, 26, 5, 4, '#8E2A20');
+  g.restore();
+};
+const bubble = (g, x, y, t, side, s, W) => {
+  g.font = `900 ${s}px ${FONT}`; const w = g.measureText(t).width + s * 1.4, h = s * 2.1, l = side < 0 ? 10 : W - 10 - w;
+  g.beginPath(); g.roundRect(l, y - h, w, h, h / 2); g.moveTo(x - 7, y - 2); g.lineTo(x, y + 11); g.lineTo(x + 7, y - 2);
+  g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); g.fill();
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, l + w / 2, y - h / 2 + 1);
+};
+// [ズレの上限, 少ない子の顔, せりふ, 多い子の顔, せりふ]
+const REACT = [[.05, 'joy', '完璧！', 'joy', 'ぴったり！'], [.5, 'joy', 'おなじだ！', 'joy', 'おなじだね'], [2, 'ok', 'まあいいか', 'joy', 'ほぼ半分！'], [5, 'mad', 'そっち大きくない？', 'ok', '気のせい'], [12, 'mad', 'ずるい！', 'joy', 'やったー'], [99, 'cry', 'これだけ…？', 'joy', 'いただきます！']];
+const react = c => REACT.find(r => c.err <= r[0]);
+
+/* ---------- 場面を描く ---------- */
+const BG = ['#BFEFE0', '#FFC9A8', '#A9D4FF'];
+const fit = cv => { const d = Math.min(devicePixelRatio || 1, 3), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; };
+const place = (w, h) => { const r = Math.min(w * .115, h * .1); return { r, x: w / 2, y: (h - r * 3.7) / 2 + 6, k: Math.min(w * .38, (h - r * 3.7) * .43) / 100 }; };
+const scene = (cv, s) => {
+  const [g, w, h] = fit(cv); if (!w || !h) return; const p = place(w, h);
+  g.fillStyle = BG[s.bg]; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 0; y < h; y += 44) g.fillRect(0, y, w, 22);
+  // 皿
+  dot(g, p.x, p.y + 6, p.k * 116, p.k * 116, 'rgba(34,38,75,.22)'); dot(g, p.x, p.y, p.k * 116, p.k * 116, '#fff');
+  arc(g, INK, 3, p.x, p.y, p.k * 116, 0, TAU); arc(g, '#D9DDEA', 3, p.x, p.y, p.k * 102, 0, TAU);
+  g.save(); g.translate(p.x, p.y); g.scale(p.k, p.k);
+  s.cut ? drawPieces(g, s.o, s.cut, s.gap, s.done) : drawFood(g, s.o);
+  if (s.hit) { const [x, y, r] = s.hit; arc(g, '#fff', 9, x, y, r + 3, 0, TAU); arc(g, '#C93A2B', 5, x, y, r + 3, 0, TAU); }
+  if (s.pts) { g.lineCap = g.lineJoin = 'round'; const c = s.hit ? '#C93A2B' : INK; line(g, c, 7, ...s.pts, s.pts[s.pts.length - 1]); line(g, '#fff', 2.5, ...s.pts, s.pts[s.pts.length - 1]); }
+  g.restore();
+  const m = s.done ? react(s.cut) : null, y = h - p.r * 1.45, xs = [p.r * 1.5, w - p.r * 1.5];
+  xs.forEach((x, i) => {
+    const small = m && (i ? s.cut.R : s.cut.L) < 50 || m && s.cut.err < .05 && !i, tip = s.pts && s.pts[s.pts.length - 1], t = tip ? [p.x + tip[0] * p.k - x, p.y + tip[1] * p.k - y] : [p.x - x, p.y - y], l = Math.hypot(...t) || 1;
+    kid(g, x, y, p.r, i, m ? m[small ? 1 : 3] : 'watch', [t[0] / l, t[1] / l]);
+    if (m) bubble(g, x, y - p.r * 1.3 - (i ? 0 : 0), m[small ? 2 : 4], i ? 1 : -1, Math.max(13, Math.min(17, w / 25)), w);
+  });
+  // 指で隠れる先端を、上の角の虫めがねに映す
+  if (s.loupe && s.pts) {
+    const q = s.pts[s.pts.length - 1], d = cv.width / w, x = p.x + q[0] * p.k, y0 = p.y + q[1] * p.k, R = Math.min(56, w * .15), z = 1.7, lx = x < w * .5 && y0 < h * .5 ? w - R - 8 : R + 8, ly = R + 8;
+    const c = document.createElement('canvas'), n = Math.round(R * 2 * d); c.width = c.height = n;
+    c.getContext('2d').drawImage(cv, (x - R / z) * d, (y0 - R / z) * d, R * 2 / z * d, R * 2 / z * d, 0, 0, n, n);
+    g.save(); g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.clip(); g.fillStyle = '#fff'; g.fillRect(lx - R, ly - R, R * 2, R * 2); g.drawImage(c, lx - R, ly - R, R * 2, R * 2); g.restore();
+    arc(g, INK, 4, lx, ly, R, 0, TAU); arc(g, '#C93A2B', 2.5, lx, ly, 6, 0, TAU);
+  }
+};
+
+/* ---------- 進行 ---------- */
+// 称号 = 二つ名（その回の切り方から）＋ 本名（平均のズレの段階から）。同じ結果なら必ず同じ称号になる
+const RANKS = [
+  [.5, ['神の包丁', '人の形をした分度器', '和菓子屋が探している逸材', 'ケーキ屋に嫉妬される人', '国宝級の几帳面', '歩く電子ばかり', '半分界の生ける伝説', '目に定規が入っている人']],
+  [1.5, ['人間てんびん', '町内会のケーキ係', '割り勘を1円まで合わせる人', '消しゴムも半分こする人', '給食当番のエース', '切り取り線いらずの人', '羊羹の角にうるさい人', 'ミリ単位で優しい人']],
+  [3, ['平和の使者', 'きょうだいげんかの仲裁人', 'ほぼ定規', 'ピザ会に必ず呼ばれる人', 'もめ事を未然に防ぐ人', 'おかわり管理委員長', '「惜しい」が口ぐせの名人', 'だいたい合ってる職人']],
+  [6, ['だいたい公平な人', '誤差を味と言い張る人', '「大きい方どうぞ」で逃げる人', '薄目で見れば半分の人', '雰囲気で切る料理長', '気持ちは半分の人', '端っこで調整する人', '見なかったことにする審判']],
+  [10, ['ちょっと欲ばりな人', '大きい方を先に見つける人', '半分の定義を変えた人', 'つまみ食いで調整する人', '四捨五入にすがる人', '一口ちょうだいが大きい人', '自称・味見係', '切る前だけ自信満々の人']],
+  [18, ['けんかの火種', '次から包丁を持てない人', 'おやつ裁判の被告人', '妹の日記に書かれる人', '「わざとじゃない」の人', '遺恨を残すシェフ', '目分量の暴れ馬', 'じゃんけんを提案される人']],
+  [28, ['家族会議の議題', '半分を都市伝説だと思う人', 'ほぼ丸ごと派の党首', '一人っ子の切り方の人', '末代まで言われる人', '一人前と飾りに分ける人', '割り算が苦手な剣豪', 'おばあちゃんに叱られる人']],
+  [99, ['独り占めの達人', '半分という概念の敵', '食卓の独裁者', 'ほぼ全部いただく人', 'パンくずを分け前と呼ぶ人', 'おやつ界の地主', '端っこを渡して去る人', '「一口あげる」の達人']],
+];
+const TOTAL = RANKS.reduce((n, r) => n + r[1].length, 0);
+const naming = (avg, G) => {
+  const c = G.cuts, name = i => G.set[i].f.name.replace(/^(一切れ食べられた|かじられた|チーズ|星の)/, ''), by = f => c.map((q, i) => i).sort((a, b) => f(c[b]) - f(c[a]))[0];
+  const w = by(q => q.err), b = by(q => -q.err), h = by(q => q.hits), hits = c.reduce((n, q) => n + q.hits, 0), ob = G.set[h].f.ob, p = [];
+  if (hits >= 3) p.push(`${ob}に${c[h].hits}回謝った`, `${ob}から出禁を食らった`, `${ob}の天敵と呼ばれる`, `${ob}と示談が成立した`);
+  else if (hits) p.push(`${ob}を軽く小突いた`, `${ob}とは和解済みの`, `${ob}に舌打ちされた`, `${ob}しか見ていなかった`);
+  if (c.every(q => q.L > 50)) p.push('兄に買収された', '兄びいきがばれた', '兄から賄賂を受け取った');
+  if (c.every(q => q.R > 50)) p.push('妹に弱みを握られた', '妹には逆らえない', '妹から賄賂を受け取った');
+  if (c[b].err < .5) p.push(`${name(b)}だけは神がかった`, `${name(b)}と心が通じた`, `${name(b)}に人生を捧げた`);
+  if (c[w].err > 15) p.push(`${name(w)}で家族会議になった`, `${name(w)}の件は黙秘中の`, `${name(w)}を見なかったことにした`, `${name(w)}に土下座した`);
+  else if (c[w].err > 4) p.push(`${name(w)}で目が泳いだ`, `${name(w)}だけ手が震えた`, `${name(w)}を甘く見た`, `${name(w)}で欲が出た`);
+  else p.push('定規を隠し持っている', '前世が包丁の', 'まばたきを忘れた', '息を止めて切った', '几帳面が顔に出ている');
+  let k = 2166136261; for (const ch of c.map((q, i) => name(i) + q.R + '/' + q.hits).join()) k = Math.imul(k ^ ch.charCodeAt(0), 16777619) >>> 0;
+  k = (k ^ k >>> 15) >>> 0; const t = RANKS.find(r => avg <= r[0])[1];
+  return [p[k % p.length], t[Math.floor(k / 997) % t.length]];
+};
+const store = { get: k => { try { return JSON.parse(localStorage.getItem('hanbun.' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('hanbun.' + k, JSON.stringify(v)); } catch {} } };
+const fx = v => v.toFixed(1), pick = a => a[Math.floor(Math.random() * a.length)];
+let G = null, S = null, screen = 'home', run = 0;
+const heroO = pose(FOODS[0], .3, 1), heroCut = slice(heroO, Array.from({ length: 41 }, (_, i) => [36 + 15 * Math.sin(i / 40 * TAU), -108 + i * 5.4]));
+const paint = () => screen === 'home' ? scene($('hero'), { bg: 0, o: heroO, cut: heroCut, gap: 9, done: true }) : screen === 'play' && S && scene($('cv'), S);
+const show = id => { screen = id; ['home', 'play', 'result'].forEach(q => $(q).classList.toggle('on', q === id)); scrollTo(0, 0); paint(); };
+const bestLine = () => { const b = store.get('best2'); $('best').textContent = b == null ? '' : `自己ベスト：平均 ${fx(50 + b)} 対 ${fx(50 - b)}`; };
+
+const begin = () => {
+  const last = (G ? G.set.map(o => o.f.name) : store.get('last')) || [];
+  G = { i: 0, cuts: [], set: [0, 1, 2].map(lv => pose(pick(FOODS.filter(f => f.lv === lv && !last.includes(f.name))), rad((Math.random() * 2 - 1) * [25, 40, 60][lv]), lv && Math.random() < .5 ? -1 : 1)) };
+  store.set('last', G.set.map(o => o.f.name)); ask();
+};
+const ask = () => {
+  run++; S = { bg: G.i, o: G.set[G.i], hits: 0 };
+  $('food').textContent = S.o.f.name; $('dots').innerHTML = [0, 1, 2].map(i => `<i class="${i < G.i ? 'done' : i === G.i ? 'now' : ''}"></i>`).join('');
+  $('foot').dataset.s = 'aim'; $('hint').textContent = '端から端までなぞって切る'; $('sub').textContent = S.o.f.ob ? `${S.o.f.ob}に当てずに、ちょうど半分に` : '指を離すと切れる。ちょうど半分に';
+  show('play');
+};
+const pos = e => { const c = $('cv'), r = c.getBoundingClientRect(), p = place(c.clientWidth, c.clientHeight); return [(e.clientX - r.left - c.clientLeft - p.x) / p.k, (e.clientY - r.top - c.clientTop - p.y) / p.k]; };
+let pid = null;
+const drop = msg => { pid = null; S.pts = null; S.loupe = false; if (msg) $('hint').textContent = msg; paint(); };
+const add = p => {
+  const a = S.pts[S.pts.length - 1]; if (Math.hypot(p[0] - a[0], p[1] - a[1]) < 1.2) return true;
+  S.pts.push(p); const hit = S.o.obs.find(q => distSeg(q, a, p) < q[2]); if (!hit) return true;
+  // 具に当たったら、その線はやり直し
+  const me = S; me.hits++; me.hit = hit; me.loupe = false; pid = null; paint(); $('hint').textContent = `${me.o.f.ob}に当たった！ ズレ+1.0`;
+  setTimeout(() => { me.hit = me.pts = null; if (me === S) paint(); }, 650); return false;
+};
+$('cv').addEventListener('pointerdown', e => {
+  if (!S || S.cut || S.hit || pid !== null || e.button) return; e.preventDefault(); const p = pos(e);
+  if (S.o.obs.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < q[2]) || inside(S.o.poly, ...p) && S.o.poly.every((q, i, l) => distSeg(p, q, l[(i + 1) % l.length]) > 20)) { $('hint').textContent = '食べ物の外からなぞってね'; return; }
+  pid = e.pointerId; try { e.target.setPointerCapture(pid); } catch {} S.pts = [p]; S.loupe = e.pointerType === 'touch'; paint();
+});
+$('cv').addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const v of l.length ? l : [e]) if (!add(pos(v))) return; paint(); });
+$('cv').addEventListener('pointercancel', e => { if (e.pointerId === pid) drop(); });
+$('cv').addEventListener('pointerup', e => {
+  if (e.pointerId !== pid || !add(pos(e))) return; const pts = S.pts; drop();
+  if (pts.length < 2 || Math.hypot(...[0, 1].map(j => Math.max(...pts.map(q => q[j])) - Math.min(...pts.map(q => q[j])))) < 20) return drop('もう少し長くなぞってね');
+  const cut = slice(S.o, pts);
+  if (!cut) return drop('反対の端までなぞりきってね');
+  if (Math.min(cut.L, cut.R) < .5) return drop('空振り！もう一度');
+  cut.hits = S.hits; S.cut = cut; S.gap = 0; G.cuts.push(cut); reveal();
+});
+const reveal = () => {
+  const me = S, id = run, t0 = performance.now(), T = calm ? 0 : 1000;
+  $('foot').dataset.s = 'cut'; $('next').style.visibility = 'hidden'; $('next').textContent = G.i < 2 ? 'つぎへ' : '結果を見る';
+  const step = now => {
+    if (id !== run) return;
+    const t = T ? Math.min(1, Math.max(0, now - t0) / T) : 1; me.gap = 10 * (1 - (1 - Math.min(1, t * 3)) ** 3);
+    // 数字はゆれながら本当の値に落ち着く
+    const w = (1 - t) * 16 * Math.sin(t * 26), L = Math.min(99.9, Math.max(.1, me.cut.L + w));
+    $('ra').textContent = fx(t < 1 ? L : me.cut.L); $('rb').textContent = fx(t < 1 ? 100 - L : me.cut.R);
+    if (t === 1) { me.done = true; if (me.cut.err >= .1 && me.cut.ideal) $('food').textContent = '赤い点線がちょうど半分'; $('next').style.visibility = ''; }
+    paint(); if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+$('next').onclick = () => { if (!S.done) return; if (++G.i < 3) ask(); else finish(); };
+
+const finish = () => {
+  const avg = Math.round(G.cuts.reduce((s, c) => s + Math.min(49.9, c.err + c.hits), 0) / 3 * 10) / 10, hits = G.cuts.reduce((s, c) => s + c.hits, 0), [pre, rank] = naming(avg, G), old = store.get('best2'), isBest = old == null || avg < old;
+  if (isBest) store.set('best2', avg); bestLine();
+  const bi = G.cuts.reduce((m, c, i) => c.err < G.cuts[m].err ? i : m, 0), bc = G.cuts[bi], hi = fx(50 + bc.err), lo = fx(50 - bc.err);
+  G.avg = avg; G.rank = rank; G.pre = pre;
+  const seen = [...new Set([...(store.get('titles') || []), rank])]; store.set('titles', seen); $('found').textContent = `見つけた称号 ${seen.filter(t => RANKS.some(r => r[1].includes(t))).length} / ${TOTAL}`;
+  $('lead').textContent = `平均 ${fx(50 + avg)} 対 ${fx(50 - avg)}${isBest && old != null ? '（自己ベスト更新！）' : ''}`; $('pre').textContent = pre; $('rank').textContent = rank; $('step').hidden = true; $('pen').textContent = hits ? `具に${hits}回当たって、ズレ+${hits}.0を加算` : ''; $('pen').hidden = !hits;
+  const name = G.set[bi].f.name;
+  const head = bc.err < .05 ? `${name}を50.0対50.0、完璧な半分に切った。` : bc.err <= 5 ? `${name}を${hi}対${lo}で切った。これより公平に切れる人いる？` : `一番うまく切れた${name}が${hi}対${lo}だった。`;
+  const text = `${head}\n3問の平均は${fx(50 + avg)}対${fx(50 - avg)}、称号は「${pre}、${rank}」\n#完璧な半分 #アテラボ${/(^|\.)atelabo\.com$/.test(location.hostname) ? '\n' + location.origin + location.pathname + '?ref=share' : ''}`;
+  $('shareText').textContent = text; $('toX').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text); $('toLine').href = 'https://line.me/R/share?text=' + encodeURIComponent(text); $('copy').textContent = '文をコピー';
+  card(); show('result');
+  if (document.fonts) document.fonts.load(`900 40px ${FONT}`, pre + rank + '完璧な半分平均対0123456789.' + G.set.map(o => o.f.name).join('')).then(card, () => {});
+};
+const card = () => {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const g = c.getContext('2d');
+  g.fillStyle = '#FFD93B'; g.fillRect(0, 0, 1200, 630); g.fillStyle = INK; g.textBaseline = 'alphabetic';
+  const txt = (t, x, y, s, al, max) => { g.font = `900 ${s}px ${FONT}`; g.textAlign = al; g.fillText(t, x, y, max); };
+  txt('完璧な半分', 48, 82, 44, 'left'); txt('atelabo.com', 292, 80, 28, 'left'); txt(`平均 ${fx(50 + G.avg)} 対 ${fx(50 - G.avg)}`, 1152, 82, 44, 'right');
+  const fitTxt = (t, y, s) => { do g.font = `900 ${s}px ${FONT}`; while (g.measureText(t).width > 1100 && (s -= 2) > 20); g.textAlign = 'center'; g.fillText(t, 600, y); };
+  fitTxt(G.pre, 134, 38); fitTxt(G.rank, 202, 66);
+  G.set.forEach((o, i) => {
+    const x = 40 + i * 380; g.beginPath(); g.roundRect(x, 222, 360, 370, 28); g.fillStyle = BG[i]; g.fill(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
+    g.save(); g.translate(x + 180, 358); g.scale(1.12, 1.12); drawPieces(g, o, G.cuts[i], 8, false); g.restore();
+    g.fillStyle = INK; txt(o.f.name, x + 180, 520, 26, 'center', 330); txt(`${fx(G.cuts[i].L)} 対 ${fx(G.cuts[i].R)}`, x + 180, 570, 42, 'center', 330);
+  });
+  $('card').src = c.toDataURL('image/png');
+  // 共有メニューも画像のコピーもタップ直後しか使えないので、先にファイルを作っておく
+  const bin = atob($('card').src.split(',')[1]), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  G.file = new File([buf], 'kanpeki-hanbun.png', { type: 'image/png' });
+};
+// スマホ: 共有メニューに画像と文（リンク入り）を渡す。リンクを url で別に渡すと画像か文が落ちるアプリがあるため、文の中に入れる
+// PC・共有メニューが使えないブラウザ: 画像を保存して、X・LINE の投稿画面へ案内する
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, INAPP = /; wv\)|Line\/|Twitter|Instagram|FBAN|FBAV/i.test(UA);
+const guide = () => {
+  const save = !IOS && !INAPP;
+  if (save) { const a = document.createElement('a'); a.href = URL.createObjectURL(G.file); a.download = G.file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  $('stepMsg').textContent = save ? '画像を保存しました。投稿画面で添付してください。' : '上の画像を長押しで保存して、投稿に添付してください。';
+  $('step').hidden = false; $('step').scrollIntoView({ block: 'nearest' });
+};
+$('share').onclick = () => {
+  const data = { files: [G.file], text: $('shareText').textContent };
+  if ((IOS || /Android/.test(UA)) && navigator.share && navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(e => { if (e.name !== 'AbortError') guide(); }); else guide();
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('shareText').textContent); $('copy').textContent = 'コピーしました'; } catch { const r = document.createRange(); r.selectNodeContents($('shareText')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copy').textContent = '選択しました'; } };
+$('start').onclick = $('again').onclick = begin; $('toHome').onclick = () => show('home');
+const sizer = new ResizeObserver(paint); sizer.observe($('hero')); sizer.observe($('cv'));
+if (document.fonts) document.fonts.load(`900 16px ${FONT}`, REACT.map(r => r[2] + r[4]).join('')).then(paint, () => {});
+if (window.AtelaboGame) $('others').innerHTML = AtelaboGame.others('../../', 'hanbun', 'hanbun_result');
+bestLine(); paint();
+// tools/make-hanbun-og.js と動作確認で使う
+window.__hanbun = { drawPieces, kid, RANKS, naming, FOODS, pose, slice, split, inside, distSeg, state: () => ({ G, S }), force: (names) => { G = { i: 0, cuts: [], set: names.map(n => pose(FOODS.find(f => f.name === n), .2, 1)) }; ask(); } };
+}
+</script>
+</body>
+</html>
