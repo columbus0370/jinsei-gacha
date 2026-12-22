@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
 <link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
-<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222f">
 <style>
 /* 海の青をこのゲームの色にする。部品の見た目は atelabo-mini.css と atelabo-game.css */
 :root{--accent:#1F6FC2;--bg:#EAF4FF;--sea:#2E86DE;--deep:#1F6FC2;--red:#D93A2B}
@@ -32,6 +32,7 @@
 #play .m-row .btn{min-height:50px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .head h2{margin:0;font-size:38px;line-height:1.1;font-weight:900}
+.head #snd{margin-left:auto}
 .head p{margin:0;font-weight:800;font-size:14px;line-height:1.4;color:var(--muted)}
 #sec{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.4em;text-align:right}
 .hurry #sec{color:var(--red)}
@@ -93,13 +94,13 @@
       <svg id="map" role="img" aria-label="描いた県から色がつく日本地図"></svg>
       <p id="tally"></p>
     </div>
-    <p class="note">記録はこの端末の中だけに残ります。</p>
+    <p class="note">記録はこの端末の中だけに残ります。<br>プレイ中は音が出ます（消せます）。</p>
   </div>
   <div data-al="foot"></div>
 </main>
 
 <main id="play" hidden>
-  <div class="head"><div><p id="pnote"></p><h2 id="pname"></h2></div><div id="sec" aria-label="残り秒数">30</div></div>
+  <div class="head"><div><p id="pnote"></p><h2 id="pname"></h2></div><span id="snd"></span><div id="sec" aria-label="残り秒数">30</div></div>
   <div class="bar"><i id="left"></i></div>
   <div class="paper"><canvas id="pad" aria-label="ここに県の形を描く"></canvas><p id="hint">ここに輪郭を描く</p>
     <div id="cover"><span id="covtop">お題は</span><b id="roll"></b><span id="covend"></span></div></div>
@@ -152,6 +153,8 @@
 
 <script src="../../catalog.js?v=20261222a"></script>
 <script src="../../assets/atelabo-game.js?v=20261222e"></script>
+<script src="../../assets/atelabo-bgm.js?v=20261222a"></script>
+<script src="../../assets/bgm/freehand.js?v=20261222a"></script>
 <script src="prefs.js"></script>
 <script src="logic.js"></script>
 <script src="titles.js"></script>
@@ -160,6 +163,7 @@
 const $ = (id) => document.getElementById(id);
 if (window.AtelaboGame) AtelaboGame.fill('../../', 'freehand'); // ヘッダー・絵・ほかのゲーム・フッター（assets/atelabo-game.js）
 const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
+const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; }; // BGM（assets/atelabo-bgm.js）。読めなければ音なし
 const LIMIT = 30, INK = '#22264B', RED = '#E5402F', KEY = 'freehand-pref-v1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RANKS = [[98, '伊能忠敬の生まれ変わり'], [90, '国土地理院の関係者'], [80, '歩く地図帳'], [70, '地元の人も納得'], [55, 'だいたい合ってる'], [35, '雰囲気だけは県'], [18, '県境あらそい中'], [1, '未知の島を発見'], [0, '県、消滅']];
@@ -231,6 +235,7 @@ $('done').addEventListener('click', () => finish());
 
 function begin(p, spin, replay) {
   track('start', replay ? { replay: 1 } : {});
+  bgm('mode', ''); bgm('play');
   pref = p; strokes = []; cur = null; live = false; clearTimeout(wait); cancelAnimationFrame(raf);
   show('play'); W = fit(pad); paint();
   $('play').classList.remove('hurry'); $('left').style.transform = 'none'; $('sec').textContent = LIMIT;
@@ -245,19 +250,19 @@ function begin(p, spin, replay) {
   };
   tick();
 }
-function go() { $('cover').hidden = true; $('done').disabled = false; live = true; end = performance.now() + LIMIT * 1000; raf = requestAnimationFrame(clock); }
+function go() { $('cover').hidden = true; $('done').disabled = false; live = true; bgm('mode', 'draw'); end = performance.now() + LIMIT * 1000; raf = requestAnimationFrame(clock); }
 function clock(t) {
   const l = Math.max(0, end - t) / 1000, s = Math.ceil(l);
   if ($('sec').textContent !== String(s)) $('sec').textContent = s;
   $('left').style.transform = 'scaleX(' + Math.min(1, l / LIMIT) + ')';
-  $('play').classList.toggle('hurry', l <= 7);
+  $('play').classList.toggle('hurry', l <= 7); if (l <= 7) bgm('mode', 'hurry'); // 残り7秒で曲も急ぐ
   if (l <= 0) finish(); else raf = requestAnimationFrame(clock);
 }
 
 /* ---------- 結果 ---------- */
 function finish() {
   if (!live) return;
-  track('finish');
+  track('finish'); bgm('finish');
   live = false; cur = null; cancelAnimationFrame(raf);
   const used = strokes.filter((s) => s.length > 1), r = Logic.judge(used, pref, PREFS), score = r ? r.score : 0;
   last = { pref: pref, strokes: used, r: r, score: score, title: titleOf(score) };
@@ -430,6 +435,7 @@ $('save').addEventListener('click', async () => {
 });
 
 addEventListener('resize', () => { if (!$('play').hidden) { W = fit(pad); paint(); } else if (!$('result').hidden && last) { const w = fit($('view')), c = $('view').getContext('2d'); grid(c, w); overlay(c, 0, 0, w, last, 1); } });
+$('snd').innerHTML = bgm('button') || '';
 home();
 }
 </script>

@@ -28,6 +28,16 @@
   let sound = load('slot:sound', true);
   let light = load('slot:light', window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+  // ---------- BGM（assets/atelabo-bgm.js と assets/bgm/<id>.js。オン・オフは下の「音」ボタンと一緒） ----------
+  const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; };
+  let bgmTimer = null;
+  // 回転中・カットイン・合格発表・遊び方や記録を開いている間は小さくして、効果音と話の邪魔をしない
+  function bgmLevel(wait) {
+    clearTimeout(bgmTimer);
+    const set = () => bgm('level', $('modal').open ? ($('modal').dataset.view === 'reveal' ? 0.25 : 0.35) : busy || revealing ? 0.55 : 1);
+    if (wait) bgmTimer = setTimeout(set, wait); else set();
+  }
+
   // ---------- 音（Web Audio で合成。音声ファイルなし） ----------
   const Audio = (function () {
     let ctx = null, master = null, spinTimer = null, noiseBuf = null;
@@ -35,7 +45,7 @@
       if (ctx) return ctx;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      ctx = new AC();
+      try { ctx = new AC(); } catch (e) { return null; } // 音が使えなくてもゲームは続ける
       const comp = ctx.createDynamicsCompressor();
       master = ctx.createGain(); master.gain.value = 0.32;
       master.connect(comp); comp.connect(ctx.destination);
@@ -73,8 +83,8 @@
       tick(t, i) { tone([784, 880, 988, 1047, 988, 880, 784, 698][i % 8], t, 0.03, flavor === 'juken' ? 'triangle' : 'square', 0.05); if (i % 4 === 0) thump(t, 0.18); if (flavor === 'juken' && i % 2) noise(t, 0.02, 0.06, 5000); },
     };
     return {
-      play(kind) { if (!sound) return; if (!init()) return; if (ctx.state === 'suspended') ctx.resume(); try { SOUNDS[kind] && SOUNDS[kind](ctx.currentTime + 0.01); } catch (e) { /* 音の失敗は無視 */ } },
-      startSpin() { if (!sound || !init()) return; if (ctx.state === 'suspended') ctx.resume(); let i = 0; clearInterval(spinTimer); spinTimer = setInterval(() => { try { SOUNDS.tick(ctx.currentTime + 0.005, i++); } catch (e) { /* */ } }, 78); },
+      play(kind) { if (!sound) return; if (!init()) return; if (ctx.state !== 'running') ctx.resume(); try { SOUNDS[kind] && SOUNDS[kind](ctx.currentTime + 0.01); } catch (e) { /* 音の失敗は無視 */ } },
+      startSpin() { if (!sound || !init()) return; if (ctx.state !== 'running') ctx.resume(); let i = 0; clearInterval(spinTimer); spinTimer = setInterval(() => { try { SOUNDS.tick(ctx.currentTime + 0.005, i++); } catch (e) { /* */ } }, 78); },
       stopSpin() { clearInterval(spinTimer); spinTimer = null; },
       event(ev) {
         if (!ev) return;
@@ -104,9 +114,9 @@
     $('effects').textContent = light ? '動き 控えめ' : '動き 通常'; $('effects').setAttribute('aria-pressed', String(!light));
     $('sound').textContent = '音 ' + (sound ? 'ON' : 'OFF'); $('sound').setAttribute('aria-pressed', String(!!sound));
   }
-  syncToggles();
+  syncToggles(); bgm('use', !!sound);
   $('effects').onclick = () => { light = !light; save('slot:light', light); syncToggles(); };
-  $('sound').onclick = () => { sound = !sound; save('slot:sound', sound); syncToggles(); if (sound) Audio.play('start'); };
+  $('sound').onclick = () => { sound = !sound; save('slot:sound', sound); syncToggles(); bgm('use', !!sound); if (sound) Audio.play('start'); };
   $('help').onclick = () => showHelp(0);
   $('records').onclick = () => showRecords(0);
   document.querySelector('#modal .close').onclick = () => $('modal').close();
@@ -117,7 +127,7 @@
   });
   $('choice').addEventListener('cancel', (e) => e.preventDefault());
   // 合格発表などの一覧は、どう閉じても次の演出へ進める
-  $('modal').addEventListener('close', () => { if ($('modal').dataset.view === 'reveal' && revealDone) revealDone(); });
+  $('modal').addEventListener('close', () => { bgmLevel(); if ($('modal').dataset.view === 'reveal' && revealDone) revealDone(); });
 
   const emblem = (r, big) => '<span class="emblem' + (big ? ' big' : '') + '" style="--ec:' + (r.color || '#ccc') + '"><i>' + (r.icon || '★') + '</i></span>';
 
@@ -126,6 +136,7 @@
 
   // ---------- ホーム ----------
   function showHome() {
+    bgm('stop');
     clearTimers(); Audio.stopSpin();
     document.body.classList.remove('playing');
     const saved = eng.migrate(load(KEY + 'save', null));
@@ -142,10 +153,11 @@
       (cont ? '<button class="ghost" id="fresh">最初から始める</button>' : '') +
       (state && state.ended ? '<button class="ghost" id="last">前の結果を見る</button>' : '') +
       '<p class="rule">' + U.rule + '</p>' +
+      '<p class="disclaimer">プレイ中は音が出ます（右上の「音」で消せます）。</p>' +
       '<div class="ad-slot" id="ad-home"></div>' +
       '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '#slot">🏠 アテラボのホームへ</a>' +
       '<p class="disclaimer">' + esc(U.disclaimer) + '</p></section>';
-    $('start').onclick = () => { if (cont) showGame(); else newGame(); };
+    $('start').onclick = () => { if (cont) { bgm('play'); showGame(); } else newGame(); };
     if ($('fresh')) $('fresh').onclick = () => { if (window.confirm('今のプレイを捨てて、最初から始めますか？')) newGame(); };
     if ($('last')) $('last').onclick = () => showResult();
     window.scrollTo(0, 0);
@@ -153,7 +165,7 @@
 
   function newGame() {
     state = eng.create();
-    Audio.play('start');
+    Audio.play('start'); bgm('play');
     track('start');
     showSetup();
   }
@@ -288,7 +300,7 @@
     $('callout').textContent = roll[state.turn % roll.length];
     $('ev-title').textContent = state.phase === 'stage' ? sc.stages[state.stage.index].label + 'に挑む。' : 'この期間で、どこまで行ける？';
     $('ev-desc').textContent = '';
-    Audio.startSpin();
+    Audio.startSpin(); bgmLevel();
     ticker = setInterval(() => sc.names.forEach((_, i) => { $('delta' + i).innerHTML = '+' + Math.floor(Math.random() * 5) + '<small>pt</small>'; }), 65);
     timer = setTimeout(finish, light ? 850 : 1650);
   }
@@ -303,7 +315,7 @@
     if (action != null) track('action', { action: action });
     action = null;
     revealing = !!ev;
-    render(ev);
+    render(ev); bgmLevel(900);
     if (!ev) { setLocked(false); return; }
     $('callout').textContent = ev.tag;
     Audio.event(ev);
@@ -324,7 +336,7 @@
   function runQueue(q, done) { const go = () => { const f = q.shift(); if (f) f(go); else done(); }; go(); }
 
   function afterReveal() {
-    revealing = false; setLocked(false);
+    revealing = false; setLocked(false); bgmLevel(500);
     render(state.log[0]);
     if (state.pending) { openChoice(); return; }
     if (state.ended) { recordResult(); showResult(); }
@@ -454,6 +466,7 @@
   }
   function showResult() {
     if (!state || !state.result) return;
+    bgm('stop', 1.5);
     const r = state.result;
     const share = 'https://x.com/intent/post?text=' + encodeURIComponent(sc.shareText(state, r)) + '&url=' + encodeURIComponent(sc.url + '?ref=x_share');
     modal('<span class="eyebrow">RESULT / ' + esc(U.gameName) + '</span><h2>' + esc(r.title) + '</h2>' +
@@ -473,6 +486,7 @@
     $('modal').dataset.view = view || 'default';
     $('modal-content').innerHTML = html;
     if (!$('modal').open) $('modal').showModal();
+    bgmLevel();
     $('modal-content').scrollTop = 0;
   }
   function pager(page, pages, handler) {

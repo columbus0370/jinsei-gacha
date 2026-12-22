@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
 <link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
-<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222f">
 <style>
 /* 和紙と藍をこのゲームの色にする。部品の見た目は atelabo-mini.css と atelabo-game.css */
 :root{--accent:#34437E;--bg:#FBF6EA;--paper:#f7efe0;--desk:#3d4766;--ai:#34437e;--shu:#d24a35;--gold:#e7a91e}
@@ -42,6 +42,7 @@
 .bar{display:flex;align-items:center;gap:6px;padding:8px 8px 4px}
 .bar button{min-height:38px;padding:4px 11px;font-size:14px}
 #play .bar button{border-radius:999px}
+#play .bar .al-snd{min-height:38px;padding:4px 7px;gap:3px;font-size:12px}
 .bar .q{flex:1;text-align:center;font-weight:900;font-size:16px}
 .bar .timer{font-variant-numeric:tabular-nums;font-size:15px;font-weight:800;min-width:56px;text-align:right}
 .info{display:flex;gap:10px;align-items:center;padding:4px 10px 6px}
@@ -158,6 +159,7 @@ body:has(#ovRules.show) #play{visibility:hidden}
       <div class="rkEntry" id="rkHome" hidden><button class="btn btn-sub" id="btnRankDaily">今日のランキング</button>
         <p class="note">4問の合計タイムで競います。ヒントを使うと対象外です。</p></div>
     </div>
+    <p class="note">プレイ中は音が出ます（消せます）。</p>
   </div>
   <div data-al="foot"></div>
 </main>
@@ -192,6 +194,7 @@ body:has(#ovRules.show) #play{visibility:hidden}
     <button id="btnBack" aria-label="ホームへ">‹ ホーム</button>
     <div class="q" id="qLabel">Q1 / 4</div>
     <div class="timer" id="timer">0:00</div>
+    <span id="snd"></span>
     <button id="btnRules" aria-label="遊び方">？</button>
   </div>
   <div class="info">
@@ -245,6 +248,8 @@ body:has(#ovRules.show) #play{visibility:hidden}
 
 <script src="../../catalog.js?v=20261222a"></script>
 <script src="../../assets/atelabo-game.js?v=20261222e"></script>
+<script src="../../assets/atelabo-bgm.js?v=20261222a"></script>
+<script src="../../assets/bgm/anaake.js?v=20261222a"></script>
 <script>
 // 穴あけ折り紙・逆算: 折りの状態モデル（ブラウザとNodeで共用）
 // 座標: マス(x,y)、x=列(右へ増)、y=行(下へ増)。マスを対角線で4つの三角(四分割)に分ける: 0=上 1=右 2=下 3=左。
@@ -580,6 +585,15 @@ function syncTimer() {
   var run = shouldRun();
   if (run && ui.runningSince === null) ui.runningSince = Date.now();
   if (!run && ui.runningSince !== null) { P().time += Date.now() - ui.runningSince; ui.runningSince = null; save(); }
+  syncBgm();
+}
+// BGM（assets/atelabo-bgm.js）を画面に合わせる。問題を解く画面だけで鳴らし、遊び方を開いている間は止める。読めなければ音なし
+function bgm(f, v) { var B = window.AtelaboBGM; return B ? B[f](v) : undefined; }
+function syncBgm() {
+  if (S.screen === 'play' && $('play').classList.contains('active')) {
+    if ($('ovRules').classList.contains('show')) { bgm('pause'); return; }
+    bgm('play'); bgm('level', $('ovClear').classList.contains('show') ? 0.5 : 1);
+  } else bgm(S.screen === 'result' ? 'finish' : 'stop');
 }
 function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
 setInterval(function () {
@@ -1531,7 +1545,7 @@ function rkSend(p) {
 function openRank(board, from) {
   RK.from = from; RK.view = board; $('ovClear').classList.remove('show');
   ['home', 'play', 'result', 'stages'].forEach(function (s) { $(s).classList.remove('active'); });
-  $('rank').classList.add('active'); document.documentElement.classList.remove('is-playing'); window.scrollTo(0, 0);
+  $('rank').classList.add('active'); document.documentElement.classList.remove('is-playing'); window.scrollTo(0, 0); syncBgm();
   rkDraw();
 }
 function rkShift(board, d) { // 前後の盤。なければ null（毎日は今日から30日前まで）
@@ -1615,6 +1629,7 @@ window.__game = {
 };
 
 // ---------- 起動 ----------
+$('snd').innerHTML = bgm('button') || '';
 var lastMode = lsGet('origami-v1:mode');
 if (lastMode === 'hard') { useMode('hard'); if (S.screen === 'play' && S.started && hardUnlocked(S.cur)) openStage(S.cur); else goStages(); }
 else if (S.screen === 'play' && S.started) startPuzzle();

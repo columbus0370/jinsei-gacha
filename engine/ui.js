@@ -40,6 +40,8 @@
   const AG = window.AtelaboGame;
   // 結果のシェアと画像の保存は assets/atelabo-share.js（当てる系・人生ガチャ共通）
   const SH = window.AtelaboShare;
+  // BGM は assets/atelabo-bgm.js と assets/bgm/<id>.js。読めなかった時は音なしで遊べる
+  const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; };
   const ROOT = '../../';
   const homeHead = () => AG ? AG.head(ROOT, sc.id) : '<div class="atelabo-home-row"><a class="atelabo-home" href="' + ROOT + '?ref=' + esc(sc.id) + '#jinsei">🏠 アテラボ</a></div>';
   const statDef = (k) => sc.stats.find((x) => x.key === k);
@@ -56,6 +58,7 @@
 
   // ---------- タイトル ----------
   function showTitle() {
+    bgm('stop');
     const saved = load(SAVE, null);
     const canContinue = saved && !saved.ended && saved.scenario === sc.id;
     // タイトルの2行目（色つき）。既定はシリーズ名（例：会社員／人生ガチャ）
@@ -72,16 +75,16 @@
       '<button class="btn btn-primary" id="start">新しい人生を始める</button>' +
       (canContinue ? '<button class="btn btn-sub" id="cont">続きから（' + Math.floor(saved.age) + '歳）</button>' : '') +
       '<button class="btn btn-sub" id="book">図鑑（' + Object.keys(book().titles).length + '/' + sc.titles.length + '）</button>' +
-      '<p class="footer">1プレイ約5分・自動でセーブされます<br><button class="small-link" id="reset">セーブデータを消す</button></p>' +
+      '<p class="footer">1プレイ約5分・自動でセーブされます<br>プレイ中は音が出ます（消せます）<br><button class="small-link" id="reset">セーブデータを消す</button></p>' +
       '</div>' + (AG ? AG.foot(ROOT) : '');
     document.getElementById('start').onclick = () => {
       if (canContinue && !window.confirm('今の人生を捨てて、新しい人生を始めますか？')) return;
       state = eng.newGame();
       save(SAVE, state);
-      track('start');
+      track('start'); bgm('play');
       showPlay();
     };
-    if (canContinue) document.getElementById('cont').onclick = () => { state = saved; showPlay(); };
+    if (canContinue) document.getElementById('cont').onclick = () => { state = saved; bgm('play'); showPlay(); };
     document.getElementById('book').onclick = showBook;
     document.getElementById('reset').onclick = () => {
       if (window.confirm('セーブデータと図鑑をすべて消します。よろしいですか？')) { localStorage.removeItem(SAVE); localStorage.removeItem(BOOK); showTitle(); }
@@ -110,7 +113,7 @@
     const fire = eng.fireAvailable(s)
       ? '<button class="fire-btn" id="fire">🔥 ' + esc(sc.fire.label(s)) + '<small>' + esc(sc.fire.note(s)) + '</small></button>' : '';
     app.innerHTML =
-      '<div class="topbar"><span class="stage-name">' + esc(info.stage.name) + '</span><span class="age">' + Math.floor(s.age) + '<small>歳</small></span></div>' +
+      '<div class="topbar"><span class="stage-name">' + esc(info.stage.name) + '</span><span class="topbar-right">' + (bgm('button') || '') + '<span class="age">' + Math.floor(s.age) + '<small>歳</small></span></span></div>' +
       '<div class="progress"><div style="width:' + (s.turn / eng.totalTurns * 100) + '%"></div></div>' +
       '<div class="stats">' + statsHtml(s) + '</div>' +
       '<div class="traits">' + traits + '</div>' +
@@ -186,6 +189,7 @@
 
   // ---------- エンディング ----------
   function showEnding() {
+    bgm('finish');
     const s = state;
     const e = s.ending;
     const best = e.bestTitle ? sc.titles.find((t) => t.id === e.bestTitle) : null;
@@ -227,7 +231,7 @@
       document.getElementById('dl').remove();
       document.getElementById('share').onclick = () => { onShare(); window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText + '\n' + shareUrl), '_blank', 'noopener'); };
     }
-    document.getElementById('again').onclick = () => { state = eng.newGame(); save(SAVE, state); track('start', { replay: 1 }); showPlay(); };
+    document.getElementById('again').onclick = () => { state = eng.newGame(); save(SAVE, state); track('start', { replay: 1 }); bgm('play'); showPlay(); };
     document.getElementById('book').onclick = showBook;
     document.getElementById('top').onclick = showTitle;
     window.scrollTo(0, 0);
