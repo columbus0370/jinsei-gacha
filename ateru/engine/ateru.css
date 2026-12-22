@@ -31,6 +31,7 @@ a { color: var(--accent); }
 /* 広告枠（アドセンス審査後にタグを入れる）。ボタンやゲームから150px以上離す */
 .ad-slot { margin: 150px 0 24px; min-height: 0; }
 .ad-slot:empty { display: none; }
+.ad-label { display: block; font-size: 11px; color: #888; text-align: center; margin-bottom: 4px; }
 .ad-gap { height: 150px; }
 
 /* プレイ */

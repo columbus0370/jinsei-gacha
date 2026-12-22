@@ -88,7 +88,8 @@ main { max-width: 600px; margin: 0 auto; padding: 0 10px 28px; }
 .rule { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .home .atelabo-home.wide { margin-top: 16px; }
 .disclaimer { margin-top: 10px; font-size: 11px; color: var(--muted); opacity: .8; }
-.ad-slot { margin: 18px 0; }
+.ad-slot { margin: 150px 0; }
+.ad-label { display: block; font-size: 11px; color: #888; text-align: center; margin-bottom: 4px; }
 .ad-slot:empty { display: none; }
 
 /* 最初の選択 */
