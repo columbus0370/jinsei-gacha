@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
 <link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
-<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222f">
 <style>
 /* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色とまな板だけ */
 :root{--accent:#C93A2B;--bg:#FBF8EE}
@@ -28,7 +28,7 @@
 .stage{flex:1;min-height:0;position:relative}
 #cv{position:absolute;inset:0;display:block;width:100%;height:100%;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);touch-action:none;cursor:crosshair}
 .top{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:18px}
-.top span:last-child{display:flex;gap:6px}
+.top .right{display:flex;align-items:center;gap:12px;flex:none}.top #dots{display:flex;gap:6px}.top .al-snd{margin:-5px 0}
 .top i{width:16px;height:16px;border:2.5px solid var(--ink);border-radius:50%;background:#fff}
 .top i.now{background:var(--al-sun)}.top i.done{background:var(--ink)}
 .foot{height:124px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center}
@@ -56,13 +56,13 @@
     <p class="desc">全3問・約1分。2問目からは、当ててはいけない具をよけて切ります。</p>
     <button id="start" class="btn btn-primary">切ってみる</button>
     <p class="m-best" id="best"></p>
-    <p class="note">記録と見つけた称号は、この端末の中だけに残ります。</p>
+    <p class="note">記録と見つけた称号は、この端末の中だけに残ります。<br>プレイ中は音が出ます（消せます）。</p>
   </div>
   <div data-al="foot"></div>
 </main>
 
 <main id="play" hidden>
-  <div class="top"><span id="food"></span><span id="dots" aria-hidden="true"></span></div>
+  <div class="top"><span id="food"></span><span class="right"><span id="dots" aria-hidden="true"></span><span id="snd"></span></span></div>
   <div class="stage"><canvas id="cv" aria-label="食べ物。指でなぞって切る"></canvas></div>
   <div class="foot" id="foot" data-s="aim">
     <div class="aim"><b id="hint">端から端までなぞって切る</b><span id="sub">ちょうど半分をねらおう</span></div>
@@ -92,12 +92,15 @@
 
 <script src="../../catalog.js?v=20261222a"></script>
 <script src="../../assets/atelabo-game.js?v=20261222e"></script>
+<script src="../../assets/atelabo-bgm.js?v=20261222a"></script>
+<script src="../../assets/bgm/hanbun.js?v=20261222a"></script>
 <script>
 {
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
 const $ = id => document.getElementById(id);
 if (window.AtelaboGame) AtelaboGame.fill('../../', 'hanbun'); // ヘッダー・絵・ほかのゲーム・フッター（assets/atelabo-game.js）
 const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
+const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; }; // BGM（assets/atelabo-bgm.js）。読めなければ音なし
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
 
@@ -418,7 +421,7 @@ const reveal = () => {
 $('next').onclick = () => { if (!S.done) return; if (++G.i < 3) ask(); else finish(); };
 
 const finish = () => {
-  track('finish');
+  track('finish'); bgm('finish');
   const avg = Math.round(G.cuts.reduce((s, c) => s + Math.min(49.9, c.err + c.hits), 0) / 3 * 10) / 10, hits = G.cuts.reduce((s, c) => s + c.hits, 0), [pre, rank] = naming(avg, G), old = store.get('best2'), isBest = old == null || avg < old;
   if (isBest) store.set('best2', avg); bestLine();
   const bi = G.cuts.reduce((m, c, i) => c.err < G.cuts[m].err ? i : m, 0), bc = G.cuts[bi], hi = fx(50 + bc.err), lo = fx(50 - bc.err);
@@ -464,9 +467,10 @@ $('share').onclick = () => {
   if ((IOS || /Android/.test(UA)) && navigator.share && navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(e => { if (e.name !== 'AbortError') guide(); }); else guide();
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('shareText').textContent); $('copy').textContent = 'コピーしました'; } catch { const r = document.createRange(); r.selectNodeContents($('shareText')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copy').textContent = '選択しました'; } };
-$('start').onclick = () => { track('start'); begin(); }; $('again').onclick = () => { track('start', { replay: 1 }); begin(); }; $('toHome').onclick = () => show('home');
+$('start').onclick = () => { track('start'); bgm('play'); begin(); }; $('again').onclick = () => { track('start', { replay: 1 }); bgm('play'); begin(); }; $('toHome').onclick = () => show('home');
 const sizer = new ResizeObserver(paint); sizer.observe($('hero')); sizer.observe($('cv'));
 if (document.fonts) document.fonts.load(`900 16px ${FONT}`, REACT.map(r => r[2] + r[4]).join('')).then(paint, () => {});
+$('snd').innerHTML = bgm('button') || '';
 bestLine(); paint();
 // tools/make-hanbun-og.js と動作確認で使う
 window.__hanbun = { drawPieces, kid, RANKS, naming, FOODS, pose, slice, split, inside, distSeg, state: () => ({ G, S }), force: (names) => { G = { i: 0, cuts: [], set: names.map(n => pose(FOODS.find(f => f.name === n), .2, 1)) }; ask(); } };

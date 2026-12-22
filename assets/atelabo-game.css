@@ -89,6 +89,22 @@ select.btn { appearance: auto; font-size: 16px; }
 .fire-btn { border: 3px solid var(--al-ink); border-radius: 999px; box-shadow: var(--al-pop); font-family: var(--al-font); }
 .thinking { color: var(--al-ink); }
 
+/* ---------- 音ボタン（assets/atelabo-bgm.js の button()） ---------- */
+.al-snd { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px 0 8px; border: 2px solid var(--al-ink); border-radius: 999px; background: #fff; color: var(--al-ink); font: 900 12px/1 var(--al-font); letter-spacing: .02em; box-shadow: 0 2px 0 var(--al-ink); cursor: pointer; touch-action: manipulation; }
+.al-snd::after { content: ""; position: absolute; inset: -6px; } /* 指で押せる広さにする */
+.al-snd:active { transform: translateY(2px); box-shadow: none; }
+.al-snd svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.al-snd .sp { fill: currentColor; }
+.al-snd .mt { display: none; }
+#snd:has(> .al-snd) { display: flex; } /* 置き場所の余白をなくす */
+.al-snd span { min-width: 2em; text-align: center; }
+.al-snd[aria-pressed="false"] { background: #E9E6DA; color: var(--al-muted); }
+.al-snd[aria-pressed="false"] .wv { display: none; }
+.al-snd[aria-pressed="false"] .mt { display: inline; }
+.topbar-right { display: inline-flex; align-items: center; gap: 12px; }
+.meter .al-snd { margin: -8px 0; top: 4px; } /* 行の高さは変えない。上の「ホーム」から少し離す */
+@media (max-width: 360px) { .al-snd { padding: 0 7px; } .al-snd span { display: none; } }
+
 /* 1年ごとの結果シート */
 .sheet-bg { background: rgba(34, 38, 75, .55); }
 .sheet { background: var(--al-cream); border: 3px solid var(--al-ink); border-bottom: 0; border-radius: 26px 26px 0 0; }

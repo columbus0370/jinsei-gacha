@@ -25,6 +25,8 @@
   const AG = window.AtelaboGame;
   // 結果のシェアと画像の保存は assets/atelabo-share.js（当てる系・人生ガチャ共通）
   const SH = window.AtelaboShare;
+  // BGM は assets/atelabo-bgm.js と assets/bgm/<id>.js。読めなかった時は音なしで遊べる
+  const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; };
   const head = AG ? AG.head(ROOT, def.id) : '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site) + '</a><a href="' + ROOT + '?ref=' + esc(def.id) + '_head#games" class="atelabo-home">🏠 ホームへ</a></header>';
   const foot = AG ? AG.foot(ROOT) : '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><a href="' + ROOT + 'articles/">読みもの</a><br>© ' + esc(def.site) + '</footer>';
   // 数値の見せ方はゲームごとに questions.js の format / formatShift / words で変えられる（既定は時間）
@@ -46,11 +48,11 @@
       '<p class="tagline">' + esc(def.tagline) + '</p>' +
       '<p class="desc">' + esc(def.description) + '</p>' +
       '<button class="btn btn-primary" id="start">推理をはじめる</button>' +
-      '<p class="note">質問への回答はこの端末の中だけで使い、送信しません。</p>' +
+      '<p class="note">質問への回答はこの端末の中だけで使い、送信しません。<br>プレイ中は音が出ます（消せます）。</p>' +
       '</div>' +
       '<div class="ad-slot" id="ad-start"></div>' +
       foot;
-    document.getElementById('start').onclick = () => { est.reset(); track('start'); showQuestion(); };
+    document.getElementById('start').onclick = () => { est.reset(); track('start'); bgm('play'); showQuestion(); };
     window.scrollTo(0, 0);
   }
 
@@ -63,7 +65,7 @@
     const c0 = est.history.length ? startConf : (startConf = est.confidence());
     const prog = Math.max(0, Math.min(1, (est.confidence() - c0) / (est.threshold - c0)));
     app.innerHTML = head +
-      '<div class="meter">推理<div class="bar"><div style="width:' + Math.round(prog * 100) + '%"></div></div>' + Math.round(prog * 100) + '%</div>' +
+      '<div class="meter">推理<div class="bar"><div style="width:' + Math.round(prog * 100) + '%"></div></div>' + Math.round(prog * 100) + '%' + (bgm('button') || '') + '</div>' +
       '<div class="qno">Q' + (est.history.length + 1) + '</div>' +
       '<div class="qtext">' + esc(q.text) + '</div>' +
       q.options.map((o, oi) => '<button class="opt" data-o="' + oi + '">' + esc(o.label) + '</button>').join('') +
@@ -74,6 +76,7 @@
   }
 
   function showThinking() {
+    bgm('level', 0.5);
     app.innerHTML = head + '<p class="thinking">🔍 推理中…</p>';
     setTimeout(showResult, 900);
   }
@@ -90,6 +93,7 @@
 
   function showResult() {
     const r = resultData();
+    bgm('finish');
     track('result', { bin: r.bin, questions: r.questions });
     const maxP = Math.max.apply(null, est.prior);
     const keys = est.keyAnswers(3);
@@ -158,7 +162,7 @@
       document.getElementById('share').onclick = () => { onShare(); window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText + '\n' + shareUrl), '_blank', 'noopener'); };
     }
     if (pr) document.getElementById('pr-link').onclick = () => track('pr_click', { bin: r.bin });
-    document.getElementById('again').onclick = () => { est.reset(); track('start', { replay: 1 }); showQuestion(); };
+    document.getElementById('again').onclick = () => { est.reset(); track('start', { replay: 1 }); bgm('play'); showQuestion(); };
     window.scrollTo(0, 0);
   }
 

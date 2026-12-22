@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
 <link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
-<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222e">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222f">
 <style>
 /* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色と台所の画面だけ。--wall はお題ごとの壁の色 */
 :root{--accent:#C94A16;--bg:#FFF4EC;--red:#D93A2B;--blue:#1A62B8;--wall:#FF9A6B}
@@ -92,11 +92,14 @@
 
 <script src="../../catalog.js?v=20261222a"></script>
 <script src="../../assets/atelabo-game.js?v=20261222e"></script>
+<script src="../../assets/atelabo-bgm.js?v=20261222a"></script>
+<script src="../../assets/bgm/mebunryo.js?v=20261222a"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 if (window.AtelaboGame) AtelaboGame.fill('../../', 'mebunryo'); // ヘッダー・絵・ほかのゲーム・フッター（assets/atelabo-game.js）
 const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
+const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; }; // BGM（assets/atelabo-bgm.js）。読めなければ音なし
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
 
 /* ---------- お題 ----------
@@ -469,7 +472,7 @@ function start() {
   });
   for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; }
   recent = recent.concat(set.map((q) => q.id)).slice(-6);
-  n = 0; log = []; page('stage'); fit(); ask();
+  n = 0; log = []; bgm('play'); page('stage'); fit(); ask();
 }
 function ask() {
   it = set[n]; ml = 0; held = 0; down = false; seed = Math.random() * 6.28; rate = it.ml / (3 + Math.random() * 1.6);
@@ -504,7 +507,7 @@ function count(now) {
   $('next').textContent = n < 2 ? '次のお題' : '結果を見る'; show('next', true); $('next').focus({ preventScroll: true });
 }
 async function end() {
-  track('finish');
+  track('finish'); bgm('finish');
   mode = 'wait';
   const avg = log.reduce((a, r) => a + r.err, 0) / 3, { head, tail, note: word } = titleOf(log), rank = head + tail, p = Math.round(avg);
   let best = null; try { const b = localStorage.getItem('mebunryo-best'); best = b === null ? null : +b; if (best === null || p < best) localStorage.setItem('mebunryo-best', p); } catch (e) {}
@@ -564,8 +567,10 @@ function poster(p, head, tail, word, rec) {
 
 /* ---------- 注ぐ音（たまるほど高くなる） ---------- */
 let ac = null, gain = null, bp = null, sndOn = true;
+try { sndOn = localStorage.getItem('atelabo:sound') !== 'off'; } catch (e) {} // 音の設定はほかのゲームと共通
+function showSnd() { $('snd').textContent = sndOn ? '音 オン' : '音 オフ'; $('snd').setAttribute('aria-pressed', sndOn); bgm('use', sndOn); }
 function wake() {
-  if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => {}); return; }
+  if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); let v = 0;
@@ -575,6 +580,7 @@ function wake() {
   } catch (e) { ac = gain = null; }
 }
 function sound(on, f) {
+  bgm('level', on ? .28 : 1); // 注いでいる間は、注ぐ音を主役にする
   if (!gain) return; const t = ac.currentTime;
   gain.gain.setTargetAtTime(on && sndOn ? (it.type ? .22 : .5) : 0, t, on ? .05 : .03); bp.frequency.setTargetAtTime(420 + 1100 * Math.min(1, f), t, .05);
 }
@@ -592,14 +598,14 @@ $('share').addEventListener('click', () => { track('share'); share(); });
 $('go').addEventListener('click', () => { track('start'); start(); }); $('again').addEventListener('click', () => { track('start', { replay: 1 }); start(); });
 $('home').addEventListener('click', () => { mode = 'title'; it = ITEMS[2]; ml = demo = tilt = flow = 0; page('title'); });
 $('next').addEventListener('click', () => { if (mode !== 'reveal') return; if (n < 2) { n++; ask(); } else end(); });
-$('snd').addEventListener('click', (e) => { sndOn = !sndOn; e.currentTarget.textContent = sndOn ? '音 オン' : '音 オフ'; e.currentTarget.setAttribute('aria-pressed', sndOn); e.currentTarget.blur(); });
+$('snd').addEventListener('click', (e) => { sndOn = !sndOn; showSnd(); try { localStorage.setItem('atelabo:sound', sndOn ? 'on' : 'off'); } catch (x) {} e.currentTarget.blur(); });
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('txt').textContent); $('copy').textContent = 'コピーしました'; }
   catch (e) { const r = document.createRange(); r.selectNodeContents($('txt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = '上の文を選択中'; }
 });
 function fit() { const d = Math.min(3, devicePixelRatio || 1); W = $('stage').clientWidth; H = $('stage').clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
 const sizeWatch = new ResizeObserver(fit); sizeWatch.observe($('stage')); fit();
-showBest();
+showBest(); showSnd();
 document.body.style.setProperty('--wall', it.wall);
 window.__mebunryo = { ITEMS, drawCup, drawSource, // 共有画像を作る tools/make-mebunryo-og.js とテストで使う
   topOf, titleOf, HEADS, TAILS, NOTES, force(ids) { set = ids.map((i) => ITEMS.find((q) => q.id === i)); n = 0; log = []; ask(); }, get set() { return set; }, get ml() { return ml; }, get mode() { return mode; } };
