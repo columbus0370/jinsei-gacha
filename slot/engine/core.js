@@ -177,7 +177,8 @@
   };
 
   // 1ターン進める。返り値は履歴に積んだ event
-  Engine.prototype.step = function (s, rng) {
+  // action：sc.actions がある作品で、そのターンに選んだ行動の id（省略時は先頭の行動）
+  Engine.prototype.step = function (s, rng, action) {
     rng = rng || Math.random;
     if (s.ended || s.pending) return null;
     if (s.phase === 'setup') throw new Error('setup first');
@@ -188,7 +189,15 @@
     if (at.offset === 0 || !s.plan || s.plan.period !== at.index) this.planPeriod(s, at, rng);
     const w = s.plan.weights;
     const cum = (k) => w.slice(0, k).reduce((a, b) => a + b, 0);
-    const d = Math.round(s.plan.delta * cum(at.offset + 1)) - Math.round(s.plan.delta * cum(at.offset));
+    let d = Math.round(s.plan.delta * cum(at.offset + 1)) - Math.round(s.plan.delta * cum(at.offset));
+    let act = null;
+    if (sc.actions) {
+      const list = sc.actions(s, this);
+      const picked = action == null ? list[0] : list.find((a) => a.id === action);
+      if (!picked) throw new Error('bad action');
+      act = sc.act(s, picked, d, this, rng); // { delta, gains, sick, note, … }
+      d = Math.round(act.delta);
+    }
     const before = s.pt, rb = this.rank(before);
     let after;
     if (s.stuck) {
@@ -206,6 +215,7 @@
     const divs = ra.index - rb.index;
     const breakthrough = divs >= 2;
     const gains = this.abilityGains(s, breakthrough);
+    if (act && act.gains) act.gains.forEach((g, i) => { gains[i] += g; });
     gains.forEach((g, i) => { s.stats[i] += g; });
     let tag = 'TRAINING';
     if (breakthrough) tag = 'BREAKTHROUGH';
@@ -216,12 +226,15 @@
       delta: after - before, pt: after, rank: ra.name, fromRank: rb.name,
       divisionsGained: divs, tierUp: ra.tier > rb.tier, deltas: gains,
     };
+    if (act) ev.act = act;
     s.turn += 1;
     if (sc.afterStep) sc.afterStep(s, ev, this);
     const txt = sc.text(ev, s, this);
     ev.title = txt.title; ev.desc = txt.desc; if (txt.cutin) ev.cutin = txt.cutin;
     s.log.unshift(ev);
     if (s.turn >= this.totalTurns(s)) {
+      // 判定の前に選ぶこと（出願など）があれば pending にして待つ。決まったら submit で判定する
+      if (sc.beforeJudge && sc.beforeJudge(s, this)) return ev;
       ev.final = true;
       this.judge(s, rng);
     } else {
@@ -279,6 +292,14 @@
     };
     s.log.unshift(ev);
     return ev;
+  };
+
+  // beforeJudge で待っていた内容を確定して判定する
+  Engine.prototype.submit = function (s, value, rng) {
+    if (!s.pending || s.pending.source !== 'submit') return null;
+    this.sc.submit(s, value, this); // 不正な内容なら throw
+    s.pending = null;
+    return this.judge(s, rng || Math.random);
   };
 
   // 最終判定。作品ごとに sc.judge が state を書き換え、event を返す
@@ -343,6 +364,7 @@
   };
 
   Engine.prototype.migrate = function (saved) {
+    if (saved && saved.game === this.sc.id && this.sc.upgrade) saved = this.sc.upgrade(saved);
     if (!saved || saved.game !== this.sc.id || saved.rulesVersion !== (this.sc.version || 1)) return null;
     if (!Array.isArray(saved.stats) || saved.stats.length !== 6 || !Array.isArray(saved.log)) return null;
     return saved;

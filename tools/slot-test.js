@@ -13,6 +13,7 @@ function test(name, fn) {
 function autoplay(eng, s, rng, pickChoice) {
   let guard = 0;
   while (!s.ended && guard++ < 300) {
+    if (s.pending && s.pending.source === 'submit') { eng.submit(s, [s.ext.target], rng); continue; }
     if (s.pending) { eng.choose(s, pickChoice ? pickChoice(s) : 0, rng); continue; }
     eng.step(s, rng);
   }
@@ -148,14 +149,92 @@ test('受験：不合格で浪人すると4ターン増え、最大2浪で終わ
   assert.ok(checked > 0, '2浪まで行くケースがある');
 });
 
-test('受験：合格した大学は滑り止めか第一志望のどれか', () => {
+test('受験：第一志望だけに出願すると結果は1校分', () => {
   for (let seed = 1; seed <= 100; seed++) {
     const { s, rng } = fresh(ej, seed, (o) => o[2]);
     autoplay(ej, s, rng, (st) => (st.pending.source === 'judge' ? st.pending.options.length - 1 : 0));
     const last = s.ext.exams[s.ext.exams.length - 1].results;
-    assert.ok(last.length >= 1 && last.length <= 3);
-    assert.ok(last[last.length - 1].first);
+    assert.strictEqual(last.length, 1);
+    assert.ok(last[0].first);
   }
+});
+
+test('受験：方針は毎ターン3枚で、同じターンなら同じ3枚。出ていない方針は選べない', () => {
+  const { s, rng } = fresh(ej, 4);
+  const a = juken.actions(s).map((x) => x.id);
+  assert.strictEqual(new Set(a).size, 3);
+  assert.deepStrictEqual(juken.actions(s).map((x) => x.id), a);
+  assert.ok(!a.includes('past'), '高1で過去問は出ない');
+  const turn = s.turn;
+  assert.throws(() => ej.step(s, rng, 'past'));
+  assert.strictEqual(s.turn, turn);
+});
+
+test('受験：体力は方針どおり増減し、35以上なら体調不良にならない', () => {
+  assert.strictEqual(juken._sickRisk(35), 0);
+  assert.ok(juken._sickRisk(10) > juken._sickRisk(30));
+  for (let seed = 1; seed <= 200; seed++) {
+    const { s, rng } = fresh(ej, seed);
+    const c = juken.actions(s)[1];
+    const ev = ej.step(s, rng, c.id);
+    assert.strictEqual(s.ext.stamina, 80 + c.cost);
+    assert.strictEqual(ev.act.sick, false);
+  }
+});
+
+test('受験：体力が低いまま攻めると、体調不良で偏差値が上がらない', () => {
+  let sick = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const { s, rng } = fresh(ej, seed);
+    s.ext.stamina = 5;
+    const pt = s.pt;
+    const ev = ej.step(s, rng, juken.actions(s)[1].id);
+    if (ev.act.sick) { sick++; assert.strictEqual(ev.tag, 'SICK'); assert.ok(s.pt <= Math.max(pt, s.floorStart + 100)); }
+  }
+  assert.ok(sick > 60, '体調不良 ' + sick);
+});
+
+test('受験：出願は第一志望を含む3校まで。前に受けるほど本命の日の体力が減る', () => {
+  const { s, rng } = fresh(ej, 11, (o) => o[2]);
+  while (!(s.pending && s.pending.source === 'submit')) { if (s.pending) ej.choose(s, 0, rng); else ej.step(s, rng); }
+  assert.strictEqual(ej.step(s, rng), null, '出願前は進まない');
+  assert.throws(() => ej.submit(s, ['aoba'], rng));
+  assert.throws(() => ej.submit(s, ['aoba', 'toto', 'meisei', 'teito'], rng));
+  assert.throws(() => ej.submit(s, ['meisei', 'meisei'], rng));
+  assert.ok(s.pending, '不正な出願では消えない');
+  s.ext.stamina = 60;
+  const days = juken.schoolList(s); const me = days.find((x) => x.first);
+  assert.strictEqual(new Set(days.map((x) => x.day)).size, 5);
+  const before = days.filter((x) => x.day < me.day), alone = juken.examPlan(s, ej, ['meisei'])[0];
+  assert.strictEqual(alone.stamina, 60);
+  if (before.length) assert.ok(juken.examPlan(s, ej, ['meisei', before[0].id]).find((x) => x.first).stamina < 60);
+  ej.submit(s, ['meisei', 'aoba'], rng);
+  assert.strictEqual(s.ext.exams[0].results.length, 2);
+});
+
+test('受験：第一志望より上の大学に受かると「まさかの上位合格」', () => {
+  for (let seed = 1; seed <= 400; seed++) {
+    const { s, rng } = fresh(ej, seed);
+    while (!(s.pending && s.pending.source === 'submit')) { if (s.pending) ej.choose(s, 1, rng); else ej.step(s, rng); }
+    ej.submit(s, ['aoba', 'meisei', 'teito'], rng);
+    const res = s.ext.exams[0].results;
+    if (res.some((x) => x.passed && !x.first)) {
+      assert.ok(s.ended); assert.strictEqual(s.result.key, 'upset');
+      const top = res.filter((x) => x.passed).sort((a, b) => b.star - a.star)[0];
+      assert.ok(s.result.facts[0][1].startsWith(top.name)); return;
+    }
+  }
+  assert.fail('上位合格が出なかった');
+});
+
+test('受験：前の版の途中データを引き継いで最後まで遊べる', () => {
+  const { s, rng } = fresh(ej, 21);
+  const old = JSON.parse(JSON.stringify(s));
+  old.rulesVersion = 1; delete old.ext.stamina; delete old.ext.past; delete old.ext.sick;
+  const m = ej.migrate(old);
+  assert.ok(m && m.ext.stamina === 70);
+  autoplay(ej, m, rng);
+  assert.ok(m.result);
 });
 
 test('セーブ：別の作品や版のデータは読み込まない', () => {
