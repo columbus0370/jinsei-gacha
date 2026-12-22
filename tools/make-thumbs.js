@@ -13,17 +13,17 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = 'img/thumbs';
 const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
 
-// title: 1行ごとに [文字, 'y'(黄) か 'w'(白)] の並び / sub: 下の一言 / box: 年収当てと同じ白い答え枠 / art: 右側の絵文字
+// title: 1行ごとに [文字, 'y'(黄) か 'w'(白)] の並び / sub: 下の一言 / box: 「あなたの年収当てます！」と同じ白い答え枠 / art: 右側の絵文字
 const THUMBS = {
   top: { from: 'og.png' },
-  nenshu: { from: 'ateru/nenshu/og.png' },
+  nenshu: { from: 'ateru/nenshu/og.png' }, // og.png の題名は tools/make-nenshu-og.js で差し替えた
   anaake: { from: 'mini/anaake/og.png' },
   aizuchi: { from: 'mini/aizuchi/og.png' },
   freehand: { from: 'mini/freehand/og.png' }, // node tools/make-freehand-og.js で作る
   hanbun: { from: 'mini/hanbun/og.png' }, // og.png は tools/make-hanbun-og.js で作る
   mebunryo: { from: 'mini/mebunryo/og.png' }, // もとは tools/make-mebunryo-og.js で作る
   smartphone: {
-    bg: '#34C3B5', title: [[['スマホ', 'w']], [['時間', 'y'], ['当て', 'w']]],
+    bg: '#34C3B5', title: [[['スマホ', 'w']], [['依存性', 'y'], ['診断', 'w']]],
     sub: 'あなたの1日は…？', box: ['⏱', '？', '時間'], art: '📱',
   },
   kaishain: {
