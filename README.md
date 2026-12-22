@@ -7,7 +7,7 @@
 | パス | 中身 |
 | --- | --- |
 | `engine/core.js` | 進行・3択・イベント・素質・エンディング判定（画面に依存しない。Nodeでも動く） |
-| `engine/ui.js` | 画面・自動セーブ・図鑑・結果カード画像・X投稿・計測フック |
+| `engine/ui.js` | 画面・自動セーブ・図鑑・結果カード画像・計測フック |
 | `engine/style.css` | 共通の見た目（色は作品ごとに上書き） |
 | `games/<作品>/scenario.js` | 作品の中身（能力値・素質・ステージ・選択肢・イベント・エンディング・称号） |
 | `games/<作品>/rates.js` | 称号の理論上の出現率（自動生成） |
@@ -53,7 +53,7 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 | `index.html` / `about.html` / `privacy.html` / `guidelines.html` | サイトのトップ・運営者情報・プライバシーポリシー・配信ガイドライン |
 | `catalog.js` | サイト内のゲーム一覧（新作はここに1行足す） |
 | `ateru/engine/estimator.js` | 推定エンジン（ベイズ更新＋情報量最大の質問選び。Nodeでも動く） |
-| `ateru/engine/ui.js` / `ateru.css` | 画面・結果画像・X投稿・フィードバック・計測フック |
+| `ateru/engine/ui.js` / `ateru.css` | 画面・結果画像・フィードバック・計測フック |
 | `ateru/<ゲーム>/questions.js` | ゲームの中身（候補の区間・全国の分布・質問と選択肢ごとの平均と幅・出典） |
 | `tools/ateru-sim.js` | 自動プレイで当て精度と平均質問数を確認 |
 | `articles/` | 攻略・解説記事（アドセンス審査と検索の入口） |
@@ -92,6 +92,7 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 | --- | --- |
 | `assets/atelabo-game.css` | 各エンジンの CSS の後に読み込んで、線・影・ボタン・文字をサイトでそろえる（作品ごとの `theme` の色はそのまま） |
 | `assets/atelabo-game.js` | ヘッダー（ロゴ＋ホームへ）・タイトルの絵（`catalog.js` の `thumb`）・種類と目安時間のチップ・結果画面の「ほかのゲーム」カード・フッター |
+| `assets/atelabo-share.js` | 結果のシェアと画像の保存（スマホは共有メニューに画像と文、PCなどは保存して添付する案内）。人生ガチャと当てる系の `ui.js` が使う |
 | `assets/atelabo-home.css` | ホームへ戻るボタン（スロット・ミニゲームでも使う） |
 
 読み込む順番は `catalog.js` → `assets/atelabo-game.js` → 各エンジンの `ui.js`。`atelabo-game.js` が読めなかった時は、各エンジンが今までの素朴な見た目で出す。スロットと相槌タイムカードは作品ごとの世界観を優先して、ホームへ戻るボタンだけ共通にしている。

@@ -23,6 +23,8 @@
   const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
   // ヘッダー・フッター・タイトルの絵・ほかのゲームは assets/atelabo-game.js（トップと同じ見た目）。読めなかった時は素朴な形で出す
   const AG = window.AtelaboGame;
+  // 結果のシェアと画像の保存は assets/atelabo-share.js（当てる系・人生ガチャ共通）
+  const SH = window.AtelaboShare;
   const head = AG ? AG.head(ROOT, def.id) : '<header class="site-head"><a class="logo" href="' + ROOT + '">' + esc(def.site) + '</a><a href="' + ROOT + '?ref=' + esc(def.id) + '_head#games" class="atelabo-home">🏠 ホームへ</a></header>';
   const foot = AG ? AG.foot(ROOT) : '<footer class="site-foot"><a href="' + ROOT + 'about.html">運営者情報</a><a href="' + ROOT + 'privacy.html">プライバシーポリシー</a><a href="' + ROOT + 'guidelines.html">配信・動画での利用</a><a href="' + ROOT + 'articles/">読みもの</a><br>© ' + esc(def.site) + '</footer>';
   // 数値の見せ方はゲームごとに questions.js の format / formatShift / words で変えられる（既定は時間）
@@ -44,7 +46,7 @@
       '<p class="tagline">' + esc(def.tagline) + '</p>' +
       '<p class="desc">' + esc(def.description) + '</p>' +
       '<button class="btn btn-primary" id="start">推理をはじめる</button>' +
-      '<p class="note">回答はこの端末の中だけで使い、保存・送信しません。</p>' +
+      '<p class="note">質問への回答はこの端末の中だけで使い、送信しません。</p>' +
       '</div>' +
       '<div class="ad-slot" id="ad-start"></div>' +
       foot;
@@ -116,8 +118,8 @@
       }).join('') + '</ol></div>' : '') +
 
       '<img class="card-preview" id="card" alt="結果画像">' +
-      '<button class="btn btn-x" id="share">𝕏 で結果をポストする</button>' +
-      '<button class="btn btn-sub" id="dl">結果画像を保存</button>' +
+      '<button class="btn btn-share" id="share">' + (SH ? SH.icon : '') + '結果をシェア！</button>' +
+      '<button class="btn btn-sub" id="dl">画像を保存</button>' +
       (def.notice ? '<p class="note">' + esc(def.notice) + '</p>' : '') +
       (pr ? '<div class="panel pr"><span class="pr-label">PR</span><a href="' + esc(pr.url) + '" target="_blank" rel="sponsored noopener" id="pr-link">' + esc(pr.text) + '</a></div>' : '') +
       '<div class="ad-slot" id="ad-result"></div>' +
@@ -143,12 +145,18 @@
     });
     const dataUrl = drawCard(r);
     document.getElementById('card').src = dataUrl;
-    document.getElementById('share').onclick = () => {
-      const url = location.origin + location.pathname + '?ref=x_share';
-      track('share', { bin: r.bin });
-      window.open('https://x.com/intent/post?text=' + encodeURIComponent(def.shareText(r)) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
-    };
-    document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.href = dataUrl; a.download = 'ateru-' + def.id + '.png'; a.click(); track('download'); };
+    const shareText = def.shareText(r);
+    const shareUrl = location.origin + location.pathname + '?ref=x_share';
+    const onShare = () => track('share', { bin: r.bin });
+    if (SH) {
+      SH.bind({
+        share: document.getElementById('share'), save: document.getElementById('dl'), dataUrl: dataUrl, fileName: 'ateru-' + def.id + '.png',
+        text: shareText, url: shareUrl, onShare: onShare, onSave: () => track('download'),
+      });
+    } else { // atelabo-share.js が読めなかった時は、Xの投稿画面だけ開く（画像は長押しで保存できる）
+      document.getElementById('dl').remove();
+      document.getElementById('share').onclick = () => { onShare(); window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText + '\n' + shareUrl), '_blank', 'noopener'); };
+    }
     if (pr) document.getElementById('pr-link').onclick = () => track('pr_click', { bin: r.bin });
     document.getElementById('again').onclick = () => { est.reset(); track('start', { replay: 1 }); showQuestion(); };
     window.scrollTo(0, 0);

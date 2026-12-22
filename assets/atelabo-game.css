@@ -119,6 +119,8 @@ details.log { border-radius: 16px; }
   text-shadow: 2px 0 var(--al-ink), -2px 0 var(--al-ink), 0 2px var(--al-ink), 0 -2px var(--al-ink),
     1.5px 1.5px var(--al-ink), -1.5px 1.5px var(--al-ink), 1.5px -1.5px var(--al-ink), -1.5px -1.5px var(--al-ink), 0 4px 0 var(--al-ink); }
 .al-sec span { color: #fff; }
+/* 人生ガチャの結果画面は .ending h2 の色・大きさが勝って見出しがつぶれるので、戻す */
+.ending .al-sec { margin: 0 0 14px; font-size: 22px; color: var(--al-sun); }
 .al-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .al-card { display: flex; flex-direction: column; background: #fff; border: 2.5px solid var(--al-ink); border-radius: 16px; box-shadow: var(--al-pop-s); overflow: hidden; text-decoration: none; color: var(--al-ink); transition: transform .15s ease-out, box-shadow .15s ease-out; }
 .al-card:active { transform: translateY(2px); box-shadow: var(--al-press); }
