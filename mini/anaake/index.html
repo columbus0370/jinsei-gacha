@@ -139,6 +139,7 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 @media (hover:hover){#home .homeBtns button:hover{background:#FBF8EE}#home .homeBtns button.primary:hover{background:#ffe066}}
 @media (prefers-reduced-motion:reduce){#home .homeBtns button{transition:none}}
 </style>
+<script src="../../assets/analytics.js"></script>
 </head>
 <body>
 <div id="app">
@@ -1011,12 +1012,15 @@ function unfoldAndJudge() {
   $('msg').textContent = '広げています…';
   step();
 }
+// 計測（assets/analytics.js）。難問100は1問ごと、今日のセット・練習は4問で1回と数える
+function track(name) { if (window.AtelaboTrack) window.AtelaboTrack(name, { mode: MODE === 'hard' ? 'hard' : SEED ? 'practice' : 'daily' }); }
 function judge(holes) {
   var pz = PZ(), p = P();
   ui.busy = false;
   if (holes === pz.target) {
     p.done = true; p.folds = foldsOf(p).length; p.star = p.folds === pz.min;
     syncTimer(); save();
+    if (MODE === 'hard' || S.pz.every(function (q) { return q.done; })) track('finish');
     ui.review = null;
     renderCleared();
     showClear();
@@ -1059,6 +1063,7 @@ function openStage(i) {
   var pz = HARDSET[i];
   if (pz.verified === undefined) { var t0 = Date.now(); pz.verified = verifyPuzzle(pz); pz.verifyMs = Date.now() - t0; }
   if (!pz.verified) { toast('この問題を確認できませんでした'); return; }
+  if (!S.pz[i].done && !S.pz[i].moves.length && !S.pz[i].time) track('start'); // 途中からの再開は数えない
   S.cur = i; S.started = true; save(); startPuzzle();
 }
 function goStages() {
@@ -1129,6 +1134,7 @@ function renderHome() {
 }
 $('btnStart').addEventListener('click', function () {
   if (S.pz.every(function (p) { return p.done; })) { showResult(); return; }
+  if (!S.started) track('start'); // 「続きから」は数えない
   S.started = true; save(); startPuzzle();
 });
 $('btnHowto').addEventListener('click', function () { openRules(0); });
@@ -1308,7 +1314,7 @@ function shareResult() {
     navigator.share(data).catch(function (e) { if (e.name !== 'AbortError') openShareSheet(); });
   } else openShareSheet();
 }
-$('btnShare').addEventListener('click', function () { try { shareResult(); } catch (e) { openShareSheet(); } });
+$('btnShare').addEventListener('click', function () { track('share'); try { shareResult(); } catch (e) { openShareSheet(); } });
 $('shClose').addEventListener('click', function () { $('ovShare').classList.remove('show'); });
 $('shSave').addEventListener('click', function () { $('btnSaveImg').click(); });
 $('shX').addEventListener('click', function () {

@@ -59,6 +59,7 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink
 #step{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px}#step p{font-weight:800;margin-bottom:10px}#step[hidden]{display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
+<script src="../../assets/analytics.js"></script>
 </head>
 <body>
 <div id="app">
@@ -104,6 +105,7 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink
 {
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
 const $ = id => document.getElementById(id);
+const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
 
@@ -423,6 +425,7 @@ const reveal = () => {
 $('next').onclick = () => { if (!S.done) return; if (++G.i < 3) ask(); else finish(); };
 
 const finish = () => {
+  track('finish');
   const avg = Math.round(G.cuts.reduce((s, c) => s + Math.min(49.9, c.err + c.hits), 0) / 3 * 10) / 10, hits = G.cuts.reduce((s, c) => s + c.hits, 0), [pre, rank] = naming(avg, G), old = store.get('best2'), isBest = old == null || avg < old;
   if (isBest) store.set('best2', avg); bestLine();
   const bi = G.cuts.reduce((m, c, i) => c.err < G.cuts[m].err ? i : m, 0), bc = G.cuts[bi], hi = fx(50 + bc.err), lo = fx(50 - bc.err);
@@ -463,11 +466,12 @@ const guide = () => {
   $('step').hidden = false; $('step').scrollIntoView({ block: 'nearest' });
 };
 $('share').onclick = () => {
+  track('share');
   const data = { files: [G.file], text: $('shareText').textContent };
   if ((IOS || /Android/.test(UA)) && navigator.share && navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(e => { if (e.name !== 'AbortError') guide(); }); else guide();
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('shareText').textContent); $('copy').textContent = 'コピーしました'; } catch { const r = document.createRange(); r.selectNodeContents($('shareText')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copy').textContent = '選択しました'; } };
-$('start').onclick = $('again').onclick = begin; $('toHome').onclick = () => show('home');
+$('start').onclick = () => { track('start'); begin(); }; $('again').onclick = () => { track('start', { replay: 1 }); begin(); }; $('toHome').onclick = () => show('home');
 const sizer = new ResizeObserver(paint); sizer.observe($('hero')); sizer.observe($('cv'));
 if (document.fonts) document.fonts.load(`900 16px ${FONT}`, REACT.map(r => r[2] + r[4]).join('')).then(paint, () => {});
 if (window.AtelaboGame) $('others').innerHTML = AtelaboGame.others('../../', 'hanbun', 'hanbun_result');
