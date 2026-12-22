@@ -20,6 +20,7 @@ const THUMBS = {
   anaake: { from: 'mini/anaake/og.png' },
   aizuchi: { from: 'mini/aizuchi/og.png' },
   freehand: { from: 'mini/freehand/og.png' }, // node tools/make-freehand-og.js で作る
+  mebunryo: { from: 'mini/mebunryo/og.png' }, // もとは tools/make-mebunryo-og.js で作る
   smartphone: {
     bg: '#34C3B5', title: [[['スマホ', 'w']], [['時間', 'y'], ['当て', 'w']]],
     sub: 'あなたの1日は…？', box: ['⏱', '？', '時間'], art: '📱',
