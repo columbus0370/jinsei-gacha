@@ -99,6 +99,8 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .stGrid button.done{background:#E6EAF8}
 .stGrid button.next{background:var(--al-sun)}
 .stGrid button.lock{border-style:dashed;border-color:#A9A28F;color:#7A7468;background:transparent;box-shadow:none;cursor:default}
+/* 遊び方を開くと時計が止まるので、その間は問題を隠す（止めたまま考えられると、タイムの競争が不公平になる） */
+body:has(#ovRules.show) #play{visibility:hidden}
 /* 全国ランキング（部品の見た目は相槌タイムカードとそろえる） */
 .online{text-align:left}
 .online .in{display:grid;grid-template-columns:1fr auto;gap:8px}
