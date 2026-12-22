@@ -86,12 +86,13 @@ button.primary:disabled{background:#8d93ad;border-color:#8d93ad;opacity:.6}
 table.times{width:100%;border-collapse:collapse;font-size:14px}
 table.times td{padding:4px 6px;border-bottom:1px solid #e3d9c7}
 table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.share{background:#fffaf1;border:1.5px dashed #cfc5b3;border-radius:10px;padding:8px 10px;font-size:14px;user-select:text;-webkit-user-select:text}
+.share{white-space:pre-line;overflow-wrap:anywhere;background:#fffaf1;border:1.5px dashed #cfc5b3;border-radius:10px;padding:8px 10px;font-size:14px;user-select:text;-webkit-user-select:text}
 .resBtns{display:flex;flex-direction:column;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .resBtns .row{display:flex;gap:8px}.resBtns .row button{flex:1}
-#ovSave h2,#ovSave p{text-align:center}
+#ovSave h2,#ovSave p,#ovShare h2,#ovShare p{text-align:center}
 /* 長押しメニュー（写真に追加）を出すため、全体で切っている touch-callout をこの画像だけ戻す */
-#saveImg{display:block;margin:10px auto 0;max-width:100%;max-height:56vh;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto}
+#saveImg,#shareImg{display:block;margin:10px auto 0;max-width:100%;max-height:56vh;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto}
+#shareImg{max-height:38vh}
 .toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:.92}
 #stages{min-height:0}
@@ -193,12 +194,18 @@ table.times td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     <table class="times" id="timesTable"></table>
     <div class="share" id="shareText"></div>
     <div class="resBtns">
-      <button class="primary" id="btnCopy">シェア文をコピー</button>
+      <button class="primary" id="btnShare">結果をシェア！</button>
       <div class="row"><button id="btnSaveImg">画像を保存</button><button id="btnResHome">ホームへ</button></div>
     </div>
   </section>
   <div class="overlay" id="ovRules"><div class="sheet" id="rulesSheet"></div></div>
   <div class="overlay" id="ovClear"><div class="sheet" id="clearSheet"></div></div>
+  <div class="overlay" id="ovShare"><div class="sheet"><h2>結果をシェア</h2>
+    <p>先に画像を保存して、投稿に添付してください。<br>文とリンクは入力済みで開きます。</p>
+    <img id="shareImg" alt="クリア時間入りの結果画像">
+    <div class="btns"><button id="shSave">① 画像を保存</button></div>
+    <div class="btns"><button class="primary" id="shX">② Xに投稿</button><button class="primary" id="shLine">② LINEで送る</button></div>
+    <div class="btns"><button id="shCopy">文とリンクをコピー</button><button id="shClose">閉じる</button></div></div></div>
   <div class="overlay" id="ovSave"><div class="sheet"><h2>画像を長押しして保存</h2>
     <p>メニューの「写真に追加」や「画像をダウンロード」を選んでください。<br>メニューが出ないときは、SafariやChromeで開き直してください。</p>
     <img id="saveImg" alt="今日の作品"><div class="btns"><button id="saveClose">閉じる</button></div></div></div>
@@ -559,8 +566,8 @@ function toast(t) {
     return;
   }
   if (S.screen === 'result') {
-    var bc = $('btnCopy'); bc.textContent = t; clearTimeout(toast._r);
-    toast._r = setTimeout(function () { bc.textContent = 'シェア文をコピー'; }, 1800); return;
+    var bc = $('btnShare'); bc.textContent = t; clearTimeout(toast._r);
+    toast._r = setTimeout(function () { bc.textContent = '結果をシェア！'; }, 1800); return;
   }
   var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { e.classList.remove('show'); }, 1800); }
 function show(screen) {
@@ -1216,6 +1223,8 @@ function shareText() {
   var T = totals();
   return '穴あけ折り紙 ' + (SEED ? '練習:' + SEED : DATE) + ' ⏱' + fmt(T.time) + ' 折り' + T.folds + '回 ★' + T.stars + '/' + SET.length + ' ヒント' + T.hints;
 }
+function shareUrl() { return location.origin + location.pathname + '?' + (SEED ? 'seed=' + encodeURIComponent(SEED) + '&' : '') + 'ref=share'; }
+function shareMessage() { return shareText() + '\n' + shareUrl(); }
 function showResult() {
   show('result');
   var tb = $('timesTable'); tb.innerHTML = '';
@@ -1226,7 +1235,7 @@ function showResult() {
   });
   var T = totals(), tr2 = document.createElement('tr');
   tr2.innerHTML = '<td><b>合計</b></td><td>★' + T.stars + '/' + SET.length + '</td><td><b>' + fmt(T.time) + '</b></td>'; tb.appendChild(tr2);
-  $('shareText').textContent = shareText();
+  $('shareText').textContent = shareMessage();
   drawCard();
 }
 function drawCard() {
@@ -1280,14 +1289,35 @@ function shareCanvas() {
   return cv;
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-$('btnCopy').addEventListener('click', function () {
-  var t = shareText();
+// 結果のシェア。スマホは共有メニューに画像と文（リンク入り）を渡す。
+// リンクを url で別に渡すと画像か文が落ちるアプリがあるため、文の中に入れる。使えない環境では投稿用のシートを出す
+function openShareSheet() { $('shareImg').src = shareCanvas().toDataURL('image/png'); $('ovShare').classList.add('show'); }
+function shareResult() {
+  var mobile = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var data = { files: [cardFile()], text: shareMessage() };
+  if (mobile && navigator.share && navigator.canShare && navigator.canShare(data)) {
+    navigator.share(data).catch(function (e) { if (e.name !== 'AbortError') openShareSheet(); });
+  } else openShareSheet();
+}
+$('btnShare').addEventListener('click', function () { try { shareResult(); } catch (e) { openShareSheet(); } });
+$('shClose').addEventListener('click', function () { $('ovShare').classList.remove('show'); });
+$('shSave').addEventListener('click', function () { $('btnSaveImg').click(); });
+$('shX').addEventListener('click', function () {
+  window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(shareUrl()), '_blank', 'noopener');
+});
+$('shLine').addEventListener('click', function () { window.open('https://line.me/R/share?text=' + encodeURIComponent(shareMessage()), '_blank', 'noopener'); });
+function copyNote(t) {
+  var b = $('shCopy'); b.textContent = t; clearTimeout(copyNote._t);
+  copyNote._t = setTimeout(function () { b.textContent = '文とリンクをコピー'; }, 2000);
+}
+$('shCopy').addEventListener('click', function () {
+  var t = shareMessage();
   var fallback = function () {
-    try { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('コピーしました'); }
-    catch (e) { toast('コピーできませんでした。上の文を長押しでコピーしてください'); }
+    var ok = false;
+    try { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
+    copyNote(ok ? 'コピーしました' : 'コピーできませんでした');
   };
-  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('コピーしました'); }, fallback); else fallback(); }
-  catch (e) { fallback(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { copyNote('コピーしました'); }, fallback); else fallback();
 });
 // 画像の保存。iPhone は <a download> だと写真に入らず、アプリ内ブラウザでは無反応になるため、端末ごとに方法を変える
 //   iPhone/iPad: 共有シート（「画像を保存」で写真に入る） / PC・Android: ダウンロード / どちらも使えない所: 画像を出して長押し
@@ -1299,7 +1329,8 @@ function cardFile() {
 }
 function saveNote(t) {
   var b = $('btnSaveImg'); b.textContent = t; clearTimeout(saveNote._t);
-  saveNote._t = setTimeout(function () { b.textContent = '画像を保存'; }, 2000);
+  $('shSave').textContent = t;
+  saveNote._t = setTimeout(function () { b.textContent = '画像を保存'; $('shSave').textContent = '① 画像を保存'; }, 2000);
 }
 function openSaveSheet() { $('saveImg').src = shareCanvas().toDataURL('image/png'); $('ovSave').classList.add('show'); }
 function saveCard() {
