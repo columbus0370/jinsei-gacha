@@ -45,6 +45,7 @@ const html = `<!DOCTYPE html>
 <meta property="og:image" content="https://atelabo.com/${gamePath.slice(3)}og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../ateru/engine/ateru.css">
+<script src="../assets/analytics.js"></script>
 </head>
 <body>
 <main class="app page">

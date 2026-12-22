@@ -36,6 +36,12 @@ GitHub Pages（Settings → Pages → Branch: main / root）。独自ドメイ�
 
 `engine/ui.js` の `track()` が、ページにアクセス解析（GA4 の gtag か GoatCounter）が入っていれば start / turn / reveal / fire / ending / share / download を送る。流入元は URL の `?ref=` で見分ける（X投稿ボタン経由は `?ref=x_share`）。
 
+Google アナリティクス4は `assets/analytics.js` が全ページで読み込む（ミニゲームは `AtelaboTrack()` で start / finish / share を送る）。
+
+1. GA4 で測定ID（`G-…`）を作り、`assets/analytics.js` 先頭の `ID` に入れて公開する（空のあいだと atelabo.com 以外では何も送らない）。GA4 の「カスタム定義」に、イベント単位で `game`・`ref`・`replay`・`mode` を登録するとゲーム別に見られる。
+2. 結果シェアからの流入は、参照元 `share` / `x_share`、メディア `social`、キャンペーン `result_share`、手動広告コンテンツ＝ゲームのid で出る。
+3. 新しいページは `</head>` の前に `<script src="（assetsまでの相対パス）/analytics.js"></script>` を `defer` なしで足す。送る内容を増やしたら `privacy.html` も直す。
+
 ---
 
 # アテラボ（当てる系の診断ゲーム）

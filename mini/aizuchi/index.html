@@ -202,6 +202,7 @@ button:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
 .sitehome{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft);padding:4px}
 </style>
 <link rel="stylesheet" href="../../assets/atelabo-home.css">
+<script src="../../assets/analytics.js"></script>
 </head>
 <body>
 <main id="app">
@@ -955,9 +956,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
   }
   function clearBtnMarks() { A.ORDER.forEach(t => btns[t].classList.remove('right', 'wrong')); }
 
+  function track(name, params) { if (window.AtelaboTrack) window.AtelaboTrack(name, params); } /* 計測(assets/analytics.js) */
+
   /* --- 進行 --- */
-  function start(mode) {
+  function start(mode, replay) {
     mode = mode === 'endless' ? 'endless' : 'normal';
+    track('start', replay ? { mode: mode, replay: 1 } : { mode: mode });
     lastMode = mode;
     olStart(mode);
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
@@ -1110,6 +1114,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
   function finish() {
     cancelAnimationFrame(rafId); bgmStop();
     const st = G.st, endless = G.mode === 'endless';
+    track('finish', { mode: G.mode });
     const r = endless ? A.endlessRank(G.E.heard) : A.rank(st.clock);
     let pos, bestText, rows;
     if (endless) {
@@ -1236,7 +1241,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Aizuchi;
 
   $('btnStart').addEventListener('click', () => start('normal'));
   $('btnEndless').addEventListener('click', () => start('endless'));
-  $('btnRetry').addEventListener('click', () => start(lastMode));
+  $('btnRetry').addEventListener('click', () => start(lastMode, true));
   $('btnSnd').addEventListener('click', e => {
     wakeAudio(); soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '音 ON' : '音 OFF';
     e.currentTarget.setAttribute('aria-pressed', String(soundOn));

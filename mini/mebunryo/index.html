@@ -61,6 +61,7 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tip{margin:0;font-size:13px;font-weight:800;text-align:center}
 </style>
+<script src="../../assets/analytics.js"></script>
 </head>
 <body>
 <main id="stage">
@@ -93,6 +94,7 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink
 <script>
 {
 const $ = (id) => document.getElementById(id);
+const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
 const INK = '#22264B', FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
 
 /* ---------- お題 ----------
@@ -491,6 +493,7 @@ function count(now) {
   $('next').textContent = n < 2 ? '次のお題' : '結果を見る'; show('next', true); $('next').focus({ preventScroll: true });
 }
 async function end() {
+  track('finish');
   mode = 'wait';
   const avg = log.reduce((a, r) => a + r.err, 0) / 3, { head, tail, note: word } = titleOf(log), rank = head + tail, p = Math.round(avg);
   let best = null; try { const b = localStorage.getItem('mebunryo-best'); best = b === null ? null : +b; if (best === null || p < best) localStorage.setItem('mebunryo-best', p); } catch (e) {}
@@ -574,8 +577,8 @@ addEventListener('keydown', (e) => { if (e.code === 'Space' && e.repeat) e.preve
 addEventListener('keyup', (e) => { if (e.code === 'Space' && down) { e.preventDefault(); release(); } });
 addEventListener('blur', release);
 document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
-$('share').addEventListener('click', share);
-$('go').addEventListener('click', start); $('again').addEventListener('click', start);
+$('share').addEventListener('click', () => { track('share'); share(); });
+$('go').addEventListener('click', () => { track('start'); start(); }); $('again').addEventListener('click', () => { track('start', { replay: 1 }); start(); });
 $('next').addEventListener('click', () => { if (mode !== 'reveal') return; if (n < 2) { n++; ask(); } else end(); });
 $('snd').addEventListener('click', (e) => { sndOn = !sndOn; e.currentTarget.textContent = sndOn ? '音 オン' : '音 オフ'; e.currentTarget.setAttribute('aria-pressed', sndOn); e.currentTarget.blur(); });
 $('copy').addEventListener('click', async () => {

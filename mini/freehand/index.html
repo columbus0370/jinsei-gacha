@@ -104,6 +104,7 @@ dialog .row{margin-top:10px}
   #home>*{grid-column:2}#home .atelabo-home-row{grid-row:1;justify-content:flex-end}#home h1{grid-row:2}#home .lead{grid-row:3}#tally{grid-row:4}#start{grid-row:5}#tobook{grid-row:6}#map{grid-column:1;grid-row:1/8;height:calc(100dvh - 48px)}
 }
 </style>
+<script src="../../assets/analytics.js"></script>
 </head>
 <body>
 
@@ -163,6 +164,7 @@ dialog .row{margin-top:10px}
 <script>
 {
 const $ = (id) => document.getElementById(id);
+const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
 const LIMIT = 30, INK = '#22264B', RED = '#E5402F', KEY = 'freehand-pref-v1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RANKS = [[98, '伊能忠敬の生まれ変わり'], [90, '国土地理院の関係者'], [80, '歩く地図帳'], [70, '地元の人も納得'], [55, 'だいたい合ってる'], [35, '雰囲気だけは県'], [18, '県境あらそい中'], [1, '未知の島を発見'], [0, '県、消滅']];
@@ -232,7 +234,8 @@ $('undo').addEventListener('click', () => { if (live && !cur) { strokes.pop(); p
 $('clear').addEventListener('click', () => { if (live && !cur) { strokes = []; paint(); } });
 $('done').addEventListener('click', () => finish());
 
-function begin(p, spin) {
+function begin(p, spin, replay) {
+  track('start', replay ? { replay: 1 } : {});
   pref = p; strokes = []; cur = null; live = false; clearTimeout(wait); cancelAnimationFrame(raf);
   show('play'); W = fit(pad); paint();
   $('play').classList.remove('hurry'); $('left').style.transform = 'none'; $('sec').textContent = LIMIT;
@@ -259,6 +262,7 @@ function clock(t) {
 /* ---------- 結果 ---------- */
 function finish() {
   if (!live) return;
+  track('finish');
   live = false; cur = null; cancelAnimationFrame(raf);
   const used = strokes.filter((s) => s.length > 1), r = Logic.judge(used, pref, PREFS), score = r ? r.score : 0;
   last = { pref: pref, strokes: used, r: r, score: score, title: titleOf(score) };
@@ -341,9 +345,9 @@ function overlay(c, X, Y, w, l, e) {
   area(l.r.polys); c.save(); c.globalAlpha = .16; c.fillStyle = RED; c.fill(); c.restore();
   l.strokes.forEach((s) => line(c, s.map(to), w * .015, RED));
 }
-$('next').addEventListener('click', () => begin(draw47(), true));
+$('next').addEventListener('click', () => begin(draw47(), true, true));
 $('start').addEventListener('click', () => begin(draw47(), true));
-$('again').addEventListener('click', () => begin(last.pref, false));
+$('again').addEventListener('click', () => begin(last.pref, false, true));
 $('back').addEventListener('click', home);
 
 /* ---------- シェア ---------- */
@@ -414,9 +418,9 @@ async function send(k) {
   if ($('got').open) $('got').close();
   if (!$('dlg').open) $('dlg').showModal();
 }
-$('share').addEventListener('click', () => send(last.kit));
-$('bshare').addEventListener('click', () => send(book.kit));
-$('gshare').addEventListener('click', () => send(got.kit));
+$('share').addEventListener('click', () => { track('share', { content_type: 'result' }); send(last.kit); });
+$('bshare').addEventListener('click', () => { track('share', { content_type: 'map' }); send(book.kit); });
+$('gshare').addEventListener('click', () => { track('share', { content_type: 'title' }); send(got.kit); });
 $('close').addEventListener('click', () => $('dlg').close());
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(now.text); $('copy').textContent = 'コピーした'; } catch (e) { $('copy').textContent = 'コピー不可'; } });
 // 画像の保存。iPhone は共有シートから写真に入れる。アプリ内ブラウザは長押し。PC・Android はダウンロード
