@@ -1,8 +1,9 @@
 // SNSで共有したときのサムネイル画像（og.png、1200x630）を作る
 // 使い方: node tools/make-og.js          → 全部書き出す
 //         node tools/make-og.js nenshu   → 指定したものだけ
-// 人生ガチャの games/*/og.png と、トップ・年収当て・穴あけ・相槌の og.png は
-// TAKATOが用意したイラスト版を使っているので、ここでは作らない（上書きしないこと）
+// 人生ガチャの games/*/og.png と、トップ・あなたの年収当てます！・穴あけ・相槌の og.png は
+// TAKATOが用意したイラスト版を使っているので、ここでは作らない（上書きしないこと。
+// あなたの年収当てます！は、題名の文字だけ tools/make-nenshu-og.js で差し替えている）
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
@@ -24,8 +25,8 @@ const PAGES = {
   },
   smartphone: {
     out: 'ateru/smartphone/og.png', accent: '#3d7bff', bg: '#f3f7ff', ink: '#14213d',
-    badge: 'アテラボ｜当てるシリーズ', title: ['スマホ', '使用時間当て'],
-    tagline: '習慣の質問だけで、\n1日のスマホ時間を当てます。', sub: '使用時間そのものは聞きません・約2分', art: '📱',
+    badge: 'アテラボ｜当てるシリーズ', title: ['スマホ', '依存性診断'],
+    tagline: '習慣の質問だけで、\n1日のスマホ使用時間を推定。', sub: '使用時間そのものは聞きません・約2分', art: '📱',
   },
 };
 

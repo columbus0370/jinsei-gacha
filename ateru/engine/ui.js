@@ -42,7 +42,7 @@
       (AG ? AG.hero(ROOT, def.id) : '') +
       '<span class="badge">' + esc(def.site) + '</span>' +
       '<div class="scope">🔍</div>' +
-      '<h1>' + esc(def.title) + '</h1>' +
+      '<h1>' + (def.titleParts || [def.title]).map((t) => '<span style="display:inline-block">' + esc(t) + '</span>').join('') + '</h1>' +
       '<p class="tagline">' + esc(def.tagline) + '</p>' +
       '<p class="desc">' + esc(def.description) + '</p>' +
       '<button class="btn btn-primary" id="start">推理をはじめる</button>' +
