@@ -239,6 +239,8 @@
       this.judge(s, rng);
     } else {
       this.queueChoice(s);
+      // 突発イベントなど。sc.surprise が pending を入れることがある
+      if (!s.pending && sc.surprise) sc.surprise(s, this, rng);
     }
     return ev;
   };
@@ -282,14 +284,16 @@
     } else if (o.risk) {
       note = o.risk.success || note;
     }
+    const ptBefore = s.pt;
     gains.forEach((g, i) => { s.stats[i] += g; });
     if (o.effect && this.sc.effect) this.sc.effect(s, o.effect, this, failed);
     s.choicesDone[p.key] = { index: index, label: o.label, failed: failed };
     s.pending = null;
     const ev = {
       kind: 'choice', tag: 'YEAR CHOICE', rare: false, turn: s.turn, label: p.title,
-      title: o.label, desc: note, deltas: gains, pt: s.pt, rank: this.rank(s.pt).name, failed: failed,
+      title: o.label, desc: note, deltas: gains, pt: s.pt, rank: this.rank(s.pt).name, failed: failed, delta: s.pt - ptBefore,
     };
+    if (this.sc.afterChoice) this.sc.afterChoice(s, ev, p, this);
     s.log.unshift(ev);
     return ev;
   };

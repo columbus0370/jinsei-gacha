@@ -261,7 +261,7 @@
     if (!show) return;
     $('actions').innerHTML = sc.actions(state, eng).map((a, i) =>
       '<button class="action a' + i + '" data-id="' + esc(a.id) + '"><b><i>' + a.icon + '</i>' + esc(a.label) + '</b><small>' + esc(a.text) + '</small>' +
-      '<span class="cost ' + (a.cost < 0 ? 'minus' : 'plus') + '">体力' + (a.cost < 0 ? '−' + -a.cost : '+' + a.cost) + '</span>' +
+      (a.cost != null ? '<span class="cost ' + (a.cost < 0 ? 'minus' : 'plus') + '">体力' + (a.cost < 0 ? '−' + -a.cost : '+' + a.cost) + '</span>' : a.tag ? '<span class="cost tagline">' + esc(a.tag) + '</span>' : '') +
       (a.risk ? '<em>体調不良 ' + a.risk + '%</em>' : '') + '</button>').join('');
     $('actions').querySelectorAll('.action').forEach((b) => { b.onclick = () => spin(b.dataset.id); });
   }
@@ -392,7 +392,9 @@
     if (p.source === 'submit') { openApply(p); return; }
     $('choice-content').innerHTML = '<span class="eyebrow">' + esc(p.kicker) + '</span><h2 id="choice-title">' + esc(p.title) + '</h2><p>' + esc(p.text) + '</p>' +
       '<div class="options">' + p.options.map((o, i) => '<button class="option" data-i="' + i + '"><strong>' + esc(o.label) + '</strong><span>' + esc(o.text) + '</span></button>').join('') + '</div>' +
-      (p.source === 'choice' ? '<small class="choice-note">' + esc(sc.choiceNote || '') + '</small>' : '');
+      (p.source === 'choice' ? '<small class="choice-note">' + esc(p.note || sc.choiceNote || '') + '</small>' : '');
+    $('choice').classList.toggle('surprise', !!p.surprise);
+    if (p.surprise) Audio.play('jump');
     $('choice').showModal();
     $('choice').querySelectorAll('.option').forEach((b) => {
       b.onclick = () => {
@@ -436,6 +438,7 @@
       };
     };
     draw();
+    $('choice').classList.remove('surprise');
     $('choice').showModal();
   }
 
