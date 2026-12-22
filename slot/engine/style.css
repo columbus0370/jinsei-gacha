@@ -302,3 +302,12 @@ dialog[data-view="reveal"] .close { display: none; }
 .apply small { display: block; font-size: 11px; color: var(--muted); }
 .apply .day { font-size: 10px; text-align: center; } .apply .day b { font-size: 18px; }
 .apply-rate { text-align: right; } .apply-rate b { font-size: 18px; color: var(--gold); } .apply-rate.off { font-size: 12px; font-weight: 700; }
+
+/* 突発イベント */
+.cost.tagline { color: var(--gold); }
+#choice.surprise { border-color: #fff; box-shadow: 0 0 0 5px #ffcf33, 0 0 50px #ff5f3d; }
+#choice.surprise::before { content: ''; display: block; height: 12px; margin: -22px -18px 12px; background: repeating-linear-gradient(-45deg, #ffcf33 0 12px, #1b0a0a 12px 24px); }
+#choice.surprise .eyebrow { color: #ffcf33; font-size: 13px; }
+#choice.surprise[open] { animation: shake .4s; }
+@keyframes shake { 20% { transform: translateX(-7px) rotate(-1deg); } 40% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+.lite #choice.surprise[open] { animation: none; }

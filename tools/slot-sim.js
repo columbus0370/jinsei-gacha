@@ -23,7 +23,7 @@ function play(rng, pickSetup, retry, strat) {
       eng.choose(s, idx, rng);
       continue;
     }
-    eng.step(s, rng, sc.actions ? (strat || STRATS.random).act(s, sc.actions(s, eng), rng) : undefined);
+    eng.step(s, rng, sc.actions && s.phase === 'main' ? (strat || STRATS.random).act(s, sc.actions(s, eng), rng) : undefined);
   }
   if (!s.ended) throw new Error('did not finish');
   return s;
@@ -62,6 +62,24 @@ function show(title, m, n) {
 
 const rng = seeded(12345);
 if (sc.id === 'owarai') {
+  // 遊び方ごとの差。safe=イベントは堅実、bold=賭ける
+  const ev = { bold: () => 0, safe: () => 1, rnd: (r) => Math.floor(r() * 2) };
+  const plays = {
+    '適当に選ぶ': [(s, r) => Math.floor(r() * 3), ev.rnd], '人気だけ': [() => 0, ev.rnd], '芸だけ': [() => 1, ev.safe], '勝負だけ': [() => 2, ev.bold],
+    '人気＋賭け': [() => 0, ev.bold], '前半は芸・後半は人気': [(s) => (s.turn < 8 ? 1 : 0), ev.bold],
+  };
+  Object.keys(plays).forEach((k) => {
+    const [act, pick] = plays[k];
+    let su = 0, bz = 0; const fin = [];
+    for (let i = 0; i < N; i++) {
+      const s = eng.create(rng); eng.applySetup(s, eng.setupOptions(s, rng)[0]);
+      while (!s.ended) { if (s.pending) eng.choose(s, pick(rng), rng); else eng.step(s, rng, s.phase === 'main' ? sc.actions(s)[act(s, rng)].id : undefined); }
+      su += (s.ext.surprises || []).length; bz += s.log.filter((e) => e.tag === 'BREAKTHROUGH').length;
+      if (s.ext.finalist) fin.push(s);
+    }
+    const c = tally(fin, (s) => s.result.key), t = fin.map((s) => s.ext.judgeTotal).sort((a, b) => a - b);
+    console.log(k + '  決勝' + pct(fin.length, N) + ' 決勝時の芸' + t[t.length >> 1] + ' イベント' + (su / N).toFixed(1) + '回 バズ' + (bz / N).toFixed(1) + '回  決勝組: ' + ['final', 'last', 'champ', 'regular', 'crown', 'golden'].map((x) => x + pct(c[x] || 0, fin.length)).join(' '));
+  });
   const games = Array.from({ length: N }, () => play(rng, (o) => o[0]));
   console.log('芸人スロット ' + N + '組');
   show('最高ランク(段位)', tally(games, (s) => eng.rank(s.peakPt).tierName), N);

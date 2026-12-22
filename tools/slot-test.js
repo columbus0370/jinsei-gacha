@@ -57,17 +57,18 @@ test('芸人：前半は20ターン、2択は芸歴2・4・6・8年目の4回', 
   for (let seed = 1; seed <= 30; seed++) {
     const { s, rng } = fresh(eo, seed);
     autoplay(eo, s, rng);
-    const choices = s.log.filter((e) => e.kind === 'choice').length;
+    const yearly = Object.keys(s.choicesDone).filter((k) => k.indexOf('surprise-') !== 0);
+    const choices = yearly.length;
     const turns = s.log.filter((e) => e.kind === 'turn').length;
     assert.strictEqual(turns, 20);
     assert.strictEqual(choices, 4);
-    assert.deepStrictEqual(Object.keys(s.choicesDone).sort(), ['12', '16', '4', '8']);
+    assert.deepStrictEqual(yearly.sort(), ['12', '16', '4', '8']);
   }
 });
 
 test('2択が出ている間は step が進まない', () => {
   const { s, rng } = fresh(eo, 3);
-  for (let i = 0; i < 4; i++) eo.step(s, rng);
+  for (let i = 0; i < 4; i++) { if (s.pending) eo.choose(s, 1, rng); eo.step(s, rng); }
   assert.ok(s.pending, '4ターン後に2択が出る');
   assert.strictEqual(eo.step(s, rng), null);
   eo.choose(s, 1, rng);
@@ -77,7 +78,7 @@ test('2択が出ている間は step が進まない', () => {
 
 test('2択の効果は×3で能力に入り、人気ptは変わらない', () => {
   const { s, rng } = fresh(eo, 5);
-  for (let i = 0; i < 4; i++) eo.step(s, rng);
+  for (let i = 0; i < 4; i++) { if (s.pending) eo.choose(s, 1, rng); eo.step(s, rng); }
   const before = s.stats.slice(), pt = s.pt;
   const opt = s.pending.options[1];
   const ev = eo.choose(s, 1, rng);
@@ -235,6 +236,54 @@ test('受験：前の版の途中データを引き継いで最後まで遊べ�
   assert.ok(m && m.ext.stamina === 70);
   autoplay(ej, m, rng);
   assert.ok(m.result);
+});
+
+test('芸人：活動カードは人気・芸・勝負の3枚で、能力の上乗せが入る', () => {
+  const { s, rng } = fresh(eo, 6);
+  const a = owarai.actions(s);
+  assert.strictEqual(a.length, 3);
+  assert.deepStrictEqual(owarai.actions(s), a);
+  const other = Object.keys(owarai._acts).find((id) => !a.some((x) => x.id === id));
+  assert.throws(() => eo.step(s, rng, other));
+  const ev = eo.step(s, rng, a[1].id);
+  owarai._acts[a[1].id].gains.forEach((g, i) => assert.ok(ev.deltas[i] >= g));
+});
+
+test('芸人：突発イベントは重複せず、2年ごとの2択とも重ならない', () => {
+  const seenAll = new Set(); let n = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const { s, rng } = fresh(eo, seed);
+    const own = [];
+    while (!s.ended) {
+      if (s.pending) {
+        if (s.pending.surprise) { own.push(s.pending.key); assert.ok(![4, 8, 12, 16, 20].includes(s.turn)); assert.strictEqual(s.phase, 'main'); }
+        eo.choose(s, seed % 2, rng); continue;
+      }
+      eo.step(s, rng);
+    }
+    assert.strictEqual(new Set(own).size, own.length);
+    own.forEach((k) => seenAll.add(k)); n += own.length;
+  }
+  assert.strictEqual(seenAll.size, owarai._surprises.length, '全種類が出る');
+  assert.ok(n / 300 > 3 && n / 300 < 6, '平均 ' + n / 300);
+});
+
+test('芸人：突発イベントの結果どおりに人気ptと能力が動く', () => {
+  owarai._surprises.forEach((e) => e.choices.forEach((c, i) => [0, 0.999].forEach((roll) => {
+    const { s } = fresh(eo, 7);
+    s.stuck = false; s.pt = 1000; s.peakPt = 1000; const before = s.stats.slice();
+    s.pending = { source: 'choice', surprise: true, key: 'surprise-' + e.id, title: e.title, options: e.choices };
+    const ev = eo.choose(s, i, () => roll);
+    const failed = roll < c.risk.chance; const v = c.effect.split(':');
+    assert.strictEqual(ev.failed, failed);
+    assert.strictEqual(s.pt - 1000, Number(v[failed ? 2 : 1]), e.id);
+    assert.strictEqual(s.peakPt, Math.max(1000, s.pt));
+    if (!failed) s.stats.forEach((x, k) => assert.strictEqual(x - before[k], c.gains[k] * 3));
+  })));
+  const { s } = fresh(eo, 7);
+  s.stuck = true; s.pt = 280;
+  owarai.effect(s, 'pt:170:-70', eo, false);
+  assert.strictEqual(s.pt, 299, '伸び悩み枠の上限は超えない');
 });
 
 test('セーブ：別の作品や版のデータは読み込まない', () => {
