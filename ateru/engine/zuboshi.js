@@ -55,7 +55,7 @@
         // 長い答えは2行に分ける
         const cut = a.length > 8 ? (a.indexOf('、') > 2 ? a.indexOf('、') + 1 : a.indexOf('の') > 2 && a.indexOf('の') < a.length - 3 ? a.indexOf('の') + 1 : Math.ceil(a.length / 2)) : 0;
         if (d.redact && r.hits[0] === 1 && n != null) { // 本命が図星なら、画像では黒塗りにする
-          g.fillStyle = '#22264B'; g.fillRect(60, 215, 540, 74); g.fillRect(60, 305, 330, 74); text(d.redact, 64, 420, 26, 560, '#5E6278');
+          g.fillStyle = '#22264B'; g.fillRect(60, 206, 540, 62); g.fillRect(60, 282, 330, 62); text(d.redact, 60, 388, 26, 560, '#5E6278');
         } else if (cut) { text(a.slice(0, cut), 60, 275, 76, 560, d.theme.accent); text(a.slice(cut), 60, 365, 76, 560, d.theme.accent); } else text(a, 58, 320, 104, 570, d.theme.accent);
         if (n == null) { text(d.R[r.k][1], 64, 450, 32, 560); } else { text('図星 ' + n + '／3', 64, 480, 72, 560); text(d.ranks[n][0], 64, 560, 38, 560); }
       },
