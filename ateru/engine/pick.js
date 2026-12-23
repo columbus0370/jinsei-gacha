@@ -8,7 +8,8 @@
  *   panels(r)    結果の下に出すHTML
  *   checkUI(r)   答え合わせのHTML。bindCheck(el, r, done) で done(actual) を呼ぶ
  *   verdict(r)   答え合わせ後の { rank, text }（r.actual に正解が入っている）
- *   shareText(r) / drawCard(g, r, W, H, font)
+ *   shareText(r) / drawCard(g, r, text)   結果画像。cardSvg(r) を書くと、その絵を読み込んで r.img に入れてから描き直す
+ *   long: true   結果の文字が長いゲーム（小さめに出す）
  */
 (function () {
   'use strict';
@@ -87,7 +88,7 @@
       const r = def.judge(ans);
       r.count = ans.length;
       bgm('finish'); track('result', { guess: r.key });
-      app.innerHTML = head + '<div class="result"><p class="pre">' + esc(def.pre) + '</p><h2 class="answer">' + esc(r.answer) + '</h2>' +
+      app.innerHTML = head + '<div class="result"><p class="pre">' + esc(def.pre) + '</p><h2 class="answer' + (def.long ? ' pk-long' : '') + '">' + esc(r.answer) + '</h2>' +
         '<p class="range">' + esc(r.range) + '</p><p class="sub">' + esc(r.sub) + '</p>' +
         (def.figure ? '<div class="pk-figure">' + def.figure(r) + '</div>' : '') +
         '<div class="panel" id="check"><h3>' + esc(def.checkTitle) + '</h3>' + def.checkUI(r) + '<div id="verdict" role="status"></div></div>' +
@@ -99,6 +100,7 @@
         '<div class="ad-slot" id="ad-result"></div><div class="ad-gap"></div>' +
         '<button class="btn btn-primary" id="again">もう一度やる</button>' + AG.others(ROOT, def.id, 'ateru_' + def.id) + '</div>' + foot;
       card(r);
+      if (def.cardSvg) { const im = new Image(); im.onload = () => { r.img = im; if (document.getElementById('check')) card(r); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(def.cardSvg(r)); }
       def.bindCheck(document.getElementById('check'), r, (actual) => {
         r.actual = actual;
         const v = r.verdict = def.verdict(r);
