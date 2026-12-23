@@ -2,8 +2,8 @@
  * ページ内の .ad-slot に、レスポンシブのディスプレイ広告を1つずつ入れる。
  * ゲームの画面はあとから描き直されるので、.ad-slot が増えたら自動で埋める。
  *
- * 使い方: アドセンスの審査に通ったら、下の CLIENT（ca-pub-…）と SLOT（広告ユニットのID）を入れる。
- * どちらかが空のあいだは何もしない（タグも読み込まない）。
+ * アドセンスのタグ（adsbygoogle.js）は各ページの <head> に直接書いてある（サイトの確認用）。
+ * 審査に通ったら、下の SLOT（広告ユニットのID）を入れると .ad-slot に広告が出る。空のあいだは枠を埋めない。
  *
  * 置き場所のルール（アドセンスのポリシー対策）
  * - プレイ中の画面には .ad-slot を置かない。
@@ -12,7 +12,7 @@
  */
 (function () {
   'use strict';
-  var CLIENT = ''; // 例: 'ca-pub-1234567890123456'
+  var CLIENT = 'ca-pub-7733061157150712';
   var SLOT = '';   // 例: '1234567890'（ディスプレイ広告・レスポンシブで作ったユニット）
   if (!CLIENT || !SLOT) return;
 
@@ -20,6 +20,7 @@
   function loadTag() {
     if (loaded) return;
     loaded = true;
+    if (document.querySelector('script[src*="adsbygoogle.js"]')) return; // <head> に書いてあれば読み込み直さない
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(CLIENT);
