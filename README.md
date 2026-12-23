@@ -55,6 +55,8 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 | `ateru/engine/estimator.js` | 推定エンジン（ベイズ更新＋情報量最大の質問選び。Nodeでも動く） |
 | `ateru/engine/ui.js` / `ateru.css` | 画面・結果画像・フィードバック・計測フック |
 | `ateru/<ゲーム>/questions.js` | ゲームの中身（候補の区間・全国の分布・質問と選択肢ごとの平均と幅・出典） |
+| `ateru/engine/pick.js` / `pick.css` | 数字ではなく「1つの答え」を当てるゲーム用の画面（`ateru/shusshin/`）。中身は `game.js` の `ATERU_PICK` に書く。使い方はファイル先頭 |
+| `tools/shusshin-sim.js` | 出身地当ての自動プレイ（県ごとの当たりやすさ） |
 | `tools/ateru-sim.js` | 自動プレイで当て精度と平均質問数を確認 |
 | `articles/` | 攻略・解説記事（アドセンス審査と検索の入口） |
 
