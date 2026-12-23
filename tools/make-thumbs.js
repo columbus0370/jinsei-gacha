@@ -19,6 +19,7 @@ const THUMBS = {
   nenshu: { from: 'ateru/nenshu/og.png' }, // og.png の題名は tools/make-nenshu-og.js で差し替えた
   anaake: { from: 'mini/anaake/og.png' },
   aizuchi: { from: 'mini/aizuchi/og.png' },
+  shusshin: { from: 'ateru/shusshin/og.png' }, // node tools/make-shusshin-og.js で作る
   freehand: { from: 'mini/freehand/og.png' }, // node tools/make-freehand-og.js で作る
   hanbun: { from: 'mini/hanbun/og.png' }, // og.png は tools/make-hanbun-og.js で作る
   mebunryo: { from: 'mini/mebunryo/og.png' }, // もとは tools/make-mebunryo-og.js で作る

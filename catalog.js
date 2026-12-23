@@ -5,6 +5,7 @@ var nb = function (t) { return t.split('').join('\u2060'); };
 window.ATERU_OTHERS = [
   { id: 'smartphone', path: 'ateru/smartphone/', emoji: '📱', title: 'スマホ依存性診断', desc: '習慣の質問から、1日のスマホ使用時間を推定', kind: '当てる', thumb: 'img/thumbs/smartphone.jpg?v=2', time: 2 },
   { id: 'nenshu', path: 'ateru/nenshu/', emoji: '💴', title: 'あなたの' + nb('年収当てます！'), desc: '金額は聞かずに、働き方の質問から年収を当てます', kind: '当てる', thumb: 'img/thumbs/nenshu.jpg?v=2', time: 2, pickup: true },
+  { id: 'shusshin', path: 'ateru/shusshin/', emoji: '🗾', title: 'あなたの' + nb('出身地当てます！'), desc: '絆創膏の呼び方や地元のスーパーから、出身の都道府県を当てます', kind: '当てる', thumb: 'img/thumbs/shusshin.jpg', time: 1, badge: 'new' },
   { id: 'kaishain', path: 'games/kaishain/', emoji: '💼', title: '会社員人生ガチャ', desc: '新卒からFIREまで、5分で会社員人生を生きる', kind: '人生ガチャ', thumb: 'img/thumbs/kaishain.jpg', time: 5 },
   { id: 'isekai', path: 'games/isekai/', emoji: '🗡️', title: '異世界転生ガチャ', desc: 'トラックは来なかった。でも転生はした。5分で異世界人生', kind: '人生ガチャ', thumb: 'img/thumbs/isekai.jpg', time: 5 },
   { id: 'haishin', path: 'games/haishin/', emoji: '🎙️', title: '配信者人生ガチャ', desc: '同接1人（母）から伝説の配信者へ。5分で配信者人生', kind: '人生ガチャ', thumb: 'img/thumbs/haishin.jpg', time: 5 },
