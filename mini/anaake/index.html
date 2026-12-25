@@ -473,6 +473,17 @@ var SETKEY = SEED ? 'seed:' + SEED : DATE;
 function lsGet(k) { try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 var SAVEKEY = 'origami-v1:' + SETKEY;
+// 2026-12-25 だけの一度きりの処理: ランキング開始日に、登録できないまま解き終えた人のその日の記録を消し、もう一度解けるようにする。
+// 登録済みの人と、開始トークンを持って遊んでいる途中の人はそのまま。難問100の記録には触れない（2026-12-27 以降は消してよい）
+(function () {
+  if (SETKEY !== '2026-12-25' || lsGet('origami-v1:reset1225')) return;
+  lsSet('origami-v1:reset1225', 1);
+  var o = lsGet(SAVEKEY), rk = lsGet('origami-rank-v1') || {}, r = rk['daily:2026-12-25'];
+  if (!o || (r && r.sent)) return;
+  if (r && r.token && !(Array.isArray(o.pz) && o.pz.every(function (p) { return p && p.done; }))) return;
+  delete rk['daily:2026-12-25']; lsSet('origami-rank-v1', rk);
+  try { window.localStorage.removeItem(SAVEKEY); } catch (e) {}
+})();
 
 // ---------- 問題セット ----------
 function decode(T, e) {
