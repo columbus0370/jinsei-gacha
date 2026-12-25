@@ -112,6 +112,8 @@ body:has(#ovRules.show) #play{visibility:hidden}
 .online h3+.msg{margin-top:0}
 .online>.btn{min-height:44px;margin:10px 0 0;padding:6px 14px;font-size:14px}
 .sheet .online{margin:12px 0}
+#rkResult .online{margin:4px 0 16px}
+.online.open{background:#FFF6CC}.online.open h3{font-size:18px}
 @media (max-height:640px){#clearSheet:has(.online) .clearPat svg{width:96px;height:96px}}
 .rkEntry .btn{min-height:46px;margin:12px 0 0;font-size:15px}
 .rkEntry .note{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
@@ -221,10 +223,10 @@ body:has(#ovRules.show) #play{visibility:hidden}
   <div class="result">
     <p class="pre">4問クリア！</p>
     <h2>今日の作品</h2>
+    <div id="rkResult"></div>
     <canvas class="card-preview" id="card" width="720" height="900"></canvas>
     <button class="btn btn-share" id="btnShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg><span><b id="shareLabel">結果をシェア！</b><small id="shareSub"></small></span></button>
     <button class="btn btn-sub" id="btnSaveImg">画像を保存</button>
-    <div id="rkResult"></div>
     <button class="btn btn-primary" id="btnMore">別の問題をやる</button>
     <div class="m-row"><button class="btn btn-sub" id="btnResHard">難問100</button><button class="btn btn-sub" id="btnResHome">タイトルへ</button></div>
     <div class="panel"><h3>クリア時間</h3><table class="times" id="timesTable"></table></div>
@@ -1173,7 +1175,7 @@ function renderHome() {
   });
   var allDone = S.pz.every(function (p) { return p.done; });
   var hst = hardStats(); $('btnHard').textContent = '難問100（クリア ' + hst.done + '/100・★' + hst.stars + '）';
-  $('btnStart').textContent = allDone ? '結果を見る' : (S.started ? '続きから（Q' + (S.cur + 1) + '）' : 'はじめる');
+  $('btnStart').textContent = allDone ? (rkCanSend() ? '結果を見る・ランキングに登録' : '結果を見る') : (S.started ? '続きから（Q' + (S.cur + 1) + '）' : 'はじめる');
 }
 $('btnStart').addEventListener('click', function () {
   if (S.pz.every(function (p) { return p.done; })) { showResult(); return; }
@@ -1486,18 +1488,31 @@ function rkBegin() {
   if (MODE !== 'hard' && (!RK_DAILY || DATE !== jstDay())) return;
   if (rkRec(board) || RK.wait[board]) return;
   var list = MODE === 'hard' ? [P()] : S.pz;
-  if (list.some(function (p) { return p.done || p.hint || p.moves.length || p.time > 1000; })) return; // 途中から取ったトークンでは登録できない
-  RK.wait[board] = true;
-  rkCall({ action: 'start', board: board, player: rkPlayer() }).then(function (j) {
-    RK.wait[board] = false;
-    if (!j || typeof j.token !== 'string') return;
-    rkSet(board, { token: j.token, at: Date.now(), player: rkPlayer() }); rkUp();
-  }).catch(function () { RK.wait[board] = false; });
+  // 途中から取ったトークンでは登録できない（サーバーの許容は10秒）。開いてすぐ閉じた程度なら取る
+  if (list.some(function (p) { return p.done || p.hint; }) || list.reduce(function (t, p) { return t + p.time; }, 0) > 3000) return;
+  var t0 = Date.now();
+  (function get() {
+    RK.wait[board] = true;
+    rkCall({ action: 'start', board: board, player: rkPlayer() }).then(function (j) {
+      RK.wait[board] = false;
+      if (!j || typeof j.token !== 'string') return;
+      rkSet(board, { token: j.token, at: Date.now(), player: rkPlayer() }); rkUp();
+    }).catch(function () { // 通信が一瞬切れただけなら、始めて5秒以内に限り取り直す
+      RK.wait[board] = false;
+      if (Date.now() - t0 < 3500) setTimeout(function () { if (!rkRec(board) && !RK.wait[board]) get(); }, 1500);
+    });
+  })();
+}
+// 今日のセットを解き終えて、まだ登録していない記録があるか（タイトルのボタンで知らせる）
+function rkCanSend() {
+  var b = 'daily:' + DATE, r = RK_DAILY && MODE === 'daily' && rkRec(b);
+  return !!(r && r.token && !r.sent && rkAlive(b, r)) && S.pz.every(function (p) { return p.done && !p.hint; });
 }
 // ---- 登録欄（毎日のセットは結果画面、難問はクリア画面） ----
 function rkPanel(host, board, ms, hinted) {
   RK.panel = { host: host, board: board, ms: Math.round(ms), hinted: hinted, state: '' };
   host.innerHTML = ''; rkDrawPanel();
+  if (!RK.ok) rkTop(board, false).then(rkUp).catch(function () {}); // 最初につながらなかったときは、ここでもう一度確かめる
 }
 function rkMsg(p, cls, t) { var m = p.host.querySelector('.msg'); if (m) { m.className = 'msg ' + cls; m.textContent = t; } }
 function rkMine(j) { return '全国 ' + j.me.rank + '位 / ' + j.total + '人（' + fmt1(j.me.ms) + '）'; }
@@ -1508,11 +1523,12 @@ function rkDrawPanel() {
   if (p.state === st) return; // 入力中の名前を消さない
   p.state = st;
   var name = rawGet(RK_NAME) || '';
-  p.host.innerHTML = '<div class="panel online"><h3>全国ランキング</h3>' +
+  p.host.innerHTML = '<div class="panel online ' + st + '"><h3>' + (st === 'open' ? '全国ランキングに登録しよう' : '全国ランキング') + '</h3>' +
     (st === 'open' ? '<div class="in"><input class="rkName" maxlength="10" placeholder="名前(10文字まで)" aria-label="ランキングに出す名前" autocomplete="nickname" enterkeyhint="send"><button class="btn btn-sub rkSend" type="button">登録</button></div>' : '') +
-    (st === 'none' ? '' : '<p class="msg" aria-live="polite"></p>') +
+    '<p class="msg" aria-live="polite"></p>' +
     '<button class="btn btn-sub rkSee" type="button">' + (hard ? 'この問題のランキングを見る' : 'ランキングを見る') + '</button></div>';
   p.host.querySelector('.rkSee').addEventListener('click', function () { openRank(p.board, hard ? 'clear' : 'result'); });
+  if (st === 'none') rkMsg(p, '', 'この記録は登録できません（途中から再開したときや、始めたときに通信できなかったときは対象外です）');
   if (st === 'hint') rkMsg(p, '', 'ヒントを使ったので、この記録は登録できません');
   if (st === 'sent') {
     rkMsg(p, 'ok', RK.cache[p.board] && RK.cache[p.board].me ? '登録済み：' + rkMine(RK.cache[p.board]) : '登録済みです');
@@ -1520,7 +1536,7 @@ function rkDrawPanel() {
   }
   if (st === 'open') {
     var inp = p.host.querySelector('.rkName'); inp.value = name;
-    rkMsg(p, '', fmt1(p.ms) + ' を登録できます（最初の1回だけ）');
+    rkMsg(p, '', fmt1(p.ms) + '。名前を入れて「登録」を押すと載ります（最初の1回だけ）');
     p.host.querySelector('.rkSend').addEventListener('click', function () { rkSend(p); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); rkSend(p); } });
   }
