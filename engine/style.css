@@ -134,3 +134,10 @@ details.log li.worst { color: var(--bad); font-weight: 800; }
 .book-item small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
 .book-item.locked { background: #3b3027; color: #8a7b6c; letter-spacing: .2em; }
 .book-item.god { background: linear-gradient(135deg, #fff6c9, #ffe27a); }
+
+/* アフィリエイト枠（PR）。ボタンから離して置き、「PR」表記を枠の上に出す */
+.aff-slot { position: relative; display: block; margin: 48px auto 8px; padding: 10px 12px 12px; max-width: 360px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-align: center; }
+.aff-label { display: inline-block; font-size: 11px; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-bottom: 8px; letter-spacing: .05em; }
+.aff-body { line-height: 1.6; font-size: 14px; }
+.aff-body img { max-width: 100%; height: auto; }
+.aff-body img[width="1"] { position: absolute; width: 1px; height: 1px; }
