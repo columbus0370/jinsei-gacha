@@ -187,6 +187,30 @@
     ];
   }
 
+  // ---------- アフィリエイト枠（PR） ----------
+  // 作品の index.html に <template id="aff-result">（A8.netなどの広告リンクのコード）があれば、
+  // エンディング画面の下に「PR」表記つきで出す。テンプレートが空なら枠ごと出さない。
+  function affTemplate() {
+    const t = document.getElementById('aff-result');
+    return t && t.content && t.content.querySelector('a[href]') ? t : null;
+  }
+  function affSlot() {
+    return affTemplate() ? '<aside class="aff-slot" aria-label="広告"><span class="aff-label">PR</span><div class="aff-body" id="aff-body"></div></aside>' : '';
+  }
+  function fillAff() {
+    const t = affTemplate();
+    const body = document.getElementById('aff-body');
+    if (!t || !body) return;
+    body.appendChild(t.content.cloneNode(true));
+    body.querySelectorAll('a[href]').forEach((a) => {
+      a.target = '_blank';
+      const rel = (a.getAttribute('rel') || '').split(/\s+/).filter(Boolean);
+      ['nofollow', 'sponsored', 'noopener'].forEach((r) => { if (rel.indexOf(r) < 0) rel.push(r); });
+      a.setAttribute('rel', rel.join(' '));
+      a.addEventListener('click', () => track('aff_click', { slot: 'result' }));
+    });
+  }
+
   // ---------- エンディング ----------
   function showEnding() {
     bgm('finish');
@@ -215,8 +239,10 @@
       (AG ? '' : '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#jinsei">🏠 アテラボのホームへ</a>') +
       '<details class="log"><summary>人生の振り返り</summary><ul>' + s.log.map((l) => '<li class="' + (l.rarity || '') + '">' + (l.age != null ? Math.floor(l.age) + '歳：' : '') + esc(l.text) + '</li>').join('') + '</ul></details>' +
       '<p class="footer"><button class="small-link" id="top">タイトルに戻る</button></p>' +
+      affSlot() +
       (AG ? AG.others(ROOT, sc.id, sc.id + '_result') : '') +
       '</div>' + (AG ? AG.foot(ROOT) : '');
+    fillAff();
     const dataUrl = drawCard(s, best, rate);
     document.getElementById('card').src = dataUrl;
     const shareText = sc.shareText(s, eng);
