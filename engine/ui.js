@@ -189,7 +189,7 @@
 
   // ---------- アフィリエイト枠（PR） ----------
   // 作品の index.html に <template id="aff-result">（A8.netなどの広告リンクのコード）があれば、
-  // エンディング画面の下に「PR」表記つきで出す。テンプレートが空なら枠ごと出さない。
+  // エンディング画面の結果カードと「結果をシェア！」の間に「PR」表記つきで出す。テンプレートが空なら枠ごと出さない。
   function affTemplate() {
     const t = document.getElementById('aff-result');
     return t && t.content && t.content.querySelector('a[href]') ? t : null;
@@ -232,6 +232,7 @@
       (others.length ? '<div class="title-list">' + others.map((n) => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
       '<div class="traits">' + s.traits.map((id) => { const t = eng.trait(id); return '<div class="trait"><b>' + esc(t.name) + '</b>' + esc(t.desc) + '</div>'; }).join('') + '</div>' +
       '<img class="card-preview" id="card" alt="結果カード">' +
+      affSlot() +
       '<button class="btn btn-share" id="share">' + (SH ? SH.icon : '') + '結果をシェア！</button>' +
       '<button class="btn btn-sub" id="dl">画像を保存</button>' +
       '<button class="btn btn-primary" id="again">もう一度、人生をやり直す</button>' +
@@ -239,7 +240,6 @@
       (AG ? '' : '<a class="atelabo-home wide" href="../../?ref=' + esc(sc.id) + '_result#jinsei">🏠 アテラボのホームへ</a>') +
       '<details class="log"><summary>人生の振り返り</summary><ul>' + s.log.map((l) => '<li class="' + (l.rarity || '') + '">' + (l.age != null ? Math.floor(l.age) + '歳：' : '') + esc(l.text) + '</li>').join('') + '</ul></details>' +
       '<p class="footer"><button class="small-link" id="top">タイトルに戻る</button></p>' +
-      affSlot() +
       (AG ? AG.others(ROOT, sc.id, sc.id + '_result') : '') +
       '</div>' + (AG ? AG.foot(ROOT) : '');
     fillAff();
