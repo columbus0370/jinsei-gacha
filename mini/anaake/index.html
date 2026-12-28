@@ -550,6 +550,10 @@ function validSave(o) {
     p.hint = !!p.hint; p.done = !!p.done; p.star = !!p.star;
     if (typeof p.folds !== 'number' || !isFinite(p.folds)) p.folds = 0;
     if (typeof p.hintAt !== 'number') p.hintAt = 0;
+    if (p.rec !== undefined) { // 解き直しの途中（難問100）。控えの形がおかしければ捨てる
+      var r = p.rec;
+      if (!r || typeof r !== 'object' || !Array.isArray(r.moves) || typeof r.time !== 'number' || !isFinite(r.time) || r.time < 0 || typeof r.folds !== 'number') delete p.rec;
+    }
     return true;
   });
 }
@@ -580,9 +584,25 @@ function useMode(m) {
   var c = m === 'hard' ? hardCtx() : DAILY;
   SET = c.SET; S = c.S; SAVEKEY = c.KEY; MODE = m; lsSet('origami-v1:mode', m);
 }
-function hardFirstOpen() { var hs = hardCtx().S; for (var i = 0; i < HARDSET.length; i++) if (!hs.pz[i].done) return i; return HARDSET.length; }
-function hardUnlocked(i) { var hs = hardCtx().S; return i >= 0 && i < HARDSET.length && (hs.pz[i].done || i < hardFirstOpen() + 3); }
-function hardStats() { var hs = hardCtx().S, d = 0, st = 0; hs.pz.forEach(function (p) { if (p.done) d++; if (p.star) st++; }); return { done: d, stars: st }; }
+// 難問100の解き直し。最初の記録（ランキングに使うタイムとヒント）を p.rec に控えて、まっさらな状態から解く。
+// 解き直しで変わるのは★と折り回数だけ（よくなったときだけ）。途中でやめたら控えに戻す
+var REC_KEYS = ['moves', 'time', 'hint', 'hintAt', 'hintOff', 'folds', 'star'];
+function isCleared(p) { return p.done || !!p.rec; }
+function hasStar(p) { return p.star || !!(p.rec && p.rec.star); }
+function retryStart(p) {
+  var r = {}; REC_KEYS.forEach(function (k) { r[k] = p[k]; });
+  p.rec = r; p.done = false; p.moves = []; p.time = 0; p.hint = false; p.hintAt = 0; p.hintOff = false; p.folds = 0; p.star = false;
+}
+function retryEnd(p) {
+  var r = p.rec, now = { moves: p.moves, time: p.time, hint: p.hint, folds: p.folds, star: p.star }, solved = p.done;
+  REC_KEYS.forEach(function (k) { p[k] = r[k]; });
+  delete p.rec; p.done = true;
+  if (solved) { p.moves = now.moves; p.star = p.star || now.star; p.folds = Math.min(p.folds, now.folds); p.retried = true; }
+  return now;
+}
+function hardFirstOpen() { var hs = hardCtx().S; for (var i = 0; i < HARDSET.length; i++) if (!isCleared(hs.pz[i])) return i; return HARDSET.length; }
+function hardUnlocked(i) { var hs = hardCtx().S; return i >= 0 && i < HARDSET.length && (isCleared(hs.pz[i]) || i < hardFirstOpen() + 3); }
+function hardStats() { var hs = hardCtx().S, d = 0, st = 0; hs.pz.forEach(function (p) { if (isCleared(p)) d++; if (hasStar(p)) st++; }); return { done: d, stars: st }; }
 
 var ui = { mode: 'fold', cat: 'V', preview: null, busy: false, review: null, runningSince: null };
 function P() { return S.pz[S.cur]; }
@@ -1073,19 +1093,21 @@ function judge(holes) {
   ui.busy = false;
   if (holes === pz.target) {
     p.done = true; p.folds = foldsOf(p).length; p.star = p.folds === pz.min;
-    syncTimer(); save();
-    if (MODE === 'hard' || S.pz.every(function (q) { return q.done; })) track('finish');
+    syncTimer();
+    var again = p.rec ? retryEnd(p) : null; // 解き直し。計測には数えない
+    save();
+    if (again) { /* 数えない */ } else if (MODE === 'hard' || S.pz.every(function (q) { return q.done; })) track('finish');
     ui.review = null;
     renderCleared();
-    showClear();
+    showClear(again);
   } else {
     ui.review = { holes: holes };
     render();
   }
 }
 function renderCleared() { render(); $('msg').textContent = 'クリア！'; }
-function showClear() {
-  if (MODE === 'hard') { showClearHard(); return; }
+function showClear(again) {
+  if (MODE === 'hard') { showClearHard(again); return; }
   var pz = PZ(), p = P(), last = S.cur === SET.length - 1;
   var star = p.star ? '★ 最少の' + pz.min + '回で解けた！' : '☆ クリア（★は' + pz.min + '回で）';
   var sh = $('clearSheet');
@@ -1100,16 +1122,20 @@ function showClear() {
   });
 }
 
-function showClearHard() {
+// again: いま解き直した回の結果。なければ最初の記録を出す
+function showClearHard(again) {
   var pz = PZ(), p = P(), i = S.cur, nextOk = i + 1 < HARDSET.length && hardUnlocked(i + 1);
-  var star = p.star ? '★ 最少の' + pz.min + '回で解けた！' : '☆ クリア（★は' + pz.min + '回で）';
+  var a = again || p, star = a.star ? '★ 最少の' + pz.min + '回で解けた！' : '☆ クリア（★は' + pz.min + '回で）';
   $('clearSheet').innerHTML = '<h2>難問 ' + (i + 1) + ' クリア</h2><div class="clearPat"><svg id="clearThumb" viewBox="0 0 100 100"></svg></div>' +
-    '<p style="text-align:center"><b>' + star + '</b><br>⏱ ' + fmt(p.time) + (p.hint ? '　ヒント使用' : '') + '</p>' +
+    '<p style="text-align:center"><b>' + star + '</b><br>⏱ ' + fmt(a.time) + (again ? '' : p.retried ? '（初回）' : '') + (a.hint ? '　ヒント使用' : '') +
+    (again ? '<br><small>' + (p.star && !a.star ? '★は獲得済みです。' : '') + 'ランキングは初回のタイム（' + fmt(p.time) + '）が対象です</small>' : '') + '</p>' +
+    '<button class="btn btn-sub" id="btnRetry">' + (p.star ? 'もう一度解く' : '★を取りに再挑戦') + '</button>' +
     '<div id="rkClear"></div>' +
     '<div class="m-row"><button class="btn btn-sub" id="btnToList">一覧へ</button>' + (nextOk ? '<button class="btn btn-primary" id="btnNext">次の問題へ</button>' : '') + '</div>';
   drawThumb($('clearThumb'), pz.n, pz.target);
   $('ovClear').classList.add('show');
   rkPanel($('rkClear'), 'hard:' + (i + 1), p.time, p.hint);
+  $('btnRetry').addEventListener('click', function () { $('ovClear').classList.remove('show'); retryStart(p); save(); startPuzzle(); });
   $('btnToList').addEventListener('click', function () { $('ovClear').classList.remove('show'); goStages(); });
   if (nextOk) $('btnNext').addEventListener('click', function () { $('ovClear').classList.remove('show'); openStage(i + 1); });
 }
@@ -1119,12 +1145,13 @@ function openStage(i) {
   var pz = HARDSET[i];
   if (pz.verified === undefined) { var t0 = Date.now(); pz.verified = verifyPuzzle(pz); pz.verifyMs = Date.now() - t0; }
   if (!pz.verified) { toast('この問題を確認できませんでした'); return; }
-  if (!S.pz[i].done && !S.pz[i].moves.length && !S.pz[i].time) track('start'); // 途中からの再開は数えない
+  if (!isCleared(S.pz[i]) && !S.pz[i].moves.length && !S.pz[i].time) track('start'); // 途中からの再開は数えない
   S.cur = i; S.started = true; save(); startPuzzle();
 }
 function goStages() {
   $('ovClear').classList.remove('show');
   if (MODE !== 'hard') useMode('hard');
+  if (P().rec) { ui.runningSince = null; retryEnd(P()); } // 解き直しをやめた
   show('stages'); renderStages();
 }
 function renderStages() {
@@ -1494,7 +1521,7 @@ function rkTop(board, withMe) {
 }
 // プレイの開始。待たせないよう裏で取り、失敗しても何も言わない
 function rkBegin() {
-  if (params.noanim || P().done) return; // 演出を切ると時間が短くなるので対象外
+  if (params.noanim || isCleared(P())) return; // 演出を切ると時間が短くなるので対象外
   var board = MODE === 'hard' ? 'hard:' + (S.cur + 1) : 'daily:' + DATE;
   if (MODE !== 'hard' && (!RK_DAILY || DATE !== jstDay())) return;
   if (rkRec(board) || RK.wait[board]) return;
