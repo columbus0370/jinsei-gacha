@@ -22,6 +22,7 @@ const THUMBS = {
   shusshin: { from: 'ateru/shusshin/og.png' }, // node tools/make-shusshin-og.js で作る
   freehand: { from: 'mini/freehand/og.png' }, // node tools/make-freehand-og.js で作る
   hanbun: { from: 'mini/hanbun/og.png' }, // og.png は tools/make-hanbun-og.js で作る
+  reflow: { from: 'mini/reflow/og.png' }, // node tools/make-reflow-og.js で作る
   mebunryo: { from: 'mini/mebunryo/og.png' }, // もとは tools/make-mebunryo-og.js で作る
   smartphone: {
     bg: '#34C3B5', title: [[['スマホ', 'w']], [['依存性', 'y'], ['診断', 'w']]],

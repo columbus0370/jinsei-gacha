@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F6F3FC">
+<title>リフロー｜アテラボ</title>
+<meta name="description" content="1枚消すと、後ろが全部ずれる。列数を変えて、縦の色をそろえるパズル。毎日5問と難問100。">
+<meta property="og:title" content="リフロー">
+<meta property="og:site_name" content="アテラボ">
+<meta property="og:type" content="website">
+<meta property="og:description" content="1枚消すと、後ろが全部ずれる。列数を変えて、縦の色をそろえるパズル。毎日5問と難問100。">
+<meta property="og:url" content="https://atelabo.com/mini/reflow/">
+<meta property="og:image" content="https://atelabo.com/mini/reflow/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="../../assets/atelabo-home.css">
+<link rel="stylesheet" href="../../assets/atelabo-mini.css?v=20261222d">
+<link rel="stylesheet" href="../../assets/atelabo-game.css?v=20261222f">
+<style>
+/* 部品の見た目は atelabo-mini.css と atelabo-game.css。ここはこのゲームの色と盤だけ */
+:root{--accent:#6A3FC4;--bg:#F6F3FC}
+.c0{background:#2B63D9}.c1{background:#D8402F}.c2{background:#1F8A54}.c3{background:#F3C22B}
+.sym{width:54%;height:54%;fill:#fff;pointer-events:none}.c3 .sym{fill:#3A2E00}
+.lock{overflow:visible;position:absolute;right:-5px;top:-7px;width:46%;height:50%;pointer-events:none}
+/* タイトル */
+.today h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dateTag{padding:2px 11px;border:1.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.homeSet{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.homeSet span{padding:8px 0;border:2px solid var(--ink);border-radius:14px;background:#fff;text-align:center;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.homeSet b{display:block;font-size:17px;line-height:1.3;color:var(--ink)}
+.homeSet .done{background:var(--al-sun);color:var(--ink)}
+/* プレイ：画面の高さちょうど。タイルの大きさは残った高さから決まる（layout） */
+#play{height:100vh;height:100dvh;max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
+.pb{min-height:50px;padding:4px 2px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;box-shadow:0 2px 0 var(--ink);color:var(--ink);font-weight:800;font-size:14px;line-height:1.2}
+.pb:active{transform:translateY(2px);box-shadow:none}
+.pb:disabled{opacity:.38;cursor:default}
+.bar{flex:none;display:flex;align-items:center;gap:6px;padding:8px 0 4px}
+.bar .pb{min-height:38px;padding:4px 12px}
+.bar .q{flex:1;text-align:center;font-weight:900;font-size:16px;white-space:nowrap}
+.bar .timer{min-width:44px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.info{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:30px;padding:0 4px;font-size:13px;font-weight:800;color:var(--muted)}
+.kd{display:flex;align-items:center;gap:5px;color:var(--ink)}
+.kd i{width:14px;height:14px;border:2.5px solid var(--ink);border-radius:50%;background:#fff}
+.kd i.on{background:var(--al-ink)}
+#wrap{flex:1;min-height:0;position:relative;touch-action:none}
+#board{position:absolute}
+.tile{position:absolute;left:0;top:0;display:grid;place-items:center;padding:0;border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);transition:transform .26s cubic-bezier(.2,.8,.2,1),width .24s,height .24s,opacity .2s;touch-action:none}
+.tile.locked{outline:2.5px solid #fff;outline-offset:-6px}
+.tile.gone{opacity:0!important;pointer-events:none}
+.tile.glow{animation:glow .9s ease-in-out infinite;z-index:1}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--al-sun)}50%{box-shadow:0 0 0 3px #fff,0 0 0 11px var(--al-sun)}}
+.tile.shake{animation:shake .3s}
+@keyframes shake{25%{margin-left:-5px}75%{margin-left:5px}}
+#board.cleared .tile{animation:pop .5s ease-out}
+@keyframes pop{40%{filter:brightness(1.3)}}
+.ch{position:absolute;top:0;display:grid;place-items:center;height:24px;font-size:19px;font-weight:900;color:#B9B3CC}
+.ch.ok{color:var(--good)}
+.st{position:absolute;border-radius:14px;background:#CDEBD9;opacity:0;transition:opacity .2s;pointer-events:none}
+#msg{flex:none;display:grid;place-items:center;height:46px;padding:2px 6px;font-size:13px;font-weight:700;line-height:1.45;text-align:center;text-wrap:balance;overflow:hidden}
+#msg.warn{color:var(--bad);font-weight:800}#msg.good{color:var(--good);font-weight:900}
+.wb{flex:none;display:flex;gap:7px;margin-bottom:9px}
+.wb .pb{flex:1;border-radius:16px;font-size:17px;font-weight:900}
+.wb .pb[aria-pressed="true"]{background:var(--accent);color:#fff}
+.ct{flex:none;display:flex;gap:7px}.ct .pb{flex:1}
+.pulse{background:var(--al-sun)}
+/* シート */
+.sheet h2,#clearSheet p{text-align:center}
+.ill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;margin:8px 0;padding:14px 8px;border:2px solid var(--ink);border-radius:16px;background:#fff}
+.ill .r{display:flex;align-items:center;gap:5px}
+.ill .g{display:grid;grid-template-columns:repeat(3,28px);grid-auto-rows:28px;gap:5px}
+.ill small{font-size:12px;font-weight:800;color:var(--muted);text-align:center}
+.mt{position:relative;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--ink);border-radius:7px}
+.mt.x{opacity:.35;border-style:dashed}
+.mt.mv{outline:3px solid var(--al-sun)}
+.ok{width:28px;text-align:center;font-weight:900;color:var(--good)}
+.pager{text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+#clearSheet .big{margin:0;font-size:34px;line-height:1.3;font-weight:900;font-variant-numeric:tabular-nums}
+#clearSheet .btn-share{min-height:58px;font-size:18px}
+/* 結果 */
+table{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}
+td{padding:7px 4px;border-bottom:1.5px dashed var(--line)}tr:last-child td{border-bottom:0}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.btn-share>span{display:flex;flex-direction:column;text-align:left;line-height:1.3}.btn-share small{font-size:13px}
+/* 難問100 */
+.stH{margin:20px 2px 8px;font-size:15px;font-weight:900}.stH span{margin-left:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.stG{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stG button{min-height:54px;padding:2px;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 2px 0 var(--ink);font-size:16px;font-weight:900;line-height:1.15}
+.stG small{display:block;margin-top:2px;font-size:11px;font-weight:700}
+.stG .done{background:#E7DEFA}.stG .next{background:var(--al-sun)}
+.stG :disabled{border-style:dashed;border-color:#A39DB5;color:#6F6982;background:transparent;box-shadow:none;cursor:default}
+/* 横向き（高さが低い画面）：盤を左、操作を右に */
+@media (orientation:landscape) and (max-height:540px){
+  #play{max-width:none;display:grid;grid-template:auto auto 1fr auto auto/minmax(0,1fr) 300px;column-gap:14px}
+  #wrap{grid-area:1/1/6/2}#play>:not(#wrap){grid-column:2}#msg{height:auto}.pb{min-height:44px}.bar .al-snd span{display:none}.bar .q{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile.glow,.tile.shake,#board.cleared .tile{animation:none}.tile.glow{box-shadow:0 0 0 3px #fff,0 0 0 8px var(--al-sun)}}
+</style>
+<script src="../../assets/analytics.js"></script>
+</head>
+<body>
+<!-- タイトル -->
+<main class="app" id="home">
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=reflow_head#mini">🏠 アテラボ</a></div>
+  <div class="title-screen">
+    <div data-al="hero"></div>
+    <h1>リフロー</h1>
+    <p class="tagline">1枚消すと、後ろが全部ずれる。</p>
+    <p class="desc">決まった枚数だけ消して、列数を変えて、縦の色をそろえるパズルです。</p>
+    <button class="btn btn-primary" id="bStart">はじめる</button>
+    <button class="btn btn-sub" id="bHard">難問100</button>
+    <button class="btn btn-sub" id="bRules">遊び方</button>
+    <div class="panel today"><h3>今日の5問<span class="dateTag" id="date"></span></h3><div class="homeSet" id="homeSet"></div>
+      <p class="note">毎日ちがう問題が出ます。</p></div>
+    <p class="note">プレイ中は音が出ます（消せます）。</p>
+  </div>
+  <div data-al="foot"></div>
+</main>
+<!-- 難問100 -->
+<main class="app" id="stages" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=reflow_head#mini">🏠 アテラボ</a></div>
+  <div class="m-page">
+    <div class="m-top"><h2>難問100</h2><button class="btn btn-sub" id="bStHome">もどる</button></div>
+    <div class="panel"><h3 id="stProg"></h3>解くと次が開きます（3問先まで遊べます）。★＝ヒントなしでクリア。</div>
+    <div id="stList"></div>
+  </div>
+  <div data-al="foot"></div>
+</main>
+<!-- プレイ -->
+<main id="play" hidden>
+  <div class="bar"><button class="pb" id="bBack">‹ もどる</button><div class="q" id="q"></div><div class="timer" id="timer">0:00</div><span id="snd"></span><button class="pb" id="bHelp" aria-label="遊び方">？</button></div>
+  <div class="info"><span id="lv"></span><span class="kd" id="kd"></span></div>
+  <div id="wrap"><div id="board"></div></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="wb" id="wb" role="group" aria-label="列数"></div>
+  <div class="ct"><button class="pb" id="bUndo">↶ 1手戻す</button><button class="pb" id="bReset">リセット</button><button class="pb" id="bHint">ヒント</button></div>
+</main>
+<!-- 結果 -->
+<main class="app" id="result" hidden>
+  <div data-al="head"><a class="atelabo-home" href="../../?ref=reflow_head#mini">🏠 アテラボ</a></div>
+  <div class="result">
+    <p class="pre">今日の5問クリア！</p>
+    <p class="answer" id="total"></p>
+    <img class="card-preview" id="card" width="720" height="900" alt="結果の画像">
+    <button class="btn btn-share" id="bShare"></button>
+    <button class="btn btn-sub" id="bSave">画像を保存</button>
+    <button class="btn btn-primary" id="bResHard">難問100に挑戦</button>
+    <button class="btn btn-sub" id="bResHome">タイトルへ</button>
+    <div class="panel"><h3>クリア時間</h3><table id="times"></table></div>
+    <div class="m-text" id="text"></div>
+    <div data-al="others"></div>
+  </div>
+  <div data-al="foot"></div>
+</main>
+<div class="sheet-bg" id="ovRules"><div class="sheet" id="rules"></div></div>
+<div class="sheet-bg" id="ovClear"><div class="sheet" id="clearSheet"></div></div>
+
+<script src="../../catalog.js?v=20261229a"></script>
+<script src="../../assets/atelabo-game.js?v=20261222e"></script>
+<script src="../../assets/atelabo-share.js?v=20261222"></script>
+<script src="../../assets/atelabo-bgm.js?v=20261222a"></script>
+<script src="../../assets/bgm/reflow.js?v=20261229a"></script>
+<script src="logic.js?v=20261229a"></script>
+<script src="hard.js?v=20261229a"></script>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+if (window.AtelaboGame) AtelaboGame.fill('../../', 'reflow'); // ヘッダー・絵・ほかのゲーム・フッター
+const track = (name, params) => { if (window.AtelaboTrack) window.AtelaboTrack(name, params); }; // 計測（assets/analytics.js）
+const bgm = (f, v) => { const B = window.AtelaboBGM; return B ? B[f](v) : undefined; }; // 読めなければ音なし
+const get = (k) => { try { return JSON.parse(localStorage.getItem('reflow-v1:' + k)); } catch { return null; } };
+const set = (k, v) => { try { localStorage.setItem('reflow-v1:' + k, JSON.stringify(v)); } catch { /* 保存できなくても遊べる */ } };
+const p2 = (n) => String(n).padStart(2, '0');
+const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + p2(s % 60); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const params = new URLSearchParams(location.search);
+const okDate = (t) => { const d = new Date(t + 'T00:00:00Z'); return /^2\d{3}-\d\d-\d\d$/.test(t || '') && !isNaN(d) && d.toISOString().slice(0, 10) === t; };
+const DATE = okDate(params.get('date')) ? params.get('date') : today(); // ?date= は確認用
+const MD = +DATE.slice(5, 7) + '/' + +DATE.slice(8);
+
+// ---------- 問題と記録 ----------
+const DAILY = Reflow.genSet('d:' + DATE), TIER = ['初段', '二段', '三段', '四段'], HN = REFLOW_HARD.length;
+const hardCache = {}, hardP = (i) => hardCache[i] || (hardCache[i] = Reflow.unpack(REFLOW_HARD[i]));
+const fresh = (P) => ({ d: [], W: P.displayW, ms: 0, hint: false, glow: null, done: false });
+// 保存データの形を調べ、壊れていたら最初からにする（開けなくなるのを防ぐ）
+const valid = (q, P) => !!q && Array.isArray(q.d) && q.d.length <= P.K && new Set(q.d).size === q.d.length && q.d.every((i) => Number.isInteger(i) && i >= 0 && i < P.N && !P.locks[i]) &&
+  P.Ws.includes(q.W) && Number.isFinite(q.ms) && q.ms >= 0 && (q.glow === null || (Number.isInteger(q.glow) && q.glow >= 0 && q.glow < P.N)) && (!q.done || Reflow.isClear(P.seq.filter((_, i) => !q.d.includes(i)), q.W));
+let D = get('d:' + DATE);
+if (!D || !Array.isArray(D.q) || D.q.length !== DAILY.length || !D.q.every((q, i) => valid(q, DAILY[i]))) D = { q: DAILY.map(fresh) };
+let H = get('hard'); // rec: { 番号: { ms: いちばん速い時間, star: ヒントなし } } / now: 解いている途中の1問 { i, q }
+if (!H || typeof H.rec !== 'object' || !H.rec) H = { rec: {}, now: null };
+Object.keys(H.rec).forEach((i) => { const r = H.rec[i]; if (!(i >= 0 && i < HN) || !r || !Number.isFinite(r.ms)) delete H.rec[i]; });
+if (H.now && !(H.now.i >= 0 && H.now.i < HN && valid(H.now.q, hardP(H.now.i)))) H.now = null;
+const dayDone = () => D.q.every((q) => q.done), total = () => D.q.reduce((a, q) => a + q.ms, 0), hints = () => D.q.filter((q) => q.hint).length;
+
+let mode = 'daily', idx = 0, P = null, q = null, screen = 'home', since = null;
+const save = () => { flush(); if (mode === 'hard') set('hard', H); else set('d:' + DATE, D); };
+// 時計：問題を見ている間だけ進める（遊び方を開いている間と、別のアプリにいる間は止まる）
+const running = () => screen === 'play' && !q.done && !document.hidden && !$('ovRules').classList.contains('show');
+const flush = () => { const t = performance.now(); if (since !== null && q && !q.done) q.ms += t - since; since = null; if (q && running()) since = t; };
+const elapsed = () => q.ms + (since !== null && !q.done ? performance.now() - since : 0);
+const show = (id) => {
+  flush(); screen = id;
+  ['home', 'stages', 'play', 'result'].forEach((s) => { $(s).hidden = s !== id; });
+  document.documentElement.classList.toggle('is-playing', id === 'play'); scrollTo(0, 0); flush();
+  bgm(id === 'play' ? 'play' : id === 'result' ? 'finish' : 'stop');
+};
+
+// ---------- 部品 ----------
+const SHAPE = ['<circle cx="10" cy="10" r="8"/>', '<path d="M10 1.5 19 18H1z"/>', '<rect x="2.5" y="2.5" width="15" height="15"/>', '<path d="M10 .5 19.5 10 10 19.5.5 10z"/>'];
+const NAME = ['青の丸', '赤の三角', '緑の四角', '黄のひし形'];
+const sym = (c) => `<svg class="sym" viewBox="0 0 20 20" aria-hidden="true">${SHAPE[c]}</svg>`;
+const LOCK = '<svg class="lock" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V6.5a5 5 0 0 1 10 0V10" fill="none" stroke="#fff" stroke-width="6"/><path d="M5 10V6.5a5 5 0 0 1 10 0V10" fill="none" stroke="#22264B" stroke-width="3.2"/><rect x="1.5" y="9" width="17" height="12" rx="3" fill="#22264B" stroke="#fff" stroke-width="1.5"/><circle cx="10" cy="15" r="2" fill="#fff"/></svg>';
+const mini = (c, x) => `<span class="mt c${c}${x || ''}">${sym(c)}</span>`;
+
+// ---------- タイトル・難問の一覧 ----------
+const goHome = () => {
+  show('home');
+  $('date').textContent = MD;
+  $('homeSet').innerHTML = D.q.map((s, i) => `<span class="${s.done ? 'done' : ''}"><b>${i + 1}</b>${s.done ? fmt(s.ms) : DAILY[i].N + '枚'}</span>`).join('');
+  $('bStart').textContent = dayDone() ? '今日の結果を見る' : D.q.some((s) => s.done || s.d.length || s.ms > 1500) ? 'つづきから' : 'はじめる';
+};
+const unlocked = (i) => { let open = 0; for (let k = 0; k < i; k++) if (!H.rec[k]) open++; return !!H.rec[i] || open < 3; };
+const goStages = () => {
+  show('stages');
+  const r = Object.values(H.rec); let next = 0; while (H.rec[next]) next++;
+  $('stProg').textContent = `クリア ${r.length} / ${HN}　★ ${r.filter((x) => x.star).length}`;
+  $('stList').innerHTML = TIER.map((t, k) => `<p class="stH">${t}<span>${['28枚前後・4枚消す', '33枚前後・4枚消す', '35枚前後・5枚消す', '41枚前後・6枚消す'][k]}</span></p><div class="stG">` +
+    Array.from({ length: 25 }, (_, j) => { const i = k * 25 + j, c = H.rec[i]; return `<button data-i="${i}" class="${c ? 'done' : i === next ? 'next' : ''}"${unlocked(i) ? '' : ' disabled'}>${i + 1}<small>${c ? (c.star ? '★ ' : '') + fmt(c.ms) : unlocked(i) ? '挑戦' : '🔒'}</small></button>`; }).join('') + '</div>').join('');
+};
+$('stList').onclick = (e) => { const b = e.target.closest('button'); if (b) openHard(+b.dataset.i); };
+const openHard = (i) => {
+  mode = 'hard'; idx = i; P = hardP(i);
+  if (!H.now || H.now.i !== i || H.now.q.done) H.now = { i, q: fresh(P) };
+  q = H.now.q; track('start', { mode: 'hard' }); openPlay();
+};
+const openDaily = () => {
+  mode = 'daily'; idx = D.q.findIndex((s) => !s.done); if (idx < 0) { showResult(); return; }
+  P = DAILY[idx]; q = D.q[idx]; if (!idx && q.ms < 1500 && !q.d.length) track('start', { mode: 'daily' }); openPlay();
+};
+
+// ---------- 盤 ----------
+const board = $('board'), wrap = $('wrap');
+let tiles = {}, last = {}, geo = {};
+const ids = () => P.seq.map((_, i) => i).filter((i) => !q.d.includes(i));
+const colors = () => ids().map((i) => P.seq[i]);
+const say = (t, cls) => { $('msg').className = cls || ''; $('msg').textContent = t; };
+const openPlay = () => {
+  $('ovClear').classList.remove('show'); show('play'); save();
+  board.className = ''; board.innerHTML = Array.from({ length: 7 }, () => '<div class="st"></div>').join('') + Array.from({ length: 7 }, () => '<div class="ch" aria-hidden="true"></div>').join('');
+  tiles = {}; last = {}; ids().forEach(addTile);
+  $('q').textContent = mode === 'hard' ? '難問 ' + (idx + 1) : `${idx + 1} / ${DAILY.length}問`;
+  $('lv').textContent = mode === 'hard' ? TIER[Math.floor(idx / 25)] : P.label;
+  $('timer').textContent = fmt(q.ms);
+  drawW(); layout(); refresh();
+  if (!get('rules')) openRules();
+};
+const addTile = (i) => {
+  const b = document.createElement('button'); b.type = 'button';
+  b.className = `tile c${P.seq[i]}${P.locks[i] ? ' locked' : ''}`; b.dataset.i = i;
+  b.setAttribute('aria-label', NAME[P.seq[i]] + (P.locks[i] ? '（鍵つき。消せない）' : ''));
+  b.innerHTML = sym(P.seq[i]) + (P.locks[i] ? LOCK : ''); board.append(b); tiles[i] = b; return b;
+};
+const drawW = () => { $('wb').innerHTML = P.Ws.map((w) => `<button class="pb" data-w="${w}" aria-pressed="${w === q.W}">${q.hint && w === P.solution.W ? '★' : ''}${w}列</button>`).join(''); };
+$('wb').onclick = (e) => { const b = e.target.closest('button'); if (b) setW(+b.dataset.w); };
+const setW = (w) => { if (q.done || w === q.W || !P.Ws.includes(w)) return; q.W = w; drawW(); layout(); save(); refresh(); };
+// タイルの大きさは最初の枚数で決める（消しても大きさが変わらないように）
+const layout = () => {
+  const W = q.W, ww = wrap.clientWidth, wh = wrap.clientHeight, rows = Math.ceil(P.N / W), top = 27, gap = Math.max(4, Math.min(8, Math.round(wh / 80)));
+  const s = Math.max(16, Math.floor(Math.min((ww - 8 - gap * (W - 1)) / W, (wh - top - 8 - gap * (rows - 1)) / rows, 72)));
+  const bw = W * s + (W - 1) * gap, bh = top + rows * s + (rows - 1) * gap;
+  geo = { s, gap, top, W };
+  board.style.cssText = `width:${bw}px;height:${bh}px;left:${Math.round((ww - bw) / 2)}px;top:${Math.max(0, Math.round((wh - bh - 6) / 2))}px`;
+  board.querySelectorAll('.ch').forEach((h, c) => { h.hidden = c >= W; h.style.left = c * (s + gap) + 'px'; h.style.width = s + 'px'; });
+  board.querySelectorAll('.st').forEach((t, c) => { t.hidden = c >= W; t.style.left = c * (s + gap) - 3 + 'px'; t.style.width = s + 6 + 'px'; t.style.top = top - 4 + 'px'; });
+  place(false);
+};
+const place = (slide) => {
+  const list = ids(), { s, gap, top, W } = geo;
+  list.forEach((id, i) => {
+    const el = tiles[id], r = Math.floor(i / W), x = (i % W) * (s + gap), y = top + r * (s + gap);
+    el.style.width = el.style.height = s + 'px'; el.style.borderRadius = Math.round(s * .24) + 'px';
+    if (slide && last[id] !== undefined && last[id] !== r) { // 段が変わるタイルは、端から端へ横切らせず、横から滑り込ませる
+      el.style.transition = 'none'; el.style.opacity = 0; el.style.transform = `translate(${x + (last[id] > r ? 1 : -1) * s * .7}px,${y}px)`;
+      void el.offsetWidth; el.style.transition = ''; el.style.opacity = '';
+    }
+    el.style.transform = `translate(${x}px,${y}px)`; last[id] = r;
+  });
+  board.querySelectorAll('.st').forEach((t, c) => { const n = Math.ceil((list.length - c) / W); t.style.height = n * (s + gap) - gap + 9 + 'px'; });
+};
+const coach = () => mode === 'daily' && idx === 0 && !get('coached'); // はじめての人には、1問目で最初の1手を案内する
+const refresh = () => {
+  const cs = colors(), al = Reflow.alignedCols(cs, q.W), n = q.d.length, left = P.K - n;
+  board.querySelectorAll('.ch').forEach((h, c) => { h.textContent = al[c] ? '✓' : '·'; h.classList.toggle('ok', !!al[c]); });
+  board.querySelectorAll('.st').forEach((t, c) => { t.style.opacity = al[c] ? 1 : 0; });
+  $('kd').innerHTML = '消す ' + Array.from({ length: P.K }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('') + ` ${n}/${P.K}`;
+  const guide = coach() && !n ? P.solution.del[0] : null;
+  Object.keys(tiles).forEach((i) => tiles[i].classList.toggle('glow', !q.done && (+i === q.glow || +i === guide)));
+  $('bHint').disabled = q.hint || q.done; $('bHint').textContent = q.hint ? 'ヒント済' : 'ヒント';
+  $('bUndo').disabled = $('bReset').disabled = !n || q.done; $('bUndo').classList.remove('pulse');
+  if (q.done) { say('そろった！', 'good'); clearSheet(); return; }
+  if (!left) {
+    if (Reflow.isClear(cs, q.W)) { clear(); return; }
+    say(`${P.K}枚消しました。${q.W}列ではそろっていません。列数を変えるか、1手戻そう`, 'warn'); $('bUndo').classList.add('pulse'); return;
+  }
+  if (guide !== null) say('光っているタイルをタップして消してみよう');
+  else if (coach()) say(`後ろが1枚ずつ前に詰まりました。あと${left}枚。下の「列数」も変えられます`);
+  else say(`あと${left}枚消して、全部の列を縦にそろえよう` + (!n && P.locks.includes(true) ? '。鍵つきのタイルは消せません' : ''));
+};
+const shake = (el) => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+const tap = (i) => {
+  const el = tiles[i]; if (q.done || !el) return;
+  if (P.locks[i]) { shake(el); say('鍵つきのタイルは消せません', 'warn'); return; }
+  if (q.d.length >= P.K) { shake(el); say(`もう${P.K}枚消しました。「1手戻す」で戻せます`, 'warn'); $('bUndo').classList.add('pulse'); return; }
+  q.d.push(i); if (q.glow === i) q.glow = null;
+  delete tiles[i]; delete last[i]; el.classList.add('gone'); el.style.transform += ' scale(.3)'; setTimeout(() => el.remove(), 260);
+  place(true); save(); refresh();
+};
+const back = (n) => {
+  if (q.done || !q.d.length) return;
+  q.d.splice(-n).forEach((i) => { const el = addTile(i); el.style.transition = 'none'; el.style.opacity = 0; });
+  place(true); void board.offsetWidth; Object.values(tiles).forEach((el) => { el.style.transition = ''; el.style.opacity = ''; });
+  save(); refresh();
+};
+$('bUndo').onclick = () => back(1);
+$('bReset').onclick = () => back(P.K);
+$('bHint').onclick = () => {
+  if (q.hint || q.done) return;
+  const list = ids(), d = Reflow.embedDeletions(colors(), list.map((i) => P.locks[i]), P.K - q.d.length, P.solution.W, P.solution.pattern);
+  if (!d) { say('今の消し方では正解に届きません。1手戻すかリセットしてから使おう（ヒントは減りません）', 'warn'); $('bUndo').classList.add('pulse'); return; }
+  q.hint = true; q.glow = d.length ? list[d[0]] : null; save(); drawW(); refresh();
+  if (!q.done) say(`★の${P.solution.W}列が正解。` + (d.length ? '光っているタイルを消そう' : 'その列数にすればそろいます'), 'good');
+};
+$('bBack').onclick = () => { save(); if (mode === 'hard') goStages(); else goHome(); };
+
+// タップ・2本指のピンチ（列数の切り替え）
+const pt = new Map(); let pinch = 0, pinched = false;
+const dist = () => { const [a, b] = [...pt.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+wrap.addEventListener('pointerdown', (e) => { if (e.button) return; pt.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (pt.size === 2) { pinch = dist(); pinched = true; } });
+addEventListener('pointermove', (e) => {
+  const p = pt.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+  if (pt.size !== 2) return; const r = dist() / pinch, step = r > 1.3 ? -1 : r < .77 ? 1 : 0;
+  if (step) { pinch = dist(); setW(P.Ws[P.Ws.indexOf(q.W) + step]); }
+});
+const end = (e) => {
+  const p = pt.get(e.pointerId); if (!p) return; pt.delete(e.pointerId);
+  if (e.type === 'pointerup' && !pinched && Math.hypot(p.x - p.x0, p.y - p.y0) < 14) { const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile'); if (t && !t.classList.contains('gone')) tap(+t.dataset.i); }
+  if (!pt.size) pinched = false;
+};
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+board.addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t && !e.detail) tap(+t.dataset.i); }); // キーボード
+['gesturestart', 'dblclick'].forEach((n) => wrap.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+
+// ---------- クリア ----------
+const clear = () => {
+  flush(); q.done = true; q.glow = null; since = null;
+  if (mode === 'hard') { const r = H.rec[idx], star = !q.hint; H.rec[idx] = r ? { ms: Math.min(r.ms, q.ms), star: r.star || star } : { ms: q.ms, star }; track('finish', { mode: 'hard', stage: idx + 1 }); }
+  else { set('coached', 1); if (dayDone()) track('finish', { mode: 'daily' }); }
+  save(); board.classList.add('cleared'); refresh();
+};
+const clearSheet = () => {
+  const el = $('clearSheet'), hard = mode === 'hard', end = !hard && dayDone(), next = hard && idx + 1 < HN;
+  el.innerHTML = `<h2>${hard ? '難問' + (idx + 1) + ' クリア！' : 'クリア！'}</h2><p class="big">⏱ ${fmt(q.ms)}</p><p>${hard ? (q.hint ? 'ヒントなしで解くと★がつきます' : '★ ヒントなしでクリア') : q.hint ? 'ヒントを使用' : 'ヒントなし'}</p>` +
+    `<button class="btn btn-primary" data-a="next">${end ? '結果を見る' : hard && !next ? '一覧へ' : '次の問題へ'}</button>` +
+    (hard ? '<button class="btn btn-share" data-a="share">この問題をシェア</button><div class="m-row"><button class="btn btn-sub" data-a="save">画像を保存</button><button class="btn btn-sub" data-a="list">一覧へ</button></div>' : '');
+  if (hard) share(el.querySelector('[data-a=share]'), el.querySelector('[data-a=save]'), P, `難問${idx + 1}`, `${fmt(q.ms)} でクリア${q.hint ? '（ヒントあり）' : ''}`,
+    `リフロー 難問${idx + 1} を ⏱${fmt(q.ms)} でクリア！\n${P.K}枚消して、縦の色をそろえられる？\n#リフロー`, `?hard=${idx + 1}&ref=share`, 'hard');
+  el.querySelector('[data-a=next]').onclick = () => { if (!hard) openDaily(); else if (next) openHard(idx + 1); else leave(); };
+  const leave = () => { $('ovClear').classList.remove('show'); goStages(); };
+  if (hard) el.querySelector('[data-a=list]').onclick = leave;
+  bgm('level', .5); setTimeout(() => { if (q.done && screen === 'play') $('ovClear').classList.add('show'); }, 550);
+};
+const showResult = () => {
+  $('ovClear').classList.remove('show'); mode = 'daily'; show('result');
+  $('total').textContent = fmt(total());
+  $('times').innerHTML = D.q.map((s, i) => `<tr><td>${i + 1}問目</td><td>${DAILY[i].label}${s.hint ? '・ヒント' : ''}</td><td>${fmt(s.ms)}</td></tr>`).join('');
+  $('bShare').innerHTML = (window.AtelaboShare ? AtelaboShare.icon : '') + `<span>結果をシェア！<small>1問目が画像に入ります（答えは出ません）</small></span>`;
+  const text = `リフロー ${MD} を ⏱${fmt(total())} でクリア！\n${D.q.map((s) => (s.hint ? '🟨' : '🟩')).join('')} ヒント${hints()}回\n画像の1問目、解ける？ ${DAILY[0].K}枚消して縦の色をそろえるだけ\n#リフロー`;
+  $('text').textContent = text + '\n' + url('?ref=share');
+  $('card').src = share($('bShare'), $('bSave'), DAILY[0], MD + ' の1問目', `5問 ${fmt(total())}　ヒント${hints()}回`, text, '?ref=share', 'daily');
+};
+
+// ---------- シェアの画像（問題をそのまま載せる。答えは出さない） ----------
+const url = (s) => 'https://atelabo.com/mini/reflow/' + s;
+const F = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif', INK = '#22264B', FILL = ['#2B63D9', '#D8402F', '#1F8A54', '#F3C22B'];
+const drawTile = (c, x, y, s, k, locked) => {
+  const rr = (dy, f) => { c.beginPath(); c.roundRect ? c.roundRect(x, y + dy, s, s, s * .24) : c.rect(x, y + dy, s, s); c.fillStyle = f; c.fill(); };
+  rr(s * .07, INK); rr(0, FILL[k]); c.lineWidth = Math.max(2, s * .055); c.strokeStyle = INK; c.stroke();
+  const m = x + s / 2, n = y + s / 2, r = s * .24; c.fillStyle = k === 3 ? '#3A2E00' : '#fff'; c.beginPath();
+  if (k === 0) c.arc(m, n, r, 0, 7); else if (k === 1) { c.moveTo(m, n - r * 1.05); c.lineTo(m + r * 1.1, n + r * .9); c.lineTo(m - r * 1.1, n + r * .9); } else if (k === 2) c.rect(m - r * .88, n - r * .88, r * 1.76, r * 1.76);
+  else { c.moveTo(m, n - r * 1.2); c.lineTo(m + r * 1.2, n); c.lineTo(m, n + r * 1.2); c.lineTo(m - r * 1.2, n); }
+  c.fill();
+  if (locked) { // 鍵
+    const w = s * .42, lx = x + s - w * .78, ly = y - w * .3; [['#fff', .32], [INK, .17]].forEach(([f, l]) => { c.strokeStyle = f; c.lineWidth = w * l; c.beginPath(); c.arc(lx + w / 2, ly + w * .38, w * .26, Math.PI, 0); c.stroke(); });
+    c.fillStyle = INK; c.strokeStyle = '#fff'; c.lineWidth = w * .08; c.beginPath(); c.rect(lx, ly + w * .4, w, w * .66); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(lx + w / 2, ly + w * .73, w * .11, 0, 7); c.fill();
+  }
+};
+const drawBoard = (c, Q, W, cx, cy, mw, mh, max) => { // 中心 (cx,cy)、幅 mw・高さ mh に収める
+  const rows = Math.ceil(Q.seq.length / W), s = Math.min(mw / (W + (W - 1) * .1), mh / (rows + (rows - 1) * .13), max || 110), g = s * .1, v = s * .13, x = cx - (W * s + (W - 1) * g) / 2, y = cy - (rows * s + (rows - 1) * v) / 2;
+  Q.seq.forEach((k, i) => drawTile(c, x + (i % W) * (s + g), y + Math.floor(i / W) * (s + v), s, k, Q.locks[i]));
+};
+const card = (Q, tag, res) => {
+  const cv = document.createElement('canvas'); cv.width = 720; cv.height = 900; const c = cv.getContext('2d');
+  c.fillStyle = '#6A3FC4'; c.fillRect(0, 0, 720, 900); c.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 720; i += 120) c.fillRect(i, 0, 60, 900);
+  const T = (t, x, y, s, f, al, w) => { c.font = `900 ${s}px ${F}`; c.textAlign = al || 'left'; if (w) { c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = INK; c.strokeText(t, x, y + w * .3); c.strokeText(t, x, y); } c.fillStyle = f; c.fillText(t, x, y); };
+  T('リフロー', 40, 92, 58, '#FFD93B', 'left', 14); T(tag, 680, 88, 32, '#fff', 'right', 9);
+  c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.roundRect ? c.roundRect(36, 126, 648, 520, 34) : c.rect(36, 126, 648, 520); c.fill(); c.stroke();
+  drawBoard(c, Q, Q.displayW, 360, 386, 560, 456);
+  T(`${Q.K}枚消して、縦の色をそろえて！`, 360, 716, 40, '#fff', 'center', 10);
+  T(`消すと後ろが詰まる。列数は${Q.Ws.join('・')}から選べる`, 360, 762, 25, '#fff', 'center');
+  T('⏱ ' + res, 360, 832, 42, '#FFD93B', 'center', 10); T('atelabo.com', 360, 876, 24, '#fff', 'center');
+  return cv.toDataURL('image/png');
+};
+const share = (b, s, Q, tag, res, text, query, m) => {
+  const img = card(Q, tag, res), name = 'reflow-' + (m === 'hard' ? 'hard' + (idx + 1) : DATE) + '.png';
+  if (window.AtelaboShare) AtelaboShare.bind({ share: b, save: s, dataUrl: img, fileName: name, text, url: url(query), onShare: () => track('share', { mode: m }), onSave: () => track('download', { mode: m }) });
+  return img;
+};
+
+// ---------- 遊び方 ----------
+const rowOf = (l) => `<div class="r">${l.map((c) => mini(c)).join('')}</div>`;
+const RULES = [
+  ['並びは、文章のように折り返す', `<div class="ill">${rowOf([0, 1, 2, 0, 1, 2])}<small>↓ 3列で折り返すと</small>${rowOf([0, 1, 2])}${rowOf([0, 1, 2])}</div>`,
+    'タイルは1本につながった並びです。下の<b>「3列」「4列」のボタン</b>で、折り返す場所を何度でも変えられます。'],
+  ['1枚消すと、後ろが全部ずれる', `<div class="ill"><div class="r" style="gap:14px"><div class="g">${mini(0)}${mini(1)}${mini(1, ' x')}${mini(2)}${mini(0)}${mini(1)}${mini(2)}</div><b>→</b><div class="g">${mini(0)}${mini(1)}${mini(2, ' mv')}${mini(0, ' mv')}${mini(1, ' mv')}${mini(2, ' mv')}</div></div><small>黄色いふち＝前に詰まったタイル</small></div>`,
+    'タップで消えて、後ろが1枚ずつ前に詰まります。消す枚数は<b>右上の○の数ちょうど</b>。鍵つきのタイルは消せません。'],
+  ['全部の列が縦にそろえばクリア', `<div class="ill"><div class="r"><span class="ok">✓</span><span class="ok">✓</span><span class="ok">✓</span></div>${rowOf([0, 1, 2]) + rowOf([0, 1, 2]) + rowOf([0, 1, 2])}</div>`,
+    '最初に見える列数が正解とは限りません。行き詰まったら「1手戻す」。ヒントは1問に1回です。']
+];
+let page = 0;
+const drawRules = () => {
+  const [h, ill, t] = RULES[page], end = page === RULES.length - 1;
+  $('rules').innerHTML = `<h2>${h}</h2>${ill}<p>${t}</p><p class="pager">${page + 1} / ${RULES.length}</p><div class="m-row"><button class="btn btn-sub" data-a="-1">${page ? '戻る' : '閉じる'}</button><button class="btn btn-primary" data-a="1">${end ? (screen === 'play' ? '問題へ' : 'OK') : '次へ'}</button></div>`;
+};
+const openRules = () => { flush(); page = 0; drawRules(); $('ovRules').classList.add('show'); since = null; };
+$('rules').onclick = (e) => {
+  const b = e.target.closest('[data-a]'); if (!b) return; page += +b.dataset.a;
+  if (page < 0 || page >= RULES.length) { set('rules', 1); $('ovRules').classList.remove('show'); flush(); } else drawRules();
+};
+$('bRules').onclick = openRules; $('bHelp').onclick = openRules;
+
+$('bStart').onclick = openDaily; $('bHard').onclick = $('bResHard').onclick = goStages; $('bStHome').onclick = $('bResHome').onclick = goHome;
+setInterval(() => { if (screen === 'play') $('timer').textContent = fmt(elapsed()); }, 250);
+setInterval(() => { if (since !== null) save(); }, 3000);
+addEventListener('resize', () => { if (screen === 'play') layout(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (q) save(); return; }
+  if (screen === 'home' && !params.get('date') && today() !== DATE) location.reload(); // 日付が変わっていたら、新しい5問にする
+  flush();
+});
+addEventListener('pagehide', () => { if (q) save(); });
+
+$('snd').innerHTML = bgm('button') || '';
+// 絵を作る道具（tools/make-reflow-og.js）用。答えを取り出せるものは、手元で開いた時だけ出す
+window.__reflow = { drawBoard };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__reflow.state = () => ({ screen, mode, idx, P, q, D, H });
+goHome();
+const link = +params.get('hard'); // 難問のシェアから来た人は、順番に関係なくその1問を開く
+if (Number.isInteger(link) && link >= 1 && link <= HN) openHard(link - 1);
+})();
+</script>
+</body>
+</html>

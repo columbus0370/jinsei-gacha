@@ -124,6 +124,20 @@ Google アナリティクス4は `assets/analytics.js` が全ページで読み�
 
 記録は端末の中（localStorage の `freehand-pref-v1`）だけに残る。県の番号や点数の基準を変えると、遊んだ人の称号が変わるので注意。
 
+## ミニゲーム「リフロー」（`mini/reflow/`）
+
+1本の並びを折り返して見せ、決まった枚数だけ消して縦の色をそろえるパズル。毎日5問と難問100。
+
+| パス | 中身 |
+| --- | --- |
+| `index.html` | 画面・結果画像・シェア（`atelabo-share.js`） |
+| `logic.js` | 問題の生成と判定。毎日の問題は日付から端末の中で作る。難しさは `LEVELS` |
+| `hard.js` | 難問100（`node tools/make-reflow-hard.js` で作る） |
+| `tools/reflow-sim.js` | 答えが1通りか・重複・列数の偏りの確認（`node tools/reflow-sim.js 365` と `node tools/reflow-sim.js hard`） |
+| `tools/make-reflow-og.js` | `og.png` を作る |
+
+`logic.js` の `LEVELS`・`genPuzzle` や `hard.js` を公開後に変えると、同じ日・同じ番号でも前と違う問題になり、途中の記録も合わなくなるので注意。難問は `?hard=番号` で直接開ける（シェアのリンク）。`?date=YYYY-MM-DD` は確認用。記録は端末の中（`reflow-v1:…`）だけに残る。
+
 ## ミニゲーム「穴あけ折り紙」の全国ランキング（`mini/anaake/`）
 
 毎日のセット（4問の合計タイム）と難問100（1問ごと）の、最初の1回のタイムを競う（難問は★を取りに何度でも解き直せるが、タイムとヒントの記録は初回のまま）。サーバーは `server/aizuchi-api/origami.php`（設置手順は同じフォルダの README）。つながらないときは入口が出ないだけで、ゲームは普通に遊べる。
