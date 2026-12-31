@@ -2,6 +2,7 @@
  *
  * 1本の並び seq を幅 W で折り返して見せ、ちょうど K 枚消して、全部の列を縦に同じ色にする。
  * 問題は「正解の模様の繰り返し」に余分な K 枚を差し込んで作り、答えが1通りのものだけを使う。
+ * 最後の行は途中で終わってもよい。残る枚数は列数と関係なく決めるので、枚数から正解の列数は読めない。
  * 毎日の問題は日付から端末の中で作る。LEVELS や genPuzzle を変えると、同じ日でも前の版と問題が変わるので注意。
  * 変えたら node tools/reflow-sim.js で1年分を確認する。難問100は tools/make-reflow-hard.js で作って hard.js に置く。
  */
@@ -138,11 +139,13 @@ var Reflow = (function () {
     { label: '山場', N: 28, K: 4, Ws: [3, 4, 5, 6], C: 4, locks: 2, Wstar: [4, 5, 6], allColors: true, want: 24, open: 0.25, deep: true }
   ];
   var MAXATT = 20000;
+  // この日の問題から、最後の行が途中で終わる答えも出す（それより前の日は、必ず長方形で終わる前の作り方のまま）
+  var TAIL_FROM = '2027-01-01';
 
-  function genPuzzle(key, lv) {
+  function genPuzzle(key, lv, tail) {
     var r = makeRng(key), K = lv.K, C = lv.C, Ws = lv.Ws;
     var Wst = lv.Wstar[ri(r, lv.Wstar.length)], open = r() < lv.open;
-    var rows = Math.max(2, Math.round((lv.N - K) / Wst));
+    var left = tail ? lv.N - K + ri(r, 3) - 1 : Wst * Math.max(2, Math.round((lv.N - K) / Wst)); // 答えに残る枚数
     var best = null, found = 0, att = 0;
     while (found < lv.want && att < (lv.maxAtt || MAXATT)) {
       att++;
@@ -151,7 +154,7 @@ var Reflow = (function () {
       if (nUsed < 2) continue;
       if (lv.allColors && nUsed < Math.min(C, Wst)) continue;
       var seq = [], noise = [];
-      for (k = 0; k < rows; k++) for (var q = 0; q < Wst; q++) { seq.push(p[q]); noise.push(false); }
+      for (k = 0; k < left; k++) { seq.push(p[k % Wst]); noise.push(false); }
       for (k = 0; k < K; k++) {
         var pos = ri(r, seq.length); // 末尾には足さない（消しても何もずれないため）
         seq.splice(pos, 0, ri(r, C)); noise.splice(pos, 0, true);
@@ -213,7 +216,8 @@ var Reflow = (function () {
     if (!best) throw new Error('generation failed ' + key);
     return best;
   }
-  function genSet(key) { return LEVELS.map(function (lv, i) { return genPuzzle('reflow|' + key + '|' + i, lv); }); }
+  // date: 'YYYY-MM-DD'
+  function genSet(date) { return LEVELS.map(function (lv, i) { return genPuzzle('reflow|d:' + date + '|' + i, lv, date >= TAIL_FROM); }); }
 
   // 難問100の1行 '並び|鍵の位置|K|最小の列数-最大の列数|最初の列数|正解の列数' を問題に戻す
   function unpack(line) {

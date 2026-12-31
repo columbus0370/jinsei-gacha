@@ -18,7 +18,7 @@ const TIERS = [
 if (!isMainThread) { // 1段ずつ別のスレッドで作る
   const t = workerData, list = [], seen = new Set();
   for (let i = 0; list.length < 25; i++) {
-    let P; try { P = R.genPuzzle(`reflow-hard|${t}|${i}`, TIERS[t]); } catch (e) { continue; } // 条件に合う問題が出ない種は飛ばす
+    let P; try { P = R.genPuzzle(`reflow-hard2|${t}|${i}`, TIERS[t], true); } catch (e) { continue; } // 条件に合う問題が出ない種は飛ばす
     if (seen.has(P.seq.join(''))) continue;
     seen.add(P.seq.join('')); list.push([P.clean, R.pack(P)]);
   }
