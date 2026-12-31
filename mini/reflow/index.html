@@ -123,7 +123,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   <div data-al="head"><a class="atelabo-home" href="../../?ref=reflow_head#mini">🏠 アテラボ</a></div>
   <div class="m-page">
     <div class="m-top"><h2>難問100</h2><button class="btn btn-sub" id="bStHome">もどる</button></div>
-    <div class="panel"><h3 id="stProg"></h3>解くと次が開きます（3問先まで遊べます）。★＝ヒントなしでクリア。</div>
+    <div class="panel"><h3 id="stProg"></h3>解くと次が開きます（3問先まで遊べます）。★＝ヒントなしでクリア。<span id="stNew" hidden><br>100問とも新しい問題に入れ替えました。前に開いた番号までは、すぐ遊べます。</span></div>
     <div id="stList"></div>
   </div>
   <div data-al="foot"></div>
@@ -162,8 +162,8 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 <script src="../../assets/atelabo-share.js?v=20261222"></script>
 <script src="../../assets/atelabo-bgm.js?v=20261222a"></script>
 <script src="../../assets/bgm/reflow.js?v=20261229a"></script>
-<script src="logic.js?v=20261229a"></script>
-<script src="hard.js?v=20261229a"></script>
+<script src="logic.js?v=20261231a"></script>
+<script src="hard.js?v=20261231a"></script>
 <script>
 (() => {
 'use strict';
@@ -182,7 +182,7 @@ const DATE = okDate(params.get('date')) ? params.get('date') : today(); // ?date
 const MD = +DATE.slice(5, 7) + '/' + +DATE.slice(8);
 
 // ---------- 問題と記録 ----------
-const DAILY = Reflow.genSet('d:' + DATE), TIER = ['初段', '二段', '三段', '四段'], HN = REFLOW_HARD.length;
+const DAILY = Reflow.genSet(DATE), TIER = ['初段', '二段', '三段', '四段'], HN = REFLOW_HARD.length;
 const hardCache = {}, hardP = (i) => hardCache[i] || (hardCache[i] = Reflow.unpack(REFLOW_HARD[i]));
 const fresh = (P) => ({ d: [], W: P.displayW, ms: 0, hint: false, glow: null, done: false });
 // 保存データの形を調べ、壊れていたら最初からにする（開けなくなるのを防ぐ）
@@ -190,14 +190,18 @@ const valid = (q, P) => !!q && Array.isArray(q.d) && q.d.length <= P.K && new Se
   P.Ws.includes(q.W) && Number.isFinite(q.ms) && q.ms >= 0 && (q.glow === null || (Number.isInteger(q.glow) && q.glow >= 0 && q.glow < P.N)) && (!q.done || Reflow.isClear(P.seq.filter((_, i) => !q.d.includes(i)), q.W));
 let D = get('d:' + DATE);
 if (!D || !Array.isArray(D.q) || D.q.length !== DAILY.length || !D.q.every((q, i) => valid(q, DAILY[i]))) D = { q: DAILY.map(fresh) };
-let H = get('hard'); // rec: { 番号: { ms: いちばん速い時間, star: ヒントなし } } / now: 解いている途中の1問 { i, q }
+let H = get('hard2'); // 難問は2027年1月に作り直したので、前の記録（hard）とは分ける。rec: { 番号: { ms: いちばん速い時間, star: ヒントなし } } / now: 解いている途中の1問 { i, q }
 if (!H || typeof H.rec !== 'object' || !H.rec) H = { rec: {}, now: null };
+if (!Number.isInteger(H.open)) { // 前の難問で開いていた番号までは、はじめから遊べるようにする
+  const r = (get('hard') || {}).rec || {}; H.open = -1;
+  if (Object.keys(r).length) for (let i = 0, n = 0; i < HN && (r[i] || n < 3); i++) { H.open = i; if (!r[i]) n++; }
+}
 Object.keys(H.rec).forEach((i) => { const r = H.rec[i]; if (!(i >= 0 && i < HN) || !r || !Number.isFinite(r.ms)) delete H.rec[i]; });
 if (H.now && !(H.now.i >= 0 && H.now.i < HN && valid(H.now.q, hardP(H.now.i)))) H.now = null;
 const dayDone = () => D.q.every((q) => q.done), total = () => D.q.reduce((a, q) => a + q.ms, 0), hints = () => D.q.filter((q) => q.hint).length;
 
 let mode = 'daily', idx = 0, P = null, q = null, screen = 'home', since = null;
-const save = () => { flush(); if (mode === 'hard') set('hard', H); else set('d:' + DATE, D); };
+const save = () => { flush(); if (mode === 'hard') set('hard2', H); else set('d:' + DATE, D); };
 // 時計：問題を見ている間だけ進める（遊び方を開いている間と、別のアプリにいる間は止まる）
 const running = () => screen === 'play' && !q.done && !document.hidden && !$('ovRules').classList.contains('show');
 const flush = () => { const t = performance.now(); if (since !== null && q && !q.done) q.ms += t - since; since = null; if (q && running()) since = t; };
@@ -223,12 +227,13 @@ const goHome = () => {
   $('homeSet').innerHTML = D.q.map((s, i) => `<span class="${s.done ? 'done' : ''}"><b>${i + 1}</b>${s.done ? fmt(s.ms) : DAILY[i].N + '枚'}</span>`).join('');
   $('bStart').textContent = dayDone() ? '今日の結果を見る' : D.q.some((s) => s.done || s.d.length || s.ms > 1500) ? 'つづきから' : 'はじめる';
 };
-const unlocked = (i) => { let open = 0; for (let k = 0; k < i; k++) if (!H.rec[k]) open++; return !!H.rec[i] || open < 3; };
+const unlocked = (i) => { let open = 0; for (let k = 0; k < i; k++) if (!H.rec[k]) open++; return !!H.rec[i] || i <= H.open || open < 3; };
 const goStages = () => {
   show('stages');
   const r = Object.values(H.rec); let next = 0; while (H.rec[next]) next++;
+  $('stNew').hidden = H.open < 0;
   $('stProg').textContent = `クリア ${r.length} / ${HN}　★ ${r.filter((x) => x.star).length}`;
-  $('stList').innerHTML = TIER.map((t, k) => `<p class="stH">${t}<span>${['28枚前後・4枚消す', '33枚前後・4枚消す', '35枚前後・5枚消す', '41枚前後・6枚消す'][k]}</span></p><div class="stG">` +
+  $('stList').innerHTML = TIER.map((t, k) => `<p class="stH">${t}<span>${['28枚前後・4枚消す', '32枚前後・4枚消す', '36枚前後・5枚消す', '41枚前後・6枚消す'][k]}</span></p><div class="stG">` +
     Array.from({ length: 25 }, (_, j) => { const i = k * 25 + j, c = H.rec[i]; return `<button data-i="${i}" class="${c ? 'done' : i === next ? 'next' : ''}"${unlocked(i) ? '' : ' disabled'}>${i + 1}<small>${c ? (c.star ? '★ ' : '') + fmt(c.ms) : unlocked(i) ? '挑戦' : '🔒'}</small></button>`; }).join('') + '</div>').join('');
 };
 $('stList').onclick = (e) => { const b = e.target.closest('button'); if (b) openHard(+b.dataset.i); };
@@ -256,7 +261,7 @@ const openPlay = () => {
   $('lv').textContent = mode === 'hard' ? TIER[Math.floor(idx / 25)] : P.label;
   $('timer').textContent = fmt(q.ms);
   drawW(); layout(); refresh();
-  if (!get('rules')) openRules();
+  if (get('rules') !== 2) openRules(get('rules') ? 2 : 0); // 前のルール説明を読んだ人には、変わったページだけ見せる
 };
 const addTile = (i) => {
   const b = document.createElement('button'); b.type = 'button';
@@ -427,20 +432,20 @@ const RULES = [
     'タイルは1本につながった並びです。下の<b>「3列」「4列」のボタン</b>で、折り返す場所を何度でも変えられます。'],
   ['1枚消すと、後ろが全部ずれる', `<div class="ill"><div class="r" style="gap:14px"><div class="g">${mini(0)}${mini(1)}${mini(1, ' x')}${mini(2)}${mini(0)}${mini(1)}${mini(2)}</div><b>→</b><div class="g">${mini(0)}${mini(1)}${mini(2, ' mv')}${mini(0, ' mv')}${mini(1, ' mv')}${mini(2, ' mv')}</div></div><small>黄色いふち＝前に詰まったタイル</small></div>`,
     'タップで消えて、後ろが1枚ずつ前に詰まります。消す枚数は<b>右上の○の数ちょうど</b>。鍵つきのタイルは消せません。'],
-  ['全部の列が縦にそろえばクリア', `<div class="ill"><div class="r"><span class="ok">✓</span><span class="ok">✓</span><span class="ok">✓</span></div>${rowOf([0, 1, 2]) + rowOf([0, 1, 2]) + rowOf([0, 1, 2])}</div>`,
-    '最初に見える列数が正解とは限りません。行き詰まったら「1手戻す」。ヒントは1問に1回です。']
+  ['全部の列が縦にそろえばクリア', `<div class="ill"><div class="r"><span class="ok">✓</span><span class="ok">✓</span><span class="ok">✓</span></div>${`<div class="g">${[0, 1, 2, 0, 1, 2, 0, 1].map((c) => mini(c)).join('')}</div>`}<small>最後の行は、途中で終わってもOK</small></div>`,
+    '<b>最後の行は、途中で終わってもかまいません。</b>最初に見える列数が正解とは限りません。行き詰まったら「1手戻す」。ヒントは1問に1回です。']
 ];
 let page = 0;
 const drawRules = () => {
   const [h, ill, t] = RULES[page], end = page === RULES.length - 1;
   $('rules').innerHTML = `<h2>${h}</h2>${ill}<p>${t}</p><p class="pager">${page + 1} / ${RULES.length}</p><div class="m-row"><button class="btn btn-sub" data-a="-1">${page ? '戻る' : '閉じる'}</button><button class="btn btn-primary" data-a="1">${end ? (screen === 'play' ? '問題へ' : 'OK') : '次へ'}</button></div>`;
 };
-const openRules = () => { flush(); page = 0; drawRules(); $('ovRules').classList.add('show'); since = null; };
+const openRules = (n) => { flush(); page = n || 0; drawRules(); $('ovRules').classList.add('show'); since = null; };
 $('rules').onclick = (e) => {
   const b = e.target.closest('[data-a]'); if (!b) return; page += +b.dataset.a;
-  if (page < 0 || page >= RULES.length) { set('rules', 1); $('ovRules').classList.remove('show'); flush(); } else drawRules();
+  if (page < 0 || page >= RULES.length) { set('rules', 2); $('ovRules').classList.remove('show'); flush(); } else drawRules();
 };
-$('bRules').onclick = openRules; $('bHelp').onclick = openRules;
+$('bRules').onclick = $('bHelp').onclick = () => openRules();
 
 $('bStart').onclick = openDaily; $('bHard').onclick = $('bResHard').onclick = goStages; $('bStHome').onclick = $('bResHome').onclick = goHome;
 setInterval(() => { if (screen === 'play') $('timer').textContent = fmt(elapsed()); }, 250);
